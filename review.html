@@ -60,6 +60,35 @@
         return lines.join('\n');
       }
 
+      function isoDate(timestamp) {
+        const date = new Date(Number(timestamp));
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      }
+
+      // 组装可导出的周复盘 Markdown：概览、三栏复盘、每日记录与本周记忆。
+      function reviewMarkdown() {
+        const { start, end } = MemoryStore.weekRange(offset);
+        const records = MemoryStore.weekRecords(offset);
+        const daily = weekDaily();
+        const lines = [
+          `# 周复盘 · ${fmtMD(start)} – ${fmtMD(end)}`,
+          '',
+          `> 共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'}`,
+          '',
+          review.summary || ''
+        ];
+        const section = (title, items) => {
+          if (!items || !items.length) return;
+          lines.push('', `## ${title}`, '', ...items.map(text => `- ${text}`));
+        };
+        section('值得肯定', review.wins);
+        section('可以改进', review.challenges);
+        section('下周行动', review.nextSteps);
+        lines.push('', '## 每日记录', '', '| 日期 | 记录数 |', '| --- | --- |', ...daily.map(day => `| ${fmtMD(day.date)} 周${'一二三四五六日'[new Date(day.date).getDay() - 1] || '日'} | ${day.count} |`));
+        if (records.length) lines.push('', `## 本周记忆（${records.length}）`, '', ...records.map((record, index) => `${index + 1}. **${record.title}** · ${SG.formatDate(record.occurredAt, false)} · ${record.mood}`));
+        return `${lines.join('\n')}\n`;
+      }
+
       async function load() {
         loading = true; review = null; render();
         try { review = await MemoryAPI.review(offset); }
@@ -88,6 +117,7 @@
                   <button class="btn btn-secondary btn-icon" id="week-next" title="下一周" ${offset <= 0 ? 'disabled' : ''}>${getIcon('right', 17)}</button>
                 </div>
                 <button class="btn btn-secondary" id="copy-review" ${loading || !review ? 'disabled' : ''}>${getIcon('copy', 16)}<span class="optional"> 复制周报</span></button>
+                <button class="btn btn-secondary" id="export-review" ${loading || !review ? 'disabled' : ''}>${getIcon('download', 16)}<span class="optional"> 导出 Markdown</span></button>
                 <button class="btn btn-primary" id="save-review" ${loading || !review ? 'disabled' : ''}>${getIcon('check', 16)} 保存这份复盘</button>`
             })}
             <div class="page-content narrow">
@@ -154,6 +184,12 @@
         if (copyButton && review) copyButton.onclick = async () => {
           const ok = await SG.copyText(reviewPlainText());
           showToast(ok ? '本周周报已复制' : '复制失败，请手动选择内容。', ok ? 'success' : 'error');
+        };
+        const exportButton = document.getElementById('export-review');
+        if (exportButton && review) exportButton.onclick = () => {
+          const { end } = MemoryStore.weekRange(offset);
+          SG.download(`拾光AI-周复盘-${isoDate(end)}.md`, reviewMarkdown(), 'text/markdown;charset=utf-8');
+          showToast('周复盘已导出为 Markdown', 'success');
         };
         app.querySelectorAll('[data-week]').forEach(btn => {
           btn.onclick = () => { offset = Number(btn.dataset.week); load(); };
