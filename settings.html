@@ -153,6 +153,16 @@
               <button class="btn btn-secondary" id="import-replace">${getIcon('upload', 15)} 导入（覆盖）</button>
               <input type="file" id="import-input" accept="application/json,.json" hidden>
             </div>
+            <div style="margin:16px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,253,250,.6)">
+              <div class="row spread" style="gap:12px">
+                <span class="setting-name">本地存储用量</span>
+                <span class="muted small" id="storage-text">计算中…</span>
+              </div>
+              <div style="height:8px;margin-top:10px;border-radius:99px;background:var(--paper-deep);overflow:hidden">
+                <i id="storage-fill" style="display:block;height:100%;width:0;border-radius:99px;background:var(--teal);transition:width .3s"></i>
+              </div>
+              <p class="field-hint" id="storage-hint" style="margin-top:9px">浏览器本地空间有限，建议定期导出备份。</p>
+            </div>
             <div class="setting-row">
               <div><div class="setting-name">回收站</div><div class="setting-note">删除的记忆会保留 30 天，可恢复或彻底清除。</div></div>
               <div class="row"><span class="muted small" id="trash-count">${MemoryStore.trash().length} 条</span><button class="btn btn-secondary btn-sm" id="open-trash">管理</button></div>
@@ -193,7 +203,40 @@
           <button class="btn btn-ghost btn-sm" id="clear-search-history">${getIcon('trash', 14)} 清空全部搜索历史</button>`;
       }
 
+      // 估算本地存储占用：localStorage 以 UTF-16 计，约 2 字节一个字符。
+      function formatBytes(value) {
+        if (value >= 1048576) return `${(value / 1048576).toFixed(1)} MB`;
+        if (value >= 1024) return `${Math.round(value / 1024)} KB`;
+        return `${value} B`;
+      }
+
+      function updateStorageMeter() {
+        const text = document.getElementById('storage-text');
+        const fill = document.getElementById('storage-fill');
+        const hint = document.getElementById('storage-hint');
+        if (!text || !fill || !hint) return;
+        const mainKey = 'shiguang-ai-memory-v2';
+        const otherBytes = Object.keys(localStorage)
+          .filter(key => key.startsWith('shiguang') && key !== mainKey)
+          .reduce((sum, key) => sum + ((localStorage.getItem(key) || '').length + key.length) * 2, 0);
+        const raw = localStorage.getItem(mainKey);
+        // 尚未写入过本地存储时（例如示例数据首次加载），用内存快照估算体积。
+        const snapshot = raw || JSON.stringify({ records: MemoryStore.listRecords(), trash: MemoryStore.trash(), settings: MemoryStore.settings() });
+        const bytes = snapshot.length * 2 + otherBytes;
+        const limit = 5 * 1024 * 1024;
+        const percent = Math.min(100, Math.round(bytes / limit * 100));
+        const records = MemoryStore.listRecords();
+        const attachments = records.reduce((sum, record) => sum + (record.attachments?.length || 0), 0);
+        text.textContent = `${formatBytes(bytes)} / 约 5 MB（${percent}%）`;
+        fill.style.width = `${bytes > 0 ? Math.max(2, percent) : 0}%`;
+        fill.style.background = percent >= 80 ? 'var(--danger)' : percent >= 60 ? 'var(--gold)' : 'var(--teal)';
+        hint.textContent = percent >= 80
+          ? `本地空间接近上限：当前 ${records.length} 条记忆、${attachments} 个附件。建议先导出备份，再清理回收站或体积较大的附件。`
+          : `当前 ${records.length} 条记忆、${attachments} 个附件；导出备份后仍可随时恢复。`;
+      }
+
       function bindSection() {
+        updateStorageMeter();
         app.querySelectorAll('[data-toggle]').forEach(el => {
           el.onclick = () => {
             const key = el.dataset.toggle;
