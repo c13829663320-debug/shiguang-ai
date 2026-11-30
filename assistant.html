@@ -103,7 +103,7 @@
           box.innerHTML = `<div class="chat-empty">从右侧挑一个问题，或直接输入开始。<br>回答只会来自你保存过的记录。</div>`;
           return;
         }
-        box.innerHTML = state.messages.map(message => `
+        box.innerHTML = state.messages.map((message, index) => `
           <div class="chat-message ${message.role}">
             <div class="chat-avatar">${message.role === 'user' ? userAvatarHTML() : getIcon('sparkles', 15)}</div>
             <div style="min-width:0">
@@ -113,11 +113,25 @@
                   <div class="small muted" style="margin-bottom:4px">依据的记忆：</div>
                   <div class="row wrap" style="gap:4px">${message.sources.map(source => `<button class="source-chip" onclick="openRecordDetail('${source.id}')">${getIcon('book', 12)} ${SG.esc(source.title)}</button>`).join('')}</div>
                 </div>` : ''}
-              ${message.role === 'assistant' && (message.mode === 'ai' || message.mode === 'local') ? `<div class="badge" style="margin-top:8px">${message.mode === 'ai' ? 'AI 增强回答' : '本地检索回答'}</div>` : ''}
+              ${message.role === 'assistant' ? `<div class="row wrap" style="margin-top:8px; gap:6px; align-items:center">
+                ${message.mode === 'ai' || message.mode === 'local' ? `<span class="badge">${message.mode === 'ai' ? 'AI 增强回答' : '本地检索回答'}</span>` : ''}
+                <button class="btn btn-ghost btn-sm" type="button" data-copy="${index}">${getIcon('copy', 13)} 复制回答</button>
+              </div>` : ''}
               ${message.warning ? `<div class="notice error" style="margin-top:10px">${SG.esc(message.warning)}</div>` : ''}
             </div>
           </div>`).join('') + (state.loading ? typingHTML() : '');
         box.scrollTop = box.scrollHeight;
+        // 复制回答：正文之外带上依据来源，方便粘贴到别处时仍可追溯。
+        box.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.onclick = async () => {
+            const message = state.messages[Number(btn.dataset.copy)];
+            if (!message) return;
+            const sources = (message.sources || []).map(source => `《${source.title}》`).join('、');
+            const text = sources ? `${message.content}\n\n依据：${sources}` : message.content;
+            const ok = await SG.copyText(text);
+            showToast(ok ? '回答已复制' : '复制失败，请手动选择文字。', ok ? 'success' : 'error');
+          };
+        });
       }
 
       async function send() {
