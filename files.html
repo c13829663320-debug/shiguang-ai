@@ -23,10 +23,24 @@
   <script>
     (function () {
       const app = document.getElementById('app');
-      const state = { type: '' };
+      const state = { type: '', query: '', sort: 'newest' };
+
+      const SORTERS = {
+        newest: (a, b) => (Number(b.uploadedAt) || 0) - (Number(a.uploadedAt) || 0),
+        oldest: (a, b) => (Number(a.uploadedAt) || 0) - (Number(b.uploadedAt) || 0),
+        largest: (a, b) => (Number(b.size) || 0) - (Number(a.size) || 0),
+        name: (a, b) => a.name.localeCompare(b.name, 'zh-CN')
+      };
 
       const allFiles = () => MemoryStore.attachments();
-      const shown = () => allFiles().filter(file => !state.type || file.type === state.type);
+      const shown = () => {
+        const keyword = state.query.trim().toLowerCase();
+        return allFiles()
+          .filter(file => !state.type || file.type === state.type)
+          .filter(file => !keyword || file.name.toLowerCase().includes(keyword) || file.recordTitle.toLowerCase().includes(keyword))
+          .sort(SORTERS[state.sort] || SORTERS.newest);
+      };
+      const debounce = (fn, ms) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); }; };
 
       function storageUsage() {
         try { return new Blob([localStorage.getItem(MemoryStore.key) || '']).size; }
@@ -34,7 +48,6 @@
       }
 
       function render() {
-        const files = shown();
         const used = storageUsage();
         const quota = 5 * 1024 * 1024;
         const percent = Math.min(100, Math.round(used / quota * 100));
@@ -60,10 +73,14 @@
               </div>
 
               <div class="toolbar section" style="margin-top:26px">
+                <div class="search-box" role="search">${getIcon('search', 16)}<input class="input" id="file-search" type="search" aria-label="搜索资料" placeholder="搜索文件名或所属记忆…" value="${SG.esc(state.query)}" autocomplete="off"></div>
                 <div class="filter-pills" id="type-pills">
                   <button class="pill ${state.type ? '' : 'active'}" data-type="">全部</button>
                   ${[['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']].map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${label}</button>`).join('')}
                 </div>
+                <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
+                  ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
                 <div style="flex:1"></div>
                 <div style="min-width:200px; max-width:280px; flex:1">
                   <div class="row spread small muted" style="margin-bottom:5px"><span>本地存储 ${SG.fileSize(used)}</span><span>上限约 5MB</span></div>
@@ -71,12 +88,7 @@
                 </div>
               </div>
 
-              ${files.length ? `<div class="file-grid">${files.map((file, index) => fileCard(file, index)).join('')}</div>` :
-                renderEmptyState({
-                  illustration: 'assets/library-empty.jpg', title: '资料库还是空的',
-                  description: '在记录里添加照片、语音或文档，它们会集中出现在这里。',
-                  action: `<button class="btn btn-primary" data-action="new-record">${getIcon('plus', 16)} 去添加</button>`
-                })}
+              <div id="file-results">${resultsHTML()}</div>
             </div>
           </main>`;
 
@@ -90,9 +102,47 @@
           event.preventDefault(); zone.classList.remove('dragover');
           handleFiles(event.dataTransfer.files);
         });
+        document.getElementById('file-search').addEventListener('input', debounce(event => {
+          state.query = event.target.value; renderResults();
+        }, 180));
+        document.getElementById('file-sort').addEventListener('change', event => {
+          state.sort = event.target.value; renderResults();
+        });
         document.getElementById('type-pills').addEventListener('click', event => {
           const btn = event.target.closest('[data-type]'); if (!btn) return;
-          state.type = btn.dataset.type; render();
+          state.type = btn.dataset.type; renderResults();
+        });
+        document.getElementById('file-results').addEventListener('click', event => {
+          if (!event.target.closest('[data-clear-filters]')) return;
+          state.type = ''; state.query = ''; state.sort = 'newest';
+          const search = document.getElementById('file-search');
+          if (search) search.value = '';
+          renderResults();
+        });
+      }
+
+      // 只重绘结果区与筛选状态，避免搜索时整页重排导致输入框失焦。
+      function renderResults() {
+        const root = document.getElementById('file-results');
+        if (!root) return;
+        root.innerHTML = resultsHTML();
+        document.querySelectorAll('#type-pills [data-type]').forEach(btn => btn.classList.toggle('active', btn.dataset.type === state.type));
+        const sort = document.getElementById('file-sort');
+        if (sort) sort.value = state.sort;
+      }
+
+      function resultsHTML() {
+        const files = shown();
+        if (files.length) return `<div class="file-grid">${files.map((file, index) => fileCard(file, index)).join('')}</div>`;
+        if (allFiles().length) return renderEmptyState({
+          illustration: 'assets/library-empty.jpg', title: '没有匹配的资料',
+          description: `没有找到与「${SG.esc(state.query.trim() || '当前筛选')}」相关的资料，换个关键词或清除筛选试试。`,
+          action: `<button class="btn btn-secondary" data-clear-filters>${getIcon('refresh', 16)} 清除筛选</button>`
+        });
+        return renderEmptyState({
+          illustration: 'assets/library-empty.jpg', title: '资料库还是空的',
+          description: '在记录里添加照片、语音或文档，它们会集中出现在这里。',
+          action: `<button class="btn btn-primary" data-action="new-record">${getIcon('plus', 16)} 去添加</button>`
         });
       }
 
