@@ -83,7 +83,7 @@
                       <textarea class="textarea" id="ask-input" placeholder="例如：这周我做了什么？最近心情怎么样？"></textarea>
                       <button class="btn btn-dark btn-icon" id="ask-send" style="min-height:54px" title="发送" ${state.loading ? 'disabled' : ''}>${getIcon('send', 18)}</button>
                     </div>
-                    <div class="muted small" id="ask-count" style="text-align:right; margin-top:6px">0 字</div>
+                    <div class="muted small" id="ask-count" style="text-align:right; margin-top:6px">0 字 · Enter 发送，Shift + Enter 换行</div>
                   </div>
                 </div>
                 <aside class="assistant-side stack">
@@ -303,7 +303,7 @@
       function updateAskCount() {
         const input = document.getElementById('ask-input');
         const count = document.getElementById('ask-count');
-        if (input && count) count.textContent = `${input.value.length} 字`;
+        if (input && count) count.textContent = `${input.value.length} 字 · Enter 发送，Shift + Enter 换行`;
       }
 
       async function send() {

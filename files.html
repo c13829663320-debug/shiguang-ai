@@ -130,6 +130,7 @@
                   <div class="storage-bar"><span style="width:${percent}%"></span></div>
                   <div class="small muted" id="filter-summary" style="margin-top:6px">${filterSummaryHTML()}</div>
                   <div class="small muted" id="latest-upload" style="margin-top:4px">${latestUploadText()}</div>
+                  <div class="small muted" id="largest-upload" style="margin-top:4px">${largestUploadText()}</div>
                 </div>
               </div>
 
@@ -232,6 +233,16 @@
         return `最近上传：${SG.relativeTime(latest.uploadedAt)} · ${SG.esc(shortName)}`;
       }
 
+      // 找出体积最大的一份附件，供工具栏展示。
+      function largestUploadText() {
+        const files = allFiles();
+        if (!files.length) return '最大文件：还没有上传过附件';
+        const largest = files.reduce((a, b) => ((Number(b.size) || 0) > (Number(a.size) || 0) ? b : a));
+        const chars = Array.from(largest.name || '');
+        const shortName = chars.length > 18 ? `${chars.slice(0, 18).join('')}…` : chars.join('');
+        return `最大文件：${SG.fileSize(largest.size)} · ${SG.esc(shortName)}`;
+      }
+
       // 只重绘结果区与筛选状态，避免搜索时整页重排导致输入框失焦。
       function renderResults() {
         const root = document.getElementById('file-results');
@@ -249,6 +260,8 @@
         // 局部重绘时同步最近上传文案，保证上传/删除后与完整渲染一致。
         const latest = document.getElementById('latest-upload');
         if (latest) latest.textContent = latestUploadText();
+        const largest = document.getElementById('largest-upload');
+        if (largest) largest.textContent = largestUploadText();
         // 结果为空时禁用导出按钮，避免导出空清单。
         const exportBtn = document.getElementById('export-files');
         if (exportBtn) {

@@ -158,6 +158,7 @@
               <div class="row wrap">
                 <button class="btn btn-primary" id="save-ai">${getIcon('check', 15)} 保存连接</button>
                 <button class="btn btn-secondary" id="test-ai">${getIcon('send', 15)} 测试连接</button>
+                ${settings.apiKey ? `<button class="btn btn-ghost" id="clear-ai-key" type="button">${getIcon('trash', 15)} 清除密钥</button>` : ''}
               </div>
               <div class="small muted" id="ai-test-status" style="margin-top:10px">${aiTestStatusText()}</div>
             </div>
@@ -545,7 +546,21 @@
             model: document.getElementById('set-model').value.trim(),
             apiKey: document.getElementById('set-key').value.trim()
           });
+          render();
           showToast('AI 连接设置已保存', 'success');
+        });
+        on('clear-ai-key', () => {
+          showConfirm({
+            title: '清除 API 密钥？',
+            message: '只会删除保存在此浏览器的密钥，其他设置与记忆不受影响。',
+            confirmText: '清除',
+            danger: true,
+            onConfirm: () => {
+              MemoryStore.updateSettings({ apiKey: '' });
+              render();
+              showToast('密钥已清除', 'success');
+            }
+          });
         });
         on('test-ai', async () => {
           const button = document.getElementById('test-ai');
