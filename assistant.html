@@ -224,6 +224,7 @@
           const weekUnpinnedWords = Math.max(weekWords - weekPinnedWords, 0);
           const weekDays = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const weekActiveShare = Math.round(weekDays / 7 * 100);
+          const weekWeekdayCount = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
           const monthBegin = new Date(); monthBegin.setDate(1); monthBegin.setHours(0, 0, 0, 0);
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
@@ -262,6 +263,7 @@
                 <div class="small muted" id="chat-empty-avg-words">${getIcon('edit', 13)} 平均每条 ${avgWords} 字</div>
                 <div class="small muted" id="chat-empty-top-tag">${getIcon('sparkles', 13)} 最常记录「${SG.esc(topTag)}」</div>
                 <div class="small muted" id="chat-empty-week-count">${getIcon('calendar', 13)} 本周新增 ${weekCount} 条</div>
+                <div class="small muted" id="chat-empty-week-weekday">${getIcon('calendar', 13)} 本周工作日 ${weekWeekdayCount} 条</div>
                 <div class="small muted" id="chat-empty-week-daily">${getIcon('edit', 13)} 本周日均 ${weekDaily} 条</div>
                 <div class="small muted" id="chat-empty-week-tags">${getIcon('sparkles', 13)} 本周覆盖 ${weekTagCount} 个标签</div>
                 <div class="small muted" id="chat-empty-week-tag-density">${getIcon('sparkles', 13)} 本周标签密度 ${weekTagDensity} 个/条</div>
