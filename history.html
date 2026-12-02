@@ -299,6 +299,7 @@
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
         const monthMultiTag = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const activeDayWords = recordedDays ? Math.round(monthWords / recordedDays) : 0;
         const monthAvgWords = monthTotal ? Math.round(monthWords / monthTotal) : 0;
         const monthPinnedWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
@@ -333,6 +334,7 @@
               <span class="muted small" id="calendar-multi-tag-count">多标签 ${monthMultiTag} 条</span>
               <span class="muted small" id="calendar-avg-words">平均每条 ${monthAvgWords} 字</span>
               <span class="muted small" id="calendar-month-words">本月写下 ${monthWords} 字</span>
+              <span class="muted small" id="calendar-active-day-words">记录日日均 ${activeDayWords} 字</span>
               <span class="muted small" id="calendar-pinned-words">置顶记录 ${monthPinnedWords} 字</span>
               <span class="muted small" id="calendar-pinned-word-share">置顶字数占比 ${monthPinnedWordsShare}%</span>
               <span class="muted small" id="calendar-attachment-count">附件 ${monthAttachments} 份</span>
