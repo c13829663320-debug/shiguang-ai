@@ -24,7 +24,7 @@
     (function () {
       const app = document.getElementById('app');
       const params = new URLSearchParams(location.search);
-      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', pinned: false, day: null };
+      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: false, day: null };
       let selecting = false;
       const selected = new Set();
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
@@ -47,7 +47,7 @@
           range.to = range.from + 86400000 - 1;
         }
         return MemoryStore.listRecords({
-          query: state.query, type: state.type, tag: state.tag,
+          query: state.query, type: state.type, tag: state.tag, mood: state.mood,
           pinned: state.pinned || undefined, ...range
         });
       }
@@ -55,6 +55,7 @@
       function render() {
         selecting = false; selected.clear();
         const tags = MemoryStore.tags().slice(0, 8);
+        const moods = MemoryStore.moods().slice(0, 8);
         app.innerHTML = `
           ${renderSidebar('history')}
           <main class="app-main">
@@ -77,6 +78,11 @@
                 <span class="muted small" style="align-self:center">常用标签：</span>
                 <button class="pill ${state.tag ? '' : 'active'}" data-tag="">不限</button>
                 ${tags.map(tag => `<button class="pill ${state.tag === tag.name ? 'active' : ''}" data-tag="${SG.esc(tag.name)}">${SG.esc(tag.name)} · ${tag.count}</button>`).join('')}
+              </div>` : ''}
+              ${moods.length ? `<div class="filter-pills" id="mood-pills" style="margin:-12px 0 24px">
+                <span class="muted small" style="align-self:center">心情：</span>
+                <button class="pill ${state.mood ? '' : 'active'}" data-mood="">不限</button>
+                ${moods.map(mood => `<button class="pill ${state.mood === mood.name ? 'active' : ''}" data-mood="${SG.esc(mood.name)}">${SG.esc(mood.name)} · ${mood.count}</button>`).join('')}
               </div>` : ''}
               <div id="capsules-root"></div>
               <div id="calendar-root"></div>
@@ -114,6 +120,10 @@
         document.getElementById('tag-pills')?.addEventListener('click', event => {
           const btn = event.target.closest('[data-tag]'); if (!btn) return;
           state.tag = btn.dataset.tag; render();
+        });
+        document.getElementById('mood-pills')?.addEventListener('click', event => {
+          const btn = event.target.closest('[data-mood]'); if (!btn) return;
+          state.mood = btn.dataset.mood; render();
         });
         document.getElementById('export-center').onclick = () => {
           if (typeof window.openExportCenter !== 'function') { showToast('页面资源正在更新，请刷新后重试。', 'info'); return; }
@@ -289,7 +299,7 @@
           });
         });
         root.querySelector('#clear-filters')?.addEventListener('click', () => {
-          state.query = ''; state.type = ''; state.tag = ''; state.pinned = false; state.day = null; render();
+          state.query = ''; state.type = ''; state.tag = ''; state.mood = ''; state.pinned = false; state.day = null; render();
         });
         root.querySelector('#clear-day-inline')?.addEventListener('click', () => {
           state.day = null; renderCalendar(); renderList();
