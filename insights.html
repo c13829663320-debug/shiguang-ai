@@ -369,6 +369,17 @@
         const monthCompareText = lastMonthCount
           ? `本月 ${thisMonthCount} 条，较上月 ${monthDiff > 0 ? '+' : ''}${monthDiff} 条`
           : `本月 ${thisMonthCount} 条，上月暂无记录`;
+        // 历史最长连续记录：按天去重后升序，相邻日期相差 86400000 毫秒视为连续
+        const recordDayTimes = Array.from(new Set(allRecords.map(record => {
+          const date = new Date(Number(record.occurredAt)); date.setHours(0, 0, 0, 0);
+          return date.getTime();
+        }))).sort((a, b) => a - b);
+        let longestStreak = 0; let streakRunning = 0;
+        recordDayTimes.forEach((dayTime, index) => {
+          streakRunning = index > 0 && dayTime - recordDayTimes[index - 1] === 86400000 ? streakRunning + 1 : 1;
+          longestStreak = Math.max(longestStreak, streakRunning);
+        });
+        const dayCount = recordDayTimes.length;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -398,6 +409,7 @@
                     <span class="section-note">最近 12 周 · 点击有色格子查看当天记忆</span>
                   </div>
                   <div id="heatmap-root"></div>
+                  <p class="muted small" id="heatmap-streak-note" style="margin-top:12px">历史最长连续 ${longestStreak} 天记录 · 共 ${dayCount} 天有记录</p>
                 </section>
 
                 <section class="card insight-card section">
