@@ -254,6 +254,7 @@
           const monthPinnedWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthPinnedWordShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
+          const monthUnpinnedWordShare = monthWords ? Math.round(monthUnpinnedWords / monthWords * 100) : 0;
           const monthAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           const monthAttachmentRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
           const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
@@ -307,6 +308,7 @@
                 <div class="small muted" id="chat-empty-month-moods">${getIcon('sparkles', 13)} 本月心情 ${monthMoods} 种</div>
                 <div class="small muted" id="chat-empty-month-mood-records">${getIcon('sparkles', 13)} 本月心情记录 ${monthMoodRecords} 条</div>
                 <div class="small muted" id="chat-month-mood-word-share">${getIcon('edit', 13)} 心情记录字数占比 ${monthMoodWordShare}%</div>
+                <div class="small muted" id="chat-month-unpinned-word-share">${getIcon('pin', 13)} 非置顶字数占比 ${monthUnpinnedWordShare}%</div>
                 <div class="small muted" id="chat-empty-month-tag-density">${getIcon('sparkles', 13)} 本月标签密度 ${monthTagDensity} 个/条</div>
                 <div class="small muted" id="chat-empty-month-tag-total">${getIcon('sparkles', 13)} 本月标签总数 ${monthTagTotal} 个</div>
                 <div class="small muted" id="chat-empty-month-pinned">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</div>
