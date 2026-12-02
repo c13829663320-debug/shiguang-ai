@@ -91,6 +91,7 @@
         const typeCount = Object.keys(counts).filter(key => key !== 'total' && counts[key] > 0).length;
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
         const monthWeekday = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && [1, 2, 3, 4, 5].includes(new Date(Number(file.uploadedAt)).getDay())).length;
+        const monthWeekend = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && [0, 6].includes(new Date(Number(file.uploadedAt)).getDay())).length;
         const monthTextFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'document').length;
         const monthTextShare = monthFiles ? Math.round(monthTextFiles / monthFiles * 100) : 0;
         const monthShare = counts.total ? Math.round(monthFiles / counts.total * 100) : 0;
@@ -165,6 +166,7 @@
                   <div class="small muted" id="file-type-count">覆盖 ${typeCount} 种资料类型</div>
                   <div class="small muted" id="month-files-count">近 30 天新增 ${monthFiles} 份</div>
                   <div class="small muted" id="month-files-weekday">近 30 天工作日上传 ${monthWeekday} 份</div>
+                  <div class="small muted" id="month-files-weekend">近 30 天周末上传 ${monthWeekend} 份</div>
                   <div class="small muted" id="week-files-count">本周新增 ${recentCount} 份</div>
                   <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
                   <div class="small muted" id="month-files-share">近 30 天占 ${monthShare}%</div>

@@ -216,6 +216,8 @@
           const tagTotal = new Set(MemoryStore.listRecords().flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const monthPinned = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).length;
           const monthTags = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
+          const monthTagTotal = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0);
+          const monthTagDensity = monthNew ? Math.round(monthTagTotal / monthNew * 10) / 10 : 0;
           const monthActiveDays = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).map(record => new Date(record.occurredAt).toDateString())).size;
           const monthActiveShare = Math.round(monthActiveDays / new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() * 100);
           const monthAvgWords = monthNew ? Math.round(monthWords / monthNew) : 0;
@@ -268,6 +270,7 @@
               <span class="badge" id="month-pinned-badge">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</span>
               <span class="badge" id="month-unpinned-badge">${getIcon('pin', 13)} 本月非置顶 ${monthUnpinnedCount} 条</span>
               <span class="badge" id="month-tags-badge">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</span>
+              <span class="badge" id="month-tag-density-badge">${getIcon('sparkles', 13)} 本月标签密度 ${monthTagDensity} 个/条</span>
               <span class="badge" id="month-mood-badge">${getIcon('sparkles', 13)} 本月心情 ${monthMoodCount} 种</span>
               <span class="badge" id="month-active-days-badge">${getIcon('calendar', 13)} 本月记录 ${monthActiveDays} 天</span>
               <span class="badge" id="month-active-share-badge">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</span>

@@ -130,6 +130,8 @@
         const monthTagTotal = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + (Array.isArray(r.tags) ? r.tags.length : 0), 0);
         const monthTagDensity = monthCount ? Math.round(monthTagTotal / monthCount * 10) / 10 : 0;
         const monthMoods = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).map(r => String(r.mood || '').trim()).filter(Boolean));
+        const monthMoodRecords = records.filter(r => Number(r.occurredAt) >= monthStart && String(r.mood || '').trim()).length;
+        const monthMoodShare = monthCount ? Math.round(monthMoodRecords / monthCount * 100) : 0;
         const monthLongest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const monthDayCounts = new Map();
         records.filter(r => Number(r.occurredAt) >= monthStart).forEach(r => { const key = new Date(Number(r.occurredAt)).toDateString(); monthDayCounts.set(key, (monthDayCounts.get(key) || 0) + 1); });
@@ -231,6 +233,7 @@
                   <div class="muted small" id="today-month-tags">本月覆盖 ${monthTags.size} 个标签</div>
                   <div class="muted small" id="today-month-tag-density">本月标签密度 ${monthTagDensity} 个/条</div>
                   <div class="muted small" id="today-month-moods">本月心情 ${monthMoods.size} 种</div>
+                  <div class="muted small" id="today-month-mood-share">本月心情记录占比 ${monthMoodShare}%</div>
                   <div class="muted small" id="today-month-longest">本月最长 ${monthLongest} 字</div>
                   <div class="muted small" id="today-month-peak">本月单日最多 ${monthPeak} 条</div>
                   <div class="muted small" id="today-month-pinned-words">置顶记录 ${monthPinnedWords} 字</div>
