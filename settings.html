@@ -221,6 +221,7 @@
           const monthAvgWords = monthNew ? Math.round(monthWords / monthNew) : 0;
           const monthLongest = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
           const monthDailyWords = monthActiveDays ? Math.round(monthWords / monthActiveDays) : 0;
+          const monthBlankDays = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() - monthActiveDays;
           const monthPinnedShare = monthNew ? Math.round(monthPinned / monthNew * 100) : 0;
           const monthMultiTag = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
           const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
@@ -258,6 +259,7 @@
               <span class="badge" id="month-avg-words-badge">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</span>
               <span class="badge" id="month-longest-badge">${getIcon('sparkles', 13)} 本月最长 ${monthLongest} 字</span>
               <span class="badge" id="month-daily-words-badge">${getIcon('edit', 13)} 本月日均 ${monthDailyWords} 字</span>
+              <span class="badge" id="month-blank-days-badge">${getIcon('calendar', 13)} 本月留白 ${monthBlankDays} 天</span>
               <span class="badge" id="month-pinned-share-badge">${getIcon('pin', 13)} 本月置顶占比 ${monthPinnedShare}%</span>
               <span class="badge" id="month-multi-tag-badge">${getIcon('sparkles', 13)} 本月多标签 ${monthMultiTag} 条</span>
               <span class="badge" id="month-attachment-badge">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</span>

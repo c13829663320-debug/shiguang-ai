@@ -97,6 +97,7 @@
         const monthOrphans = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).length;
         const monthLinks = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'link').length;
         const monthImages = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'image').length;
+        const monthAudios = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'audio').length;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
@@ -157,6 +158,7 @@
                   <div class="small muted" id="month-files-orphan">近 30 天未关联 ${monthOrphans} 份</div>
                   <div class="small muted" id="month-files-link">近 30 天链接 ${monthLinks} 份</div>
                   <div class="small muted" id="month-files-image">近 30 天图片 ${monthImages} 份</div>
+                  <div class="small muted" id="month-files-audio">近 30 天语音 ${monthAudios} 份</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
                   <div class="small muted" id="video-files-count">视频 ${videoFiles} 份</div>

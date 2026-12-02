@@ -217,6 +217,8 @@
           const weekPinned = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).length;
           const weekMoods = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const weekDays = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
+          const weekActiveShare = Math.round(weekDays / 7 * 100);
           const monthBegin = new Date(); monthBegin.setDate(1); monthBegin.setHours(0, 0, 0, 0);
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
@@ -254,6 +256,7 @@
                 <div class="small muted" id="chat-empty-week-pinned">${getIcon('pin', 13)} 本周置顶 ${weekPinned} 条</div>
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
+                <div class="small muted" id="chat-empty-week-active-share">${getIcon('calendar', 13)} 本周记录天数占比 ${weekActiveShare}%</div>
                 <div class="small muted" id="chat-empty-month-count">${getIcon('calendar', 13)} 本月新增 ${monthCount} 条</div>
                 <div class="small muted" id="chat-empty-month-days">${getIcon('calendar', 13)} 本月记录 ${monthDays} 天</div>
                 <div class="small muted" id="chat-empty-month-active-share">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</div>
