@@ -455,7 +455,7 @@
         return `<article class="card timeline-item ${selecting ? 'selectable' : ''} ${isSelected ? 'selected' : ''}" data-record-id="${item.id}" tabindex="0" data-clickable aria-label="${selecting ? '选择记忆：' : '打开记忆：'}${SG.esc(item.title)}" ${clickAttrs}>
           ${selecting ? `<span class="select-check ${isSelected ? 'on' : ''}" aria-hidden="true">${isSelected ? getIcon('check', 13) : ''}</span>` : ''}
           <div style="min-width:0">
-            <span class="memory-type">${getIcon(icon, 14)} ${typeName}${item.pinned ? ' · <span class="pin-mark">置顶</span>' : ''}${withDate ? `<span class="result-date">${SG.formatDate(item.occurredAt, false)}</span>` : ''}</span>
+            <span class="memory-type">${getIcon(icon, 14)} ${typeName}${item.mood ? ` · ${SG.esc(item.mood)}` : ''}${item.pinned ? ' · <span class="pin-mark">置顶</span>' : ''}${withDate ? `<span class="result-date">${SG.formatDate(item.occurredAt, false)}</span>` : ''}</span>
             <h3 class="memory-title">${SG.highlight(item.title, state.query)}</h3>
             <p class="memory-excerpt">${SG.highlight(excerpt, state.query)}</p>
             <div class="memory-tags">${item.tags.slice(0, 4).map(tag => `<span class="tag">${SG.highlight(tag, state.query)}</span>`).join('')}</div>

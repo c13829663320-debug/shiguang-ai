@@ -199,6 +199,7 @@
         if (!content) { showToast('先写下一句话，再存入时光。', 'error'); return; }
         try {
           MemoryStore.createRecord({ content, mood: quickMood, source: '快速记录' });
+          input.value = ''; // 保存成功后清空输入框，保留已选心情
           showToast('这一刻，已存入时光', 'success');
         } catch (error) {
           showToast(error.message, 'error', 5000);

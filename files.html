@@ -183,6 +183,7 @@
             <div class="file-actions">
               <button class="btn btn-secondary btn-sm" onclick="openRecordDetail('${file.recordId}')">${getIcon('eye', 13)} 查看</button>
               <button class="btn btn-secondary btn-sm" onclick="downloadFile(${index})">${getIcon('download', 13)} 下载</button>
+              <button class="btn btn-secondary btn-sm" onclick="copyFileName(${index})">${getIcon('copy', 13)} 复制名称</button>
               <button class="btn btn-danger btn-sm" onclick="removeFile('${file.recordId}', '${file.id}')">${getIcon('trash', 13)} 移除</button>
             </div>
           </div>
@@ -193,6 +194,17 @@
         const file = shown()[index];
         if (file && file.dataUrl) SG.download(file.name, file.dataUrl);
         else showToast('这份资料没有可下载的内容。', 'error');
+      };
+      window.copyFileName = async (index) => {
+        const file = shown()[index];
+        if (!file) return;
+        try {
+          const ok = await SG.copyText(file.name);
+          if (!ok) throw new Error('复制失败');
+          showToast('文件名已复制', 'success');
+        } catch (error) {
+          showToast('复制失败，请手动选择文字。', 'error');
+        }
       };
       window.removeFile = (recordId, attachmentId) => {
         showConfirm({
