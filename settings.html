@@ -223,6 +223,7 @@
           const monthDailyWords = monthActiveDays ? Math.round(monthWords / monthActiveDays) : 0;
           const monthBlankDays = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() - monthActiveDays;
           const monthWeekend = MemoryStore.listRecords().filter(record => { const d = new Date(Number(record.occurredAt)); const day = d.getDay(); return Number(record.occurredAt) >= monthStart.getTime() && (day === 0 || day === 6); }).length;
+          const monthWeekendWords = MemoryStore.listRecords().filter(record => { const d = new Date(Number(record.occurredAt)); const day = d.getDay(); return Number(record.occurredAt) >= monthStart.getTime() && (day === 0 || day === 6); }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthWeekday = Math.max(monthNew - monthWeekend, 0);
           const monthWeekendShare = monthNew ? Math.round(monthWeekend / monthNew * 100) : 0;
           const monthWeekdayShare = monthNew ? Math.round(monthWeekday / monthNew * 100) : 0;
@@ -270,6 +271,7 @@
               <span class="badge" id="month-blank-days-badge">${getIcon('calendar', 13)} 本月留白 ${monthBlankDays} 天</span>
               <span class="badge" id="month-weekday-badge">${getIcon('calendar', 13)} 本月工作日 ${monthWeekday} 条</span>
               <span class="badge" id="month-weekend-badge">${getIcon('calendar', 13)} 本月周末 ${monthWeekend} 条</span>
+              <span class="badge" id="month-weekend-words-badge">${getIcon('calendar', 13)} 本月周末 ${monthWeekendWords} 字</span>
               <span class="badge" id="month-weekend-share-badge">${getIcon('calendar', 13)} 本月周末占比 ${monthWeekendShare}%</span>
               <span class="badge" id="month-weekday-share-badge">${getIcon('calendar', 13)} 本月工作日占比 ${monthWeekdayShare}%</span>
               <span class="badge" id="month-pinned-share-badge">${getIcon('pin', 13)} 本月置顶占比 ${monthPinnedShare}%</span>

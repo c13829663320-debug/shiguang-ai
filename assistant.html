@@ -228,6 +228,7 @@
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const monthWeekdayCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
+          const monthWeekendCount = Math.max(monthCount - monthWeekdayCount, 0);
           const monthActiveShare = Math.round(monthDays / new Date(monthBegin.getFullYear(), monthBegin.getMonth() + 1, 0).getDate() * 100);
           const monthWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthTags = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
@@ -273,6 +274,7 @@
                 <div class="small muted" id="chat-empty-month-count">${getIcon('calendar', 13)} 本月新增 ${monthCount} 条</div>
                 <div class="small muted" id="chat-empty-month-days">${getIcon('calendar', 13)} 本月记录 ${monthDays} 天</div>
                 <div class="small muted" id="chat-empty-month-weekday-count">${getIcon('calendar', 13)} 本月工作日 ${monthWeekdayCount} 条</div>
+                <div class="small muted" id="chat-empty-month-weekend-count">${getIcon('calendar', 13)} 本月周末 ${monthWeekendCount} 条</div>
                 <div class="small muted" id="chat-empty-month-active-share">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</div>
                 <div class="small muted" id="chat-empty-month-words">${getIcon('edit', 13)} 本月写下 ${monthWords} 字</div>
                 <div class="small muted" id="chat-empty-month-tags">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</div>

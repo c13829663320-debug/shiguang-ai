@@ -97,6 +97,8 @@
         const monthLargestShare = monthSize ? Math.round(monthLargest / monthSize * 100) : 0;
         const monthOrphans = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).length;
         const monthOrphanShare = monthFiles ? Math.round(monthOrphans / monthFiles * 100) : 0;
+        const monthSmallFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && (Number(file.size) || 0) < 1048576).length;
+        const monthSmallShare = monthFiles ? Math.round(monthSmallFiles / monthFiles * 100) : 0;
         const monthLinks = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'link').length;
         const monthLinkShare = monthFiles ? Math.round(monthLinks / monthFiles * 100) : 0;
         const monthTypeCount = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.type)).size;
@@ -164,6 +166,7 @@
                   <div class="small muted" id="month-files-avg-size">${monthFiles ? `近 30 天平均 ${SG.fileSize(monthAvgSize)}` : '近 30 天平均 —'}</div>
                   <div class="small muted" id="month-files-largest">${monthLargest ? `近 30 天最大 ${SG.fileSize(monthLargest)}` : '近 30 天最大 —'}</div>
                   <div class="small muted" id="month-files-largest-share">最大文件占比 ${monthLargestShare}%</div>
+                  <div class="small muted" id="month-files-small-share">近 30 天小文件占比 ${monthSmallShare}%</div>
                   <div class="small muted" id="month-files-orphan">近 30 天未关联 ${monthOrphans} 份</div>
                   <div class="small muted" id="month-files-orphan-share">近 30 天未关联占比 ${monthOrphanShare}%</div>
                   <div class="small muted" id="month-files-link">近 30 天链接 ${monthLinks} 份</div>
