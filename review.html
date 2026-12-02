@@ -153,6 +153,7 @@
       function render() {
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
+        const weekWords = records.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const daily = weekDaily();
         const peak = weekPeakText(daily);
         const max = Math.max(...daily.map(day => day.count), 1);
@@ -182,7 +183,7 @@
                 <section class="card review-hero">
                   <div class="review-number">WEEKLY REVIEW · ${fmtMD(start)} – ${fmtMD(end)}</div>
                   <p class="review-summary">${SG.esc(review.summary)}</p>
-                  <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span>${peak ? ` · <span id="week-peak">${peak}</span>` : ''}</div>
+                  <div class="review-meta">共 ${records.length} 条记录 · ${weekWords} 字 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span>${peak ? ` · <span id="week-peak">${peak}</span>` : ''}</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
                 </section>

@@ -332,6 +332,10 @@
         const maxMonth = Math.max(...data.months.map(month => month.count), 1);
         const monthTotal = data.months.reduce((sum, month) => sum + month.count, 0);
         const busiestLabel = data.weekday.some(count => count > 0) ? `周${WEEKDAYS[data.busiestWeekday]}` : '—';
+        // 星期习惯说明：展示最常记录的工作日及数量，没有记录时给出引导
+        const weekdayInsight = data.weekday.some(count => count > 0)
+          ? `你最常在${busiestLabel}记录，共 ${data.weekday[data.busiestWeekday]} 条。`
+          : '记录还不多，星期分布会随着记录慢慢清晰。';
         // 心情占比说明：优先展示最高频心情的占比，没有标记时给出引导
         const moodInsight = moodTotal > 0 && data.topMood
           ? `最常出现的是「${SG.esc(data.topMood.name)}」，共 ${data.topMood.count} 次，占全部心情标记的 ${Math.round(data.topMood.count / moodTotal * 100)}%。${data.moods.length === 1 ? '这段时间的心情很稳定。' : ''}`
@@ -420,6 +424,7 @@
                       ${data.weekday.map((count, index) => `<div class="bar-column"><span class="bar-value">${count}</span><span class="bar" style="height:${Math.max(4, Math.round(count / maxWeekday * 110))}px"></span><span class="bar-label">周${WEEKDAYS[index]}</span></div>`).join('')}
                     </div>
                     <div class="period-list">${data.periods.map(period => `<div class="period-item"><div class="period-label">${period.label} · ${period.range}</div><div class="period-value">${period.count}<span class="period-note">条</span></div></div>`).join('')}</div>
+                    <p class="muted small" id="weekday-insight-note" style="margin-top:10px">${weekdayInsight}</p>
                   </section>
                   <section class="card insight-card">
                     <div class="section-head">

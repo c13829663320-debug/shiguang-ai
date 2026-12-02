@@ -369,11 +369,12 @@
         if (slot) slot.innerHTML = clearFiltersButton();
         const query = state.query.trim();
         const records = sortedRecords();
+        const wordTotal = records.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const suggestions = suggestKeywords();
         if (!records.length) { selecting = false; selected.clear(); }
         root.innerHTML = records.length ? `
           <div class="section-head" style="margin-bottom:20px">
-            <div><div class="section-kicker">${query ? 'SEARCH RESULTS' : 'TIMELINE'}</div><h2 class="section-title">${query ? `找到 ${records.length} 条相关记忆` : `共 ${records.length} 条记忆`}</h2></div>
+            <div><div class="section-kicker">${query ? 'SEARCH RESULTS' : 'TIMELINE'}</div><h2 class="section-title">${query ? `找到 ${records.length} 条相关记忆` : `共 ${records.length} 条记忆`}<span class="muted small" style="font-weight:400"> · ${wordTotal} 字</span></h2></div>
             <div class="row wrap">
               ${query ? `<span class="muted small">按相关度排序</span>` : ''}
               ${state.day ? `<button class="btn btn-ghost btn-sm" id="clear-day-inline">${getIcon('x', 13)} ${SG.formatDate(state.day)}</button>` : ''}
