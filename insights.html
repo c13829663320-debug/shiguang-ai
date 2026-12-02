@@ -345,6 +345,13 @@
           : data.tags.length >= 1
             ? `${data.tags.length} 个主题共被提及 ${tagTotal} 次。`
             : '还没有主题标签，记录时添加标签，这里会慢慢出现分布。';
+        // 类型占比说明：展示记录最多的类型及其占比，没有类型时给出引导
+        const typeTotal = data.types.reduce((sum, item) => sum + item.count, 0);
+        const topType = data.types[0];
+        const typeShare = typeTotal && topType ? Math.round(topType.count / typeTotal * 100) : 0;
+        const typeInsight = typeTotal && topType
+          ? `记录以「${SG.esc(SG.typeMap[topType.name]?.[0] || topType.name)}」为主，共 ${topType.count} 条，占 ${typeShare}%。`
+          : '还没有可统计的记录类型，先记下第一条时光吧。';
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -423,6 +430,7 @@
                       <div class="type-donut" style="background:${donutGradient(data.types, data.total)}"><div class="type-donut-center"><strong>${data.total}</strong><span>条记忆</span></div></div>
                       <div class="type-legend">${data.types.map(item => `<a class="type-legend-item" href="history.html?type=${encodeURIComponent(item.name)}" title="查看「${SG.typeMap[item.name]?.[0] || item.name}」记忆"><span class="type-dot" style="background:${TYPE_COLORS[item.name] || '#c9c4b8'}"></span><span>${SG.typeMap[item.name]?.[0] || item.name}</span><span class="type-legend-count">${item.count} · ${Math.round(item.count / data.total * 100)}%</span></a>`).join('')}</div>
                     </div>
+                    <p class="muted small" id="type-insight-note" style="margin-top:12px">${typeInsight}</p>
                   </section>
                 </div>
 

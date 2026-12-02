@@ -39,6 +39,27 @@
         </div>`;
 
       const LAST_BACKUP_KEY = 'shiguang:last-backup';
+      const AI_TEST_STATUS_KEY = 'shiguang:ai-test-status';
+
+      // 读取上次 AI 连接测试结果，数据异常时视为没有记录
+      function readAiTestStatus() {
+        try {
+          const raw = localStorage.getItem(AI_TEST_STATUS_KEY);
+          if (!raw) return null;
+          const value = JSON.parse(raw);
+          if (!value || typeof value.at !== 'number') return null;
+          return value;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function aiTestStatusText() {
+        const status = readAiTestStatus();
+        if (!status) return '尚未测试连接';
+        const time = new Date(status.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return `上次测试：${status.ok ? '成功' : '失败'} · ${time}`;
+      }
 
       function lastBackupLabel() {
         try {
@@ -138,6 +159,7 @@
                 <button class="btn btn-primary" id="save-ai">${getIcon('check', 15)} 保存连接</button>
                 <button class="btn btn-secondary" id="test-ai">${getIcon('send', 15)} 测试连接</button>
               </div>
+              <div class="small muted" id="ai-test-status" style="margin-top:10px">${aiTestStatusText()}</div>
             </div>
             <div class="notice" style="margin-top:18px">${getIcon('shield', 15)}<span>密钥与请求都只发生在你的浏览器与服务商之间，拾光AI 本身不经过任何服务器。</span></div>
           </div>`;
@@ -523,6 +545,7 @@
         });
         on('test-ai', async () => {
           const button = document.getElementById('test-ai');
+          const statusEl = document.getElementById('ai-test-status');
           button.disabled = true; button.textContent = '测试中…';
           try {
             MemoryStore.updateSettings({
@@ -531,8 +554,12 @@
               apiKey: document.getElementById('set-key').value.trim()
             });
             await MemoryAPI.testConnection();
+            try { localStorage.setItem(AI_TEST_STATUS_KEY, JSON.stringify({ ok: true, at: Date.now() })); } catch (error) { /* 存储不可用时忽略 */ }
+            if (statusEl) statusEl.textContent = aiTestStatusText();
             showToast('连接成功，AI 增强已就绪', 'success', 5000);
           } catch (error) {
+            try { localStorage.setItem(AI_TEST_STATUS_KEY, JSON.stringify({ ok: false, at: Date.now() })); } catch (error) { /* 存储不可用时忽略 */ }
+            if (statusEl) statusEl.textContent = aiTestStatusText();
             showToast(`连接失败：${error.message}`, 'error', 6000);
           } finally {
             button.disabled = false; button.innerHTML = `${getIcon('send', 15)} 测试连接`;

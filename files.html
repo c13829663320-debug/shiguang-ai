@@ -114,8 +114,8 @@
                 <div class="search-box" role="search">${getIcon('search', 16)}<input class="input" id="file-search" type="search" aria-label="搜索资料" placeholder="搜索文件名或所属记忆…" value="${SG.esc(state.query)}" autocomplete="off"></div>
                 <div style="display:flex; flex-direction:column; gap:5px">
                   <div class="filter-pills" id="type-pills">
-                    <button class="pill ${state.type ? '' : 'active'}" data-type="" title="全部：${counts.total} 份 · ${SG.fileSize(totalSize)}">全部 ${counts.total}</button>
-                    ${typePills.map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}" title="${label}：${counts[key] || 0} 份 · ${SG.fileSize(sizes[key] || 0)}">${label} ${counts[key] || 0}</button>`).join('')}
+                    <button class="pill ${state.type ? '' : 'active'}" data-type="" aria-pressed="${state.type ? 'false' : 'true'}" title="全部：${counts.total} 份 · ${SG.fileSize(totalSize)}">全部 ${counts.total}</button>
+                    ${typePills.map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}" aria-pressed="${state.type === key ? 'true' : 'false'}" title="${label}：${counts[key] || 0} 份 · ${SG.fileSize(sizes[key] || 0)}">${label} ${counts[key] || 0}</button>`).join('')}
                   </div>
                   <div class="small muted" id="type-size-summary">${sizeSummary}</div>
                 </div>
@@ -169,7 +169,10 @@
         };
         document.getElementById('type-pills').addEventListener('click', event => {
           const btn = event.target.closest('[data-type]'); if (!btn) return;
-          state.type = btn.dataset.type; renderResults();
+          const type = btn.dataset.type;
+          // 再次点击已选中的类型时取消筛选，回到「全部」。
+          state.type = type && type === state.type ? '' : type;
+          renderResults();
         });
         document.getElementById('file-results').addEventListener('click', event => {
           if (!event.target.closest('[data-clear-filters]')) return;
@@ -203,7 +206,11 @@
         const root = document.getElementById('file-results');
         if (!root) return;
         root.innerHTML = resultsHTML();
-        document.querySelectorAll('#type-pills [data-type]').forEach(btn => btn.classList.toggle('active', btn.dataset.type === state.type));
+        document.querySelectorAll('#type-pills [data-type]').forEach(btn => {
+          const isActive = btn.dataset.type === state.type;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
         const sort = document.getElementById('file-sort');
         if (sort) sort.value = state.sort;
         const summary = document.getElementById('filter-summary');

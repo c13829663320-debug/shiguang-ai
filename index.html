@@ -269,6 +269,11 @@
           updateQuickCount(); // 清空后重置字数提示
           updateDraftStatus(''); // 保存成功后隐藏草稿状态
           showToast('这一刻，已存入时光', 'success');
+          // 等重渲染完成后再聚焦，方便连续记录；preventScroll 避免页面跳动。
+          requestAnimationFrame(() => {
+            const nextInput = document.getElementById('quick-text');
+            if (nextInput) nextInput.focus({ preventScroll: true });
+          });
         } catch (error) {
           writeDraft(content); // 保存失败时保留草稿
           showToast(error.message, 'error', 5000);
