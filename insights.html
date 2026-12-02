@@ -336,6 +336,15 @@
         const moodInsight = moodTotal > 0 && data.topMood
           ? `最常出现的是「${SG.esc(data.topMood.name)}」，共 ${data.topMood.count} 次，占全部心情标记的 ${Math.round(data.topMood.count / moodTotal * 100)}%。${data.moods.length === 1 ? '这段时间的心情很稳定。' : ''}`
           : '还没有心情标记，记录时选一个心情，这里会慢慢出现趋势。';
+        // 主题集中度：前 3 个主题的提及次数占全部主题提及的比重
+        const tagTotal = data.tags.reduce((sum, tag) => sum + tag.count, 0);
+        const topTagCount = data.tags.slice(0, 3).reduce((sum, tag) => sum + tag.count, 0);
+        const tagShare = tagTotal ? Math.round(topTagCount / tagTotal * 100) : 0;
+        const tagCoverageNote = data.tags.length > 3
+          ? `前 3 个主题覆盖了 ${tagShare}% 的主题提及（共 ${tagTotal} 次）。`
+          : data.tags.length >= 1
+            ? `${data.tags.length} 个主题共被提及 ${tagTotal} 次。`
+            : '还没有主题标签，记录时添加标签，这里会慢慢出现分布。';
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -382,6 +391,7 @@
                       <span class="section-note">点击标签查看记忆 · <button class="section-action" onclick="openTagManager()">管理</button></span>
                     </div>
                     <div id="insight-tags-root">${renderTagBars(data)}</div>
+                    <p class="muted small" id="tag-coverage-note" style="margin-top:12px">${tagCoverageNote}</p>
                   </section>
                   <section class="card insight-card">
                     <div class="section-head">

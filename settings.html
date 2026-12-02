@@ -563,8 +563,23 @@
           const reader = new FileReader();
           reader.onload = () => {
             try {
-              const count = MemoryStore.importJSON(String(reader.result), importMode);
-              showToast(`已导入 ${count} 条记忆`, 'success', 5000);
+              // 先解析并预览，确认后再真正写入
+              const parsed = JSON.parse(String(reader.result));
+              const count = Array.isArray(parsed.records) ? parsed.records.length : 0;
+              if (count === 0) { showToast('备份文件里没有可导入的记忆。', 'error'); return; }
+              const isReplace = importMode === 'replace';
+              const modeText = isReplace ? '覆盖' : '合并';
+              const hint = isReplace ? '覆盖会替换当前全部记忆。' : '';
+              showConfirm({
+                title: `导入 ${count} 条记忆？`,
+                message: `将读取「${file.name}」（${formatBytes(file.size)}），以「${modeText}」方式导入 ${count} 条记忆。${hint}`,
+                confirmText: isReplace ? '覆盖导入' : '合并导入',
+                danger: isReplace,
+                onConfirm: () => {
+                  const imported = MemoryStore.importJSON(String(reader.result), importMode);
+                  showToast(`已导入 ${imported} 条记忆`, 'success', 5000);
+                }
+              });
             } catch (error) { showToast(error.message, 'error', 6000); }
           };
           reader.onerror = () => showToast('读取备份文件失败。', 'error');

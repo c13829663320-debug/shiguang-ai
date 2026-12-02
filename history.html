@@ -416,6 +416,7 @@
           <button class="btn btn-secondary btn-sm" id="batch-pin">${getIcon('pin', 13)} 置顶</button>
           <button class="btn btn-secondary btn-sm" id="batch-unpin">取消置顶</button>
           <button class="btn btn-secondary btn-sm" id="batch-tag">${getIcon('tag', 13)} 加标签</button>
+          <button class="btn btn-secondary btn-sm" id="batch-export">${getIcon('download', 13)} 导出所选</button>
           <button class="btn btn-danger btn-sm" id="batch-delete">${getIcon('trash', 13)} 删除</button>
           <button class="btn btn-ghost btn-sm" id="batch-cancel">${getIcon('x', 13)} 退出</button>`;
         document.body.appendChild(bar);
@@ -428,6 +429,7 @@
         bar.querySelector('#batch-pin').onclick = () => batchPin(true);
         bar.querySelector('#batch-unpin').onclick = () => batchPin(false);
         bar.querySelector('#batch-tag').onclick = openBatchTag;
+        bar.querySelector('#batch-export').onclick = batchExport;
         bar.querySelector('#batch-delete').onclick = batchDelete;
         bar.querySelector('#batch-cancel').onclick = () => { selecting = false; selected.clear(); renderList(); };
       }
@@ -463,6 +465,19 @@
         if (!ids.length) { showToast('先选择至少一条记忆。', 'info'); return; }
         const count = MemoryStore.batchUpdate(ids, { pinned });
         showToast(pinned ? `已置顶 ${count} 条记忆` : `已取消 ${count} 条置顶`, 'success');
+      }
+
+      // 导出所选记忆为 Markdown，文件名带本地日期，便于归档。
+      function batchExport() {
+        const ids = selectedIds();
+        if (!ids.length) { showToast('先选择至少一条记忆。', 'info'); return; }
+        const records = ids.map(id => MemoryStore.getRecord(id)).filter(Boolean);
+        const now = new Date();
+        const pad = value => String(value).padStart(2, '0');
+        const name = `拾光AI-所选记忆-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.md`;
+        const content = MemoryStore.exportMarkdown(records);
+        SG.download(name, content, 'text/markdown;charset=utf-8');
+        showToast(`已导出 ${records.length} 条记忆`, 'success');
       }
 
       function batchDelete() {
