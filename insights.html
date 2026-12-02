@@ -403,6 +403,7 @@
         const newMonthTags = [...monthTagSet].filter(tag => !priorTagSet.has(tag)).length;
         const monthLongest = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
         const monthPinnedInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).length;
+        const monthActiveDayCount = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -440,6 +441,7 @@
                   <p class="muted small" id="new-month-tags-insight">本月新标签 ${newMonthTags} 个</p>
                   <p class="muted small" id="month-longest-insight">本月最长 ${monthLongest} 字</p>
                   <p class="muted small" id="month-pinned-insight">本月置顶 ${monthPinnedInsight} 条</p>
+                  <p class="muted small" id="month-active-days-insight">本月记录 ${monthActiveDayCount} 天</p>
                 </section>
 
                 <section class="card insight-card section">
