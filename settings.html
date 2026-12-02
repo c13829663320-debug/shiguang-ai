@@ -220,6 +220,7 @@
           const monthTagDensity = monthNew ? Math.round(monthTagTotal / monthNew * 10) / 10 : 0;
           const monthActiveDays = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).map(record => new Date(record.occurredAt).toDateString())).size;
           const monthActiveShare = Math.round(monthActiveDays / new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() * 100);
+          const monthActiveDailyRecords = monthActiveDays ? Math.round(monthNew / monthActiveDays * 10) / 10 : 0;
           const monthAvgWords = monthNew ? Math.round(monthWords / monthNew) : 0;
           const monthLongest = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
           const monthShortest = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((min, record) => Math.min(min, String(record.content || '').trim().length), Infinity);
@@ -282,6 +283,7 @@
               <span class="badge" id="month-mood-badge">${getIcon('sparkles', 13)} 本月心情 ${monthMoodCount} 种</span>
               <span class="badge" id="month-mood-records-badge">${getIcon('sparkles', 13)} 本月心情记录 ${monthMoodRecords} 条</span>
               <span class="badge" id="month-active-days-badge">${getIcon('calendar', 13)} 本月记录 ${monthActiveDays} 天</span>
+              <span class="badge" id="month-active-daily-records-badge">${getIcon('calendar', 13)} 本月记录日平均 ${monthActiveDailyRecords} 条</span>
               <span class="badge" id="month-active-share-badge">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</span>
               <span class="badge" id="month-avg-words-badge">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</span>
               <span class="badge" id="month-longest-badge">${getIcon('sparkles', 13)} 本月最长 ${monthLongest} 字</span>
