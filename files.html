@@ -92,6 +92,7 @@
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const imageFiles = Number(counts.image || 0);
+        const audioFiles = Number(counts.audio || 0);
         const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
         // 仅列出有附件的类型，没有任何附件时给出占位提示。
         const sizeSummary = typePills
@@ -138,6 +139,7 @@
                   <div class="small muted" id="month-files-count">近 30 天新增 ${monthFiles} 份</div>
                   <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
+                  <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}

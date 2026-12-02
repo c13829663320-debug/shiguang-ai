@@ -120,6 +120,7 @@
         const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
         const monthTags = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
         const monthMoods = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).map(r => String(r.mood || '').trim()).filter(Boolean));
+        const monthLongest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
         const topMood = MemoryStore.moods()[0];
@@ -186,6 +187,7 @@
                   <div class="muted small" id="today-month-avg-words">本月平均每条 ${monthAvgWords} 字</div>
                   <div class="muted small" id="today-month-tags">本月覆盖 ${monthTags.size} 个标签</div>
                   <div class="muted small" id="today-month-moods">本月心情 ${monthMoods.size} 种</div>
+                  <div class="muted small" id="today-month-longest">本月最长 ${monthLongest} 字</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
                 </section>
               </div>
