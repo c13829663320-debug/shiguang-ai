@@ -33,7 +33,16 @@
       ];
       // 快捷记录支持轻量选择心情，让周复盘与洞察的心情数据更完整。
       const QUICK_MOODS = ['平静', '有收获', '开心', '专注', '轻松', '期待'];
-      let quickMood = '平静';
+      const QUICK_MOOD_KEY = 'shiguang:quick-mood';
+      // 记住上次选择的心情，刷新后保持一致。
+      let quickMood = (() => {
+        try {
+          const saved = localStorage.getItem(QUICK_MOOD_KEY);
+          return QUICK_MOODS.includes(saved) ? saved : '平静';
+        } catch (error) {
+          return '平静';
+        }
+      })();
       // 快速记录草稿，避免刷新或误关页面丢失正在写的内容。
       const DRAFT_KEY = 'shiguang:quick-draft';
       const greeting = () => {
@@ -192,6 +201,7 @@
         app.querySelectorAll('[data-quick-mood]').forEach(btn => {
           btn.onclick = () => {
             quickMood = btn.dataset.quickMood;
+            try { localStorage.setItem(QUICK_MOOD_KEY, quickMood); } catch (error) {}
             app.querySelectorAll('[data-quick-mood]').forEach(el => {
               const on = el.dataset.quickMood === quickMood;
               el.classList.toggle('active', on);

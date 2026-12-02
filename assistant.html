@@ -24,6 +24,7 @@
     (function () {
       const app = document.getElementById('app');
       const state = { messages: [], loading: false };
+      const DRAFT_KEY = 'shiguang:assistant-draft';
       const formatAnswer = (text) => SG.esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       const userAvatarHTML = () => {
         const { avatar, name } = MemoryStore.settings();
@@ -141,12 +142,28 @@
         document.getElementById('ask-input').addEventListener('input', () => {
           updateAskCount();
           autoGrowAsk();
+          try {
+            const value = document.getElementById('ask-input').value;
+            if (value) localStorage.setItem(DRAFT_KEY, value);
+            else localStorage.removeItem(DRAFT_KEY);
+          } catch (error) {}
         });
+        // 恢复上次未发送的草稿，只在输入框为空时写入，避免覆盖已输入内容。
+        const askInput = document.getElementById('ask-input');
+        if (askInput && !askInput.value) {
+          try {
+            const draft = localStorage.getItem(DRAFT_KEY);
+            if (draft) askInput.value = draft;
+          } catch (error) {}
+          updateAskCount();
+          autoGrowAsk();
+        }
         const clearAskBtn = document.getElementById('clear-ask');
         if (clearAskBtn) clearAskBtn.onclick = () => {
           const input = document.getElementById('ask-input');
           if (!input) return;
           input.value = '';
+          try { localStorage.removeItem(DRAFT_KEY); } catch (error) {}
           updateAskCount();
           autoGrowAsk();
           input.focus();
@@ -325,6 +342,7 @@
         const question = input.value.trim();
         if (!question || state.loading) return;
         input.value = '';
+        try { localStorage.removeItem(DRAFT_KEY); } catch (error) {}
         updateAskCount();
         autoGrowAsk();
         state.messages.push({ role: 'user', content: question, at: Date.now() });
