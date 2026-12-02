@@ -245,6 +245,7 @@
           const monthAttachmentRecordShare = monthNew ? Math.round(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthNew * 100) : 0;
           const monthAttachmentRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
           const monthPinnedWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
           const monthPinnedWordShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
           const monthUnpinnedWordShare = monthWords ? Math.round(monthUnpinnedWords / monthWords * 100) : 0;
@@ -322,6 +323,7 @@
               <span class="badge" id="month-attachment-record-share-badge">${getIcon('file', 13)} 本月附件记录占比 ${monthAttachmentRecordShare}%</span>
               <span class="badge" id="month-attachment-record-badge">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</span>
               <span class="badge" id="month-pinned-words-badge">${getIcon('pin', 13)} 本月置顶 ${monthPinnedWords} 字</span>
+              <span class="badge" id="month-pinned-avg-words-badge">${getIcon('pin', 13)} 本月置顶均 ${monthPinnedAvgWords} 字</span>
               <span class="badge" id="month-unpinned-words-badge">${getIcon('pin', 13)} 本月非置顶 ${monthUnpinnedWords} 字</span>
               <span class="badge" id="month-unpinned-avg-words-badge">${getIcon('edit', 13)} 本月非置顶平均 ${monthUnpinnedAvgWords} 字</span>
               <span class="badge" id="month-pinned-word-share-badge">${getIcon('pin', 13)} 本月置顶字数占比 ${monthPinnedWordShare}%</span>

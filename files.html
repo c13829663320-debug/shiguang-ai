@@ -106,6 +106,7 @@
         const monthAvgSize = monthFiles ? Math.round(monthSize / monthFiles) : 0;
         const monthFilesDailyAverage = Math.round(monthFiles / 30 * 10) / 10;
         const monthUploadDays = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => new Date(Number(file.uploadedAt)).toDateString())).size;
+        const monthSizePerDay = monthUploadDays ? Math.round(monthSize / monthUploadDays) : 0;
         const monthUploadStamps = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => Number(file.uploadedAt) || 0);
         const monthUploadSpanDays = monthUploadStamps.length ? Math.max(Math.floor((Math.max(...monthUploadStamps) - Math.min(...monthUploadStamps)) / 86400000), 0) : 0;
         const monthLargest = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
@@ -197,6 +198,7 @@
                   <div class="small muted" id="month-files-avg-size">${monthFiles ? `近 30 天平均 ${SG.fileSize(monthAvgSize)}` : '近 30 天平均 —'}</div>
                   <div class="small muted" id="month-files-daily-average">近 30 天日均新增 ${monthFilesDailyAverage} 份</div>
                   <div class="small muted" id="files-month-upload-days">近30天上传覆盖 ${monthUploadDays} 天</div>
+                  <div class="small muted" id="files-month-size-per-day">上传日均体积 ${SG.fileSize(monthSizePerDay)}</div>
                   <div class="small muted" id="files-month-upload-span-days">近30天上传跨度 ${monthUploadSpanDays} 天</div>
                   <div class="small muted" id="files-recent-share-of-month">近7天占近30天 ${recentShareOfMonth}%</div>
                   <div class="small muted" id="month-files-largest">${monthLargest ? `近 30 天最大 ${SG.fileSize(monthLargest)}` : '近 30 天最大 —'}</div>

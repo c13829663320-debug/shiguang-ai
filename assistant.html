@@ -223,6 +223,7 @@
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekMoodWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && String(record.mood || '').trim()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekTaggedWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const weekTaggedWordShare = weekWords ? Math.round(weekTaggedWords / weekWords * 100) : 0;
           const weekPinnedWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekUnpinnedWords = Math.max(weekWords - weekPinnedWords, 0);
           const weekDays = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
@@ -294,6 +295,7 @@
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
                 <div class="small muted" id="chat-week-mood-words">${getIcon('edit', 13)} 本周心情记录 ${weekMoodWords} 字</div>
                 <div class="small muted" id="chat-week-tagged-words">${getIcon('edit', 13)} 本周有标签 ${weekTaggedWords} 字</div>
+                <div class="small muted" id="chat-week-tagged-word-share">${getIcon('edit', 13)} 有标签字数占比 ${weekTaggedWordShare}%</div>
                 <div class="small muted" id="chat-empty-week-unpinned-words">${getIcon('pin', 13)} 本周非置顶 ${weekUnpinnedWords} 字</div>
                 <div class="small muted" id="chat-empty-week-active-share">${getIcon('calendar', 13)} 本周记录天数占比 ${weekActiveShare}%</div>
                 <div class="small muted" id="chat-empty-month-count">${getIcon('calendar', 13)} 本月新增 ${monthCount} 条</div>
