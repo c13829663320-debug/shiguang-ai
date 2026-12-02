@@ -297,6 +297,7 @@
         const monthDailyAverage = Math.round(monthTotal / data.daysInMonth * 10) / 10;
         const monthMoods = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).map(r => String(r.mood || '').trim()).filter(Boolean));
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
+        const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
         const monthWeekendShare = monthTotal ? Math.round(monthWeekend / monthTotal * 100) : 0;
         const monthWeekday = Math.max(monthTotal - monthWeekend, 0);
@@ -343,6 +344,7 @@
               <span class="muted small" id="calendar-peak-day">单日最多 ${peakCount} 条</span>
               <span class="muted small" id="calendar-peak-share">峰值日占比 ${monthPeakShare}%</span>
               <span class="muted small" id="calendar-pinned-count">置顶 ${monthPinned} 条</span>
+              <span class="muted small" id="calendar-unpinned-share">非置顶占比 ${monthUnpinnedShare}%</span>
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
               <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>

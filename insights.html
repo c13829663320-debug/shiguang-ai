@@ -410,6 +410,7 @@
         const monthLongestShareInsight = monthWordsInsight ? Math.round(monthLongest / monthWordsInsight * 100) : 0;
         const monthPinnedWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthRecordCountInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).length;
+        const monthUnpinnedInsight = Math.max(monthRecordCountInsight - monthPinnedInsight, 0);
         const monthPinnedShareInsight = monthRecordCountInsight ? Math.round(monthPinnedInsight / monthRecordCountInsight * 100) : 0;
         const monthPinnedAvgWordsInsight = monthPinnedInsight ? Math.round(monthPinnedWordsInsight / monthPinnedInsight) : 0;
         const monthPinnedAttachmentInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
@@ -466,6 +467,7 @@
                   <p class="muted small" id="month-longest-insight">本月最长 ${monthLongest} 字</p>
                   <p class="muted small" id="month-longest-share-insight">本月最长占比 ${monthLongestShareInsight}%</p>
                   <p class="muted small" id="month-pinned-insight">本月置顶 ${monthPinnedInsight} 条</p>
+                  <p class="muted small" id="month-unpinned-insight">本月非置顶 ${monthUnpinnedInsight} 条</p>
                   <p class="muted small" id="month-pinned-words-insight">本月置顶 ${monthPinnedWordsInsight} 字</p>
                   <p class="muted small" id="month-pinned-attachment-insight">本月置顶附件 ${monthPinnedAttachmentInsight} 份</p>
                   <p class="muted small" id="month-weekend-insight">本月周末 ${monthWeekendInsight} 条</p>
