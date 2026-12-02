@@ -598,6 +598,23 @@
         event.preventDefault();
         input.focus();
       });
+
+      // 回到顶部：按钮挂在 body 上（页面内容带 transform 动画，fixed 元素放在内部会以内容块为包含块）。
+      const backToTop = document.createElement('button');
+      backToTop.className = 'btn btn-secondary btn-sm';
+      backToTop.id = 'back-to-top';
+      backToTop.type = 'button';
+      backToTop.title = '回到顶部';
+      backToTop.style.cssText = 'position:fixed; right:22px; bottom:24px; z-index:40; display:none; box-shadow:0 8px 24px rgba(30,38,35,.18)';
+      backToTop.innerHTML = `${getIcon('upload', 15)} 顶部`;
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      document.body.appendChild(backToTop);
+      // 滚动监听只注册一次，仅控制按钮显隐，不影响筛选/搜索/批量逻辑。
+      const syncBackToTop = () => {
+        backToTop.style.display = window.scrollY > 420 ? 'inline-flex' : 'none';
+      };
+      window.addEventListener('scroll', syncBackToTop, { passive: true });
+      syncBackToTop();
       render();
     })();
   </script>

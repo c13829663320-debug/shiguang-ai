@@ -52,6 +52,22 @@
         return `最活跃：周${'日一二三四五六'[new Date(peak.date).getDay()]}（${peak.count} 条）`;
       }
 
+      // 统计本周记录的标签频次，降序取前 limit 个，返回 [{ name, count }]；非数组的 tags 直接跳过。
+      function weekTopTags(records, limit = 3) {
+        const counter = new Map();
+        records.forEach(record => {
+          if (!Array.isArray(record.tags)) return;
+          record.tags.forEach(tag => {
+            if (tag === null || tag === undefined || tag === '') return;
+            const name = String(tag);
+            counter.set(name, (counter.get(name) || 0) + 1);
+          });
+        });
+        return Array.from(counter, ([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+          .slice(0, limit);
+      }
+
       // 与上周记录数对比的文案，页面展示与导出共用；offset 越大越早，故上一周为 offset + 1。
       function weekCompareText() {
         const current = MemoryStore.weekRecords(offset).length;
@@ -140,6 +156,9 @@
         const daily = weekDaily();
         const peak = weekPeakText(daily);
         const max = Math.max(...daily.map(day => day.count), 1);
+        // 本周热门标签，点击跳转到时光轴按标签筛选。
+        const topTags = weekTopTags(records);
+        const tagChips = topTags.map(tag => `<a class="pill" href="history.html?tag=${encodeURIComponent(tag.name)}">${SG.esc(tag.name)} ${tag.count}</a>`).join('');
         // 当前周是否已有保存快照，保存后会重新 render 自动更新。
         const saved = !!review && MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
 
@@ -164,6 +183,7 @@
                   <div class="review-number">WEEKLY REVIEW · ${fmtMD(start)} – ${fmtMD(end)}</div>
                   <p class="review-summary">${SG.esc(review.summary)}</p>
                   <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span>${peak ? ` · <span id="week-peak">${peak}</span>` : ''}</div>
+                  ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
                 </section>
 
