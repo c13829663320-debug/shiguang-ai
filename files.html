@@ -91,6 +91,7 @@
         const typeCount = Object.keys(counts).filter(key => key !== 'total' && counts[key] > 0).length;
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
+        const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
         const audioFiles = Number(counts.audio || 0);
         const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
@@ -140,6 +141,7 @@
                   <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
+                  <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
