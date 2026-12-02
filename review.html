@@ -194,6 +194,9 @@
         app.querySelectorAll('[data-week]').forEach(btn => {
           btn.onclick = () => { offset = Number(btn.dataset.week); load(); };
         });
+        app.querySelectorAll('[data-view-review]').forEach(btn => {
+          btn.onclick = () => openSavedReview(btn.dataset.viewReview);
+        });
         app.querySelectorAll('[data-delete-review]').forEach(btn => {
           btn.onclick = () => {
             const saved = MemoryStore.listReviews().find(item => item.id === btn.dataset.deleteReview);
@@ -232,10 +235,41 @@
               <div class="section-kicker">WEEK ${fmtMD(savedReview.weekStart)} – ${fmtMD(savedReview.weekEnd)}</div>
               <p class="small soft" style="margin-top:4px">${SG.esc(savedReview.summary.slice(0, 120))}${savedReview.summary.length > 120 ? '…' : ''}</p>
             </div>
+            <button class="btn btn-secondary btn-sm" data-view-review="${savedReview.id}">${getIcon('eye', 14)} 查看</button>
             ${diff >= 0 && diff <= 52 ? `<button class="btn btn-secondary btn-sm" data-week="${diff}">${getIcon('clock', 14)} 查看该周</button>` : ''}
             <button class="btn btn-ghost btn-icon btn-sm" data-delete-review="${savedReview.id}" title="删除这份复盘" aria-label="删除 ${fmtMD(savedReview.weekStart)} – ${fmtMD(savedReview.weekEnd)} 的复盘">${getIcon('trash', 14)}</button>
           </div>`;
         }).join('')}</div>`;
+      }
+
+      // 查看已保存的复盘快照：展示保存当时的内容，而不是按当前数据重新生成。
+      function openSavedReview(id) {
+        const saved = MemoryStore.listReviews().find(item => item.id === id);
+        if (!saved) { showToast('这份复盘已不存在。', 'error'); return; }
+        const section = (title, kicker, items) => `<section style="margin-top:18px">
+          <div class="section-kicker">${kicker}</div>
+          <h4 class="section-title" style="font-size:16px">${title}</h4>
+          <div class="review-list" style="margin-top:10px">${(items || []).map((text, index) => `<div class="review-list-item"><span>${index + 1}</span><span>${SG.esc(text)}</span></div>`).join('') || '<p class="muted small">暂无内容。</p>'}</div>
+        </section>`;
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = `<div class="modal modal-lg" role="dialog" aria-modal="true">
+          <div class="modal-header"><div><div class="eyebrow">SAVED REVIEW</div><h3 class="modal-title">周复盘 · ${fmtMD(saved.weekStart)} – ${fmtMD(saved.weekEnd)}</h3></div><button class="btn btn-ghost btn-icon" data-close aria-label="关闭">${getIcon('x')}</button></div>
+          <div class="modal-body">
+            <p class="review-summary">${SG.esc(saved.summary)}</p>
+            <div class="review-meta">共 ${(saved.recordIds || []).length} 条记录 · ${saved.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 保存于 ${SG.formatDate(saved.createdAt, false)}</div>
+            ${section('值得肯定', 'WINS', saved.wins)}
+            ${section('可以改进', 'CHALLENGES', saved.challenges)}
+            ${section('下周行动', 'NEXT STEPS', saved.nextSteps)}
+          </div>
+          <div class="modal-footer"><span class="muted small">这是保存当时的复盘快照。</span><button class="btn btn-secondary" data-close>关闭</button></div>
+        </div>`;
+        document.body.appendChild(overlay);
+        const onKey = event => { if (event.key === 'Escape') close(); };
+        const close = () => { document.removeEventListener('keydown', onKey); overlay.remove(); };
+        overlay.querySelectorAll('[data-close]').forEach(btn => btn.onclick = close);
+        overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+        document.addEventListener('keydown', onKey);
       }
 
       load();
