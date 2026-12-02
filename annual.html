@@ -124,9 +124,9 @@
                   <section class="card insight-card">
                     <div class="section-head">
                       <div><div class="section-kicker">MOODS</div><h3 class="section-title">心情底色</h3></div>
-                      <span class="section-note">最常出现：${SG.esc(data.topMood?.name || '平静')}</span>
+                      <span class="section-note">最常出现：${SG.esc(data.topMood?.name || '平静')} · 点击可查看</span>
                     </div>
-                    <div class="tag-bars mood-bars">${data.moods.slice(0, 8).map(mood => `<div class="tag-bar"><span class="tag-bar-name">${SG.esc(mood.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(mood.count / (data.moods[0]?.count || 1) * 100)}%"></i></span><span class="tag-bar-count">${mood.count}</span></div>`).join('')}</div>
+                    <div class="tag-bars mood-bars">${data.moods.slice(0, 8).map(mood => `<a class="tag-bar" href="history.html?mood=${encodeURIComponent(mood.name)}" title="查看「${SG.esc(mood.name)}」相关记忆"><span class="tag-bar-name">${SG.esc(mood.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(mood.count / (data.moods[0]?.count || 1) * 100)}%"></i></span><span class="tag-bar-count">${mood.count}</span></a>`).join('')}</div>
                   </section>
                 </div>
 
