@@ -319,6 +319,7 @@
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
         const monthPinnedAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthUnpinnedAttachments = Math.max(monthAttachments - monthPinnedAttachments, 0);
         const monthAttachmentRecordShare = monthTotal ? Math.round(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length / monthTotal * 100) : 0;
         const monthAvgAttachments = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
         const monthBlankDays = data.daysInMonth - recordedDays;
@@ -368,6 +369,7 @@
               <span class="muted small" id="calendar-pinned-word-share">置顶字数占比 ${monthPinnedWordsShare}%</span>
               <span class="muted small" id="calendar-attachment-count">附件 ${monthAttachments} 份</span>
               <span class="muted small" id="calendar-pinned-attachment">置顶附件 ${monthPinnedAttachments} 份</span>
+              <span class="muted small" id="calendar-unpinned-attachment">非置顶附件 ${monthUnpinnedAttachments} 份</span>
               <span class="muted small" id="calendar-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</span>
               <span class="muted small" id="calendar-weekend-share">周末占比 ${monthWeekendShare}%</span>
               <span class="muted small" id="calendar-weekday-share">工作日占比 ${monthWeekdayShare}%</span>
