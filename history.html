@@ -24,7 +24,7 @@
     (function () {
       const app = document.getElementById('app');
       const params = new URLSearchParams(location.search);
-      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: false, day: null };
+      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: params.get('pinned') === '1', day: null };
       let selecting = false;
       const selected = new Set();
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
@@ -52,6 +52,22 @@
         });
       }
 
+      // 把当前筛选条件拼成可分享的链接，便于下次直接回到同一视图。
+      function filterLink() {
+        const search = new URLSearchParams();
+        if (state.query) search.set('query', state.query);
+        if (state.type) search.set('type', state.type);
+        if (state.tag) search.set('tag', state.tag);
+        if (state.mood) search.set('mood', state.mood);
+        if (state.pinned) search.set('pinned', '1');
+        const query = search.toString();
+        return `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
+      }
+
+      function hasFilters() {
+        return Boolean(state.query || state.type || state.tag || state.mood || state.pinned);
+      }
+
       function render() {
         selecting = false; selected.clear();
         const tags = MemoryStore.tags().slice(0, 8);
@@ -62,6 +78,7 @@
             ${renderPageHeader({
               title: '时光轴', subtitle: '所有记忆，按发生的时间排列',
               actions: `
+                <button class="btn btn-secondary" id="copy-filter-link" ${hasFilters() ? '' : 'disabled'}>${getIcon('link', 16)}<span class="optional"> 筛选链接</span></button>
                 <button class="btn btn-secondary" id="export-center">${getIcon('download', 16)}<span class="optional"> 导出</span></button>
                 <button class="btn btn-primary" data-action="new-record">${getIcon('plus', 16)} 记一笔</button>`
             })}
@@ -128,6 +145,10 @@
         document.getElementById('export-center').onclick = () => {
           if (typeof window.openExportCenter !== 'function') { showToast('页面资源正在更新，请刷新后重试。', 'info'); return; }
           openExportCenter();
+        };
+        document.getElementById('copy-filter-link').onclick = async () => {
+          const ok = await SG.copyText(filterLink());
+          showToast(ok ? '筛选链接已复制，可直接分享' : '复制失败，请手动复制地址栏。', ok ? 'success' : 'error');
         };
         renderCalendar();
         renderList();
