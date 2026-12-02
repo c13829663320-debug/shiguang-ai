@@ -87,6 +87,7 @@
         const totalSize = Object.values(sizes).reduce((sum, size) => sum + size, 0);
         const recentCount = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 7 * 86400000).length;
         const recordCoverage = new Set(allFiles().map(file => file.recordId)).size;
+        const filesPerRecord = recordCoverage ? Math.round(counts.total / recordCoverage * 10) / 10 : 0;
         const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
         // 仅列出有附件的类型，没有任何附件时给出占位提示。
         const sizeSummary = typePills
@@ -128,6 +129,7 @@
                   <div class="small muted" id="type-size-summary">${sizeSummary}</div>
                   <div class="small muted" id="average-file-size">${counts.total ? `平均每份 ${SG.fileSize(Math.round(totalSize / counts.total))}` : '平均每份 —'}</div>
                   <div class="small muted" id="file-record-coverage">${counts.total ? `覆盖 ${recordCoverage} 条记忆` : '还没有关联记忆'}</div>
+                  <div class="small muted" id="file-per-record">平均每条记忆 ${filesPerRecord} 份附件</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
