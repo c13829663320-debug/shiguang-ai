@@ -219,6 +219,7 @@
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthBegin = new Date(); monthBegin.setDate(1); monthBegin.setHours(0, 0, 0, 0);
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
+          const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const monthWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthTags = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const monthPinned = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.pinned).length;
@@ -252,6 +253,7 @@
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
                 <div class="small muted" id="chat-empty-month-count">${getIcon('calendar', 13)} 本月新增 ${monthCount} 条</div>
+                <div class="small muted" id="chat-empty-month-days">${getIcon('calendar', 13)} 本月记录 ${monthDays} 天</div>
                 <div class="small muted" id="chat-empty-month-words">${getIcon('edit', 13)} 本月写下 ${monthWords} 字</div>
                 <div class="small muted" id="chat-empty-month-tags">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</div>
                 <div class="small muted" id="chat-empty-month-pinned">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</div>

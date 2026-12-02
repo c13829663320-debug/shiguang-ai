@@ -222,6 +222,7 @@
           const monthDailyWords = monthActiveDays ? Math.round(monthWords / monthActiveDays) : 0;
           const monthPinnedShare = monthNew ? Math.round(monthPinned / monthNew * 100) : 0;
           const monthMultiTag = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
+          const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
           const monthAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           return `
           <div class="card settings-section">
@@ -257,6 +258,7 @@
               <span class="badge" id="month-pinned-share-badge">${getIcon('pin', 13)} 本月置顶占比 ${monthPinnedShare}%</span>
               <span class="badge" id="month-multi-tag-badge">${getIcon('sparkles', 13)} 本月多标签 ${monthMultiTag} 条</span>
               <span class="badge" id="month-attachment-badge">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</span>
+              <span class="badge" id="month-multi-tag-share-badge">${getIcon('sparkles', 13)} 本月多标签占比 ${monthMultiTagShare}%</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">

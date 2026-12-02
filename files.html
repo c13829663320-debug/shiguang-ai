@@ -94,6 +94,7 @@
         const monthSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthAvgSize = monthFiles ? Math.round(monthSize / monthFiles) : 0;
         const monthLargest = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
+        const monthOrphans = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).length;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
@@ -151,6 +152,7 @@
                   <div class="small muted" id="month-files-size">近 30 天体积 ${SG.fileSize(monthSize)}</div>
                   <div class="small muted" id="month-files-avg-size">${monthFiles ? `近 30 天平均 ${SG.fileSize(monthAvgSize)}` : '近 30 天平均 —'}</div>
                   <div class="small muted" id="month-files-largest">${monthLargest ? `近 30 天最大 ${SG.fileSize(monthLargest)}` : '近 30 天最大 —'}</div>
+                  <div class="small muted" id="month-files-orphan">近 30 天未关联 ${monthOrphans} 份</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
                   <div class="small muted" id="video-files-count">视频 ${videoFiles} 份</div>
