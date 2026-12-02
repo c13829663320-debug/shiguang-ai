@@ -437,6 +437,8 @@
         const monthTagDensity = monthRecordCountInsight ? Math.round(monthTagTotal / monthRecordCountInsight * 10) / 10 : 0;
         const monthTaggedRecordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length > 0).length;
         const monthTaggedShareInsight = monthRecordCountInsight ? Math.round(monthTaggedRecordsInsight / monthRecordCountInsight * 100) : 0;
+        const monthTaggedWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).filter(r => Array.isArray(r.tags) && r.tags.length > 0).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthTaggedWordShareInsight = monthWordsInsight ? Math.round(monthTaggedWordsInsight / monthWordsInsight * 100) : 0;
         const monthMoodInsight = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
         const monthMoodRecordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && String(record.mood || '').trim()).length;
         const monthMoodWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && String(record.mood || '').trim()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
@@ -516,6 +518,7 @@
                   <p class="muted small" id="month-multi-tag-share-insight">本月多标签占比 ${monthMultiTagShareInsight}%</p>
                   <p class="muted small" id="month-tag-density-insight">本月标签密度 ${monthTagDensity} 个/条</p>
                   <p class="muted small" id="month-tagged-share-insight">本月有标签记录占比 ${monthTaggedShareInsight}%</p>
+                  <p class="muted small" id="month-tagged-word-share-insight">有标签字数占比 ${monthTaggedWordShareInsight}%</p>
                 </section>
 
                 <section class="card insight-card section">

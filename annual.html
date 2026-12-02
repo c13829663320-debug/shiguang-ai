@@ -181,6 +181,8 @@
         const yearWordTotal = yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearPinnedWordShare = yearWordTotal ? Math.round(yearPinnedWords / yearWordTotal * 100) : 0;
         const yearMoodWordShare = yearWordTotal ? Math.round(yearMoodWords / yearWordTotal * 100) : 0;
+        const yearTaggedWords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearTaggedWordShare = yearWordTotal ? Math.round(yearTaggedWords / yearWordTotal * 100) : 0;
         const yearUnpinnedWords = Math.max(yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0) - yearPinnedWords, 0);
         const yearUnpinnedAvgWords = yearUnpinned ? Math.round(yearUnpinnedWords / yearUnpinned) : 0;
         const yearPinnedAvgWords = yearPinned ? Math.round(yearPinnedWords / yearPinned) : 0;
@@ -246,6 +248,7 @@
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
                   <p class="muted small" id="year-attachment-count">年度附件 ${yearAttachments} 份</p>
                   <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>
+                  <p class="muted small" id="year-tagged-word-share">有标签字数占比 ${yearTaggedWordShare}%</p>
                   ${data.topMood && data.topMood.name ? `<p class="muted small" id="year-top-mood-share">最常心情「${SG.esc(data.topMood.name)}」占 ${topMoodShare}%</p>` : ''}
                   <p class="muted small" id="year-type-count">覆盖 ${yearTypeCount} 种记录载体</p>
                   <p class="muted small" id="year-multi-tag-count">年度多标签 ${yearMultiTag} 条</p>
