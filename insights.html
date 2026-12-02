@@ -402,6 +402,8 @@
         const priorTagSet = tagSetOf(allRecords.filter(record => Number(record.occurredAt) < monthStartForTags.getTime()));
         const newMonthTags = [...monthTagSet].filter(tag => !priorTagSet.has(tag)).length;
         const monthLongest = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
+        const monthShortestInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((min, record) => Math.min(min, String(record.content || '').trim().length), Infinity);
+        const monthShortestWordsInsight = Number.isFinite(monthShortestInsight) ? monthShortestInsight : 0;
         const monthPinnedInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).length;
         const monthActiveDayCount = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
         const monthDaysInInsight = new Date(monthStartForTags.getFullYear(), monthStartForTags.getMonth() + 1, 0).getDate();
@@ -471,6 +473,7 @@
                   <p class="muted small" id="tag-density-insight">标签密度 ${tagDensity} 个/条</p>
                   <p class="muted small" id="new-month-tags-insight">本月新标签 ${newMonthTags} 个</p>
                   <p class="muted small" id="month-longest-insight">本月最长 ${monthLongest} 字</p>
+                  <p class="muted small" id="month-shortest-insight">本月最短 ${monthShortestWordsInsight} 字</p>
                   <p class="muted small" id="month-longest-share-insight">本月最长占比 ${monthLongestShareInsight}%</p>
                   <p class="muted small" id="month-pinned-insight">本月置顶 ${monthPinnedInsight} 条</p>
                   <p class="muted small" id="month-unpinned-insight">本月非置顶 ${monthUnpinnedInsight} 条</p>
