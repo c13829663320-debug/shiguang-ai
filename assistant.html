@@ -218,6 +218,7 @@
                   ${suggestions.map(q => `<button class="btn btn-ghost btn-sm" type="button" data-suggest="${SG.esc(q)}">${getIcon('sparkles', 13)} ${SG.esc(q)}</button>`).join('')}
                 </div>` : ''}
               ${message.warning ? `<div class="notice error" style="margin-top:10px">${SG.esc(message.warning)}</div>` : ''}
+              ${message.at ? `<div class="chat-time muted small" style="margin-top:6px">${new Date(message.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</div>` : ''}
             </div>
           </div>`).join('') + (state.loading ? typingHTML() : '');
         box.scrollTop = box.scrollHeight;
@@ -274,10 +275,11 @@
           const result = await MemoryAPI.ask(question, { remember });
           state.messages.push({
             role: 'assistant', content: result.answer,
-            sources: result.sources, mode: result.mode, warning: result.warning
+            sources: result.sources, mode: result.mode, warning: result.warning,
+            at: Date.now()
           });
         } catch (error) {
-          state.messages.push({ role: 'assistant', content: `这次问答没有完成：${error.message}`, mode: 'error' });
+          state.messages.push({ role: 'assistant', content: `这次问答没有完成：${error.message}`, mode: 'error', at: Date.now() });
         } finally {
           state.loading = false;
           renderMessages();
@@ -306,7 +308,7 @@
         input.value = '';
         updateAskCount();
         autoGrowAsk();
-        state.messages.push({ role: 'user', content: question });
+        state.messages.push({ role: 'user', content: question, at: Date.now() });
         await answer(question);
       }
 

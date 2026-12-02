@@ -42,6 +42,16 @@
         });
       }
 
+      // 本周记录最多的一天，并列时取较早的一天；全周为 0 时返回空字符串。页面展示与导出共用。
+      function weekPeakText(daily) {
+        let peak = null;
+        daily.forEach(day => {
+          if (day.count > 0 && (!peak || day.count > peak.count)) peak = day;
+        });
+        if (!peak) return '';
+        return `最活跃：周${'日一二三四五六'[new Date(peak.date).getDay()]}（${peak.count} 条）`;
+      }
+
       // 与上周记录数对比的文案，页面展示与导出共用；offset 越大越早，故上一周为 offset + 1。
       function weekCompareText() {
         const current = MemoryStore.weekRecords(offset).length;
@@ -57,7 +67,8 @@
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
         const daily = weekDaily();
-        const lines = [`【周复盘】${fmtMD(start)} – ${fmtMD(end)}`, `共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}`, '', review.summary || ''];
+        const peak = weekPeakText(daily);
+        const lines = [`【周复盘】${fmtMD(start)} – ${fmtMD(end)}`, `共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}${peak ? ` · ${peak}` : ''}`, '', review.summary || ''];
         const section = (title, items) => {
           if (!items || !items.length) return;
           lines.push('', title, ...items.map((text, index) => `${index + 1}. ${text}`));
@@ -80,10 +91,11 @@
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
         const daily = weekDaily();
+        const peak = weekPeakText(daily);
         const lines = [
           `# 周复盘 · ${fmtMD(start)} – ${fmtMD(end)}`,
           '',
-          `> 共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}`,
+          `> 共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}${peak ? ` · ${peak}` : ''}`,
           '',
           review.summary || ''
         ];
@@ -126,6 +138,7 @@
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
         const daily = weekDaily();
+        const peak = weekPeakText(daily);
         const max = Math.max(...daily.map(day => day.count), 1);
         // 当前周是否已有保存快照，保存后会重新 render 自动更新。
         const saved = !!review && MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
@@ -150,7 +163,7 @@
                 <section class="card review-hero">
                   <div class="review-number">WEEKLY REVIEW · ${fmtMD(start)} – ${fmtMD(end)}</div>
                   <p class="review-summary">${SG.esc(review.summary)}</p>
-                  <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span></div>
+                  <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span>${peak ? ` · <span id="week-peak">${peak}</span>` : ''}</div>
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
                 </section>
 

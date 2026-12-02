@@ -127,6 +127,7 @@
                   <div class="row spread small muted" style="margin-bottom:5px"><span>本地存储 ${SG.fileSize(used)}</span><span>上限约 5MB</span></div>
                   <div class="storage-bar"><span style="width:${percent}%"></span></div>
                   <div class="small muted" id="filter-summary" style="margin-top:6px">${filterSummaryHTML()}</div>
+                  <div class="small muted" id="latest-upload" style="margin-top:4px">${latestUploadText()}</div>
                 </div>
               </div>
 
@@ -187,6 +188,16 @@
         return `${filtering ? '当前筛选' : '全部资料'} ${files.length} 份 · ${SG.fileSize(total)}`;
       }
 
+      // 找出上传时间最新的一份附件，供工具栏展示。
+      function latestUploadText() {
+        const files = allFiles();
+        if (!files.length) return '最近上传：还没有上传过附件';
+        const latest = files.reduce((a, b) => ((Number(b.uploadedAt) || 0) > (Number(a.uploadedAt) || 0) ? b : a));
+        const chars = Array.from(latest.name || '');
+        const shortName = chars.length > 18 ? `${chars.slice(0, 18).join('')}…` : chars.join('');
+        return `最近上传：${SG.relativeTime(latest.uploadedAt)} · ${SG.esc(shortName)}`;
+      }
+
       // 只重绘结果区与筛选状态，避免搜索时整页重排导致输入框失焦。
       function renderResults() {
         const root = document.getElementById('file-results');
@@ -197,6 +208,9 @@
         if (sort) sort.value = state.sort;
         const summary = document.getElementById('filter-summary');
         if (summary) summary.textContent = filterSummaryHTML();
+        // 局部重绘时同步最近上传文案，保证上传/删除后与完整渲染一致。
+        const latest = document.getElementById('latest-upload');
+        if (latest) latest.textContent = latestUploadText();
         // 结果为空时禁用导出按钮，避免导出空清单。
         const exportBtn = document.getElementById('export-files');
         if (exportBtn) {

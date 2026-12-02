@@ -121,6 +121,9 @@
         const topTags = data.tags.slice(0, 6);
         const busiest = busiestDay(data.year);
         const busiestText = busiest ? `${busiest.month} 月 ${busiest.day} 日（${busiest.count} 条）` : '暂无单日数据';
+        // 是否存在更早/更新的年份，用于切年按钮的禁用状态
+        const canPrev = years.some(year => Number(year) < state.year);
+        const canNext = years.some(year => Number(year) > state.year);
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -128,7 +131,9 @@
             ${renderPageHeader({
               title: '年度回顾', subtitle: `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}`,
               actions: `
-                ${years.length > 1 ? `<select class="select annual-select" id="year-select" aria-label="选择年份">${years.map(year => `<option value="${year}" ${year === state.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select>` : ''}
+                ${years.length > 1 ? `<button class="btn btn-secondary btn-icon" id="year-prev" title="上一年" ${canPrev ? '' : 'disabled'}>${getIcon('left', 17)}</button>
+                <select class="select annual-select" id="year-select" aria-label="选择年份">${years.map(year => `<option value="${year}" ${year === state.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select>
+                <button class="btn btn-secondary btn-icon" id="year-next" title="下一年" ${canNext ? '' : 'disabled'}>${getIcon('right', 17)}</button>` : ''}
                 ${data.total ? `<button class="btn btn-secondary" id="annual-copy">${getIcon('copy', 16)}<span class="optional"> 复制摘要</span></button>` : ''}
                 ${data.total ? `<button class="btn btn-secondary" id="annual-export">${getIcon('image', 16)}<span class="optional"> 年度长图</span></button>` : ''}
                 ${data.total ? `<button class="btn btn-secondary" id="annual-md">${getIcon('download', 16)}<span class="optional"> 导出 Markdown</span></button>` : ''}
@@ -208,6 +213,10 @@
 
         const yearSelect = document.getElementById('year-select');
         if (yearSelect) yearSelect.onchange = () => { state.year = Number(yearSelect.value); showAllTags = false; render(); };
+        const prevBtn = document.getElementById('year-prev');
+        if (prevBtn) prevBtn.onclick = () => shiftYear(-1);
+        const nextBtn = document.getElementById('year-next');
+        if (nextBtn) nextBtn.onclick = () => shiftYear(1);
         const copyBtn = document.getElementById('annual-copy');
         if (copyBtn) copyBtn.onclick = async () => {
           const ok = await SG.copyText(annualSummary(MemoryStore.annual(state.year)));
@@ -234,28 +243,33 @@
         if (root) root.innerHTML = renderAnnualTags(MemoryStore.annual(state.year));
       });
 
-      // 左右方向键切换年份：输入控件聚焦或存在弹窗时不响应，按数值比较判断最早/最新边界
-      document.addEventListener('keydown', event => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        const target = event.target;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
-        if (document.querySelector('.modal-overlay')) return;
-        if (years.length < 2) return;
-        // ArrowLeft 取更早的一年，ArrowRight 取更新的一年；不依赖数组顺序，避免越界
+      // 切换到相邻年份：direction -1 表示更早一年，1 表示更新一年；到边界返回 false
+      function shiftYear(direction) {
+        if (years.length < 2) return false;
+        // 不依赖数组顺序，按数值比较找最近的目标年份，避免越界
         let next = null;
         years.forEach(item => {
           const year = Number(item);
-          if (event.key === 'ArrowLeft') {
+          if (direction < 0) {
             if (year < state.year && (next === null || year > next)) next = year;
           } else if (year > state.year && (next === null || year < next)) {
             next = year;
           }
         });
-        if (next === null) return;
+        if (next === null) return false;
         state.year = next;
         showAllTags = false;
         render();
-        event.preventDefault();
+        return true;
+      }
+
+      // 左右方向键切换年份：输入控件聚焦或存在弹窗时不响应，到边界不做默认行为拦截
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const target = event.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+        if (document.querySelector('.modal-overlay')) return;
+        if (shiftYear(event.key === 'ArrowLeft' ? -1 : 1)) event.preventDefault();
       });
 
       window.addEventListener('shiguang:change', render);
