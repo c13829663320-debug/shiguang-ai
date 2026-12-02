@@ -120,7 +120,8 @@
           if (neighbors.has(link.target)) neighbors.get(link.target).add(link.source);
         });
         const insightsData = MemoryStore.insights();
-        const filters = `<div class="graph-filters"><button class="graph-chip ${graphTag ? '' : 'active'}" data-graph-tag="">全部</button>${insightsData.tags.slice(0, 6).map(tag => `<button class="graph-chip ${graphTag === tag.name ? 'active' : ''}" data-graph-tag="${SG.esc(tag.name)}">${SG.esc(tag.name)}</button>`).join('')}</div>`;
+        const resetBtn = graphTag ? `<button class="btn btn-ghost btn-sm" id="reset-graph" type="button">${getIcon('refresh', 14)} 重置视图</button>` : '';
+        const filters = `<div class="graph-filters"><button class="graph-chip ${graphTag ? '' : 'active'}" data-graph-tag="">全部</button>${insightsData.tags.slice(0, 6).map(tag => `<button class="graph-chip ${graphTag === tag.name ? 'active' : ''}" data-graph-tag="${SG.esc(tag.name)}">${SG.esc(tag.name)}</button>`).join('')}${resetBtn}</div>`;
         const lines = links.map(link => {
           const a = byId.get(link.source); const b = byId.get(link.target);
           const dim = graphTag && !(a.tags.includes(graphTag) && b.tags.includes(graphTag));
@@ -140,6 +141,11 @@
         root.querySelectorAll('[data-graph-tag]').forEach(btn => btn.onclick = () => {
           const value = btn.dataset.graphTag;
           graphTag = !value ? '' : (graphTag === value ? '' : value);
+          renderGraph();
+        });
+        // 重置视图：与「全部」chip 一致，清空筛选后重绘星图
+        root.querySelector('#reset-graph')?.addEventListener('click', () => {
+          graphTag = '';
           renderGraph();
         });
         root.querySelectorAll('.graph-node').forEach(node => {

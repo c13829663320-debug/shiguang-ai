@@ -89,6 +89,13 @@
         return `${lines.join('\n')}\n`;
       }
 
+      // 周切换的共用逻辑：delta 为 1 表示上一周，-1 表示下一周，最多回到当前周。
+      function shiftWeek(delta) {
+        if (offset + delta < 0) return;
+        offset += delta;
+        load();
+      }
+
       async function load() {
         loading = true; review = null; render();
         try { review = await MemoryAPI.review(offset); }
@@ -178,10 +185,8 @@
             </div>
           </main>`;
 
-        document.getElementById('week-prev').onclick = () => { offset += 1; load(); };
-        document.getElementById('week-next')?.addEventListener('click', () => {
-          if (offset > 0) { offset -= 1; load(); }
-        });
+        document.getElementById('week-prev').onclick = () => shiftWeek(1);
+        document.getElementById('week-next')?.addEventListener('click', () => shiftWeek(-1));
         const saveButton = document.getElementById('save-review');
         if (saveButton && review) saveButton.onclick = () => {
           const exists = MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
@@ -287,6 +292,16 @@
         overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
         document.addEventListener('keydown', onKey);
       }
+
+      // 左右方向键切换周：输入控件、可编辑区域或有弹窗时忽略。
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const target = event.target;
+        if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+        if (document.querySelector('.modal-overlay')) return;
+        event.preventDefault();
+        shiftWeek(event.key === 'ArrowLeft' ? 1 : -1);
+      });
 
       load();
     })();
