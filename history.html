@@ -24,7 +24,7 @@
     (function () {
       const app = document.getElementById('app');
       const params = new URLSearchParams(location.search);
-      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: params.get('pinned') === '1', day: null, order: 'newest' };
+      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: params.get('pinned') === '1', attach: params.get('attach') === '1', day: null, order: 'newest' };
       let selecting = false;
       const selected = new Set();
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
@@ -54,10 +54,14 @@
           range.from = dayStart.getTime();
           range.to = range.from + 86400000 - 1;
         }
-        return MemoryStore.listRecords({
+        const records = MemoryStore.listRecords({
           query: state.query, type: state.type, tag: state.tag, mood: state.mood,
           pinned: state.pinned || undefined, ...range
         });
+        if (state.attach) {
+          return records.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0);
+        }
+        return records;
       }
 
       // 把当前筛选条件拼成可分享的链接，便于下次直接回到同一视图。
@@ -68,12 +72,13 @@
         if (state.tag) search.set('tag', state.tag);
         if (state.mood) search.set('mood', state.mood);
         if (state.pinned) search.set('pinned', '1');
+        if (state.attach) search.set('attach', '1');
         const query = search.toString();
         return `${location.origin}${location.pathname}${query ? `?${query}` : ''}`;
       }
 
       function hasFilters() {
-        return Boolean(state.query || state.type || state.tag || state.mood || state.pinned);
+        return Boolean(state.query || state.type || state.tag || state.mood || state.pinned || state.attach);
       }
 
       // 工具栏按钮：日历点选的日期也算一项筛选条件。
@@ -84,7 +89,7 @@
       }
 
       function resetFilters() {
-        state.query = ''; state.type = ''; state.tag = ''; state.mood = ''; state.pinned = false; state.day = null;
+        state.query = ''; state.type = ''; state.tag = ''; state.mood = ''; state.pinned = false; state.attach = false; state.day = null;
         render();
       }
 
@@ -142,6 +147,7 @@
                   <button class="pill ${state.type ? '' : 'active'}" data-type="">全部</button>
                   ${Object.entries(SG.typeMap).map(([key, value]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${value[0]}</button>`).join('')}
                   <button class="pill ${state.pinned ? 'active' : ''}" data-type="__pin">${getIcon('pin', 13)} 置顶</button>
+                  <button class="pill ${state.attach ? 'active' : ''}" data-type="__attach">${getIcon('file', 13)} 有附件</button>
                 </div>
                 <select class="select" id="history-order" aria-label="记忆排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新优先'], ['oldest', '最早优先']].map(([value, label]) => `<option value="${value}" ${state.order === value ? 'selected' : ''}>${label}</option>`).join('')}
@@ -196,6 +202,7 @@
         document.getElementById('type-pills').addEventListener('click', event => {
           const btn = event.target.closest('[data-type]'); if (!btn) return;
           if (btn.dataset.type === '__pin') state.pinned = !state.pinned;
+          else if (btn.dataset.type === '__attach') state.attach = !state.attach;
           else state.type = btn.dataset.type;
           render();
         });

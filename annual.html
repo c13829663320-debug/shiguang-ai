@@ -90,6 +90,18 @@
         return best;
       }
 
+      // 统计该年份各类型记录数，按数量降序、名称升序取前 limit 个常用载体
+      function yearTypeCounts(year, limit = 3) {
+        const counts = new Map();
+        MemoryStore.listRecords().forEach(record => {
+          if (new Date(record.occurredAt).getFullYear() !== Number(year)) return;
+          counts.set(record.type, (counts.get(record.type) || 0) + 1);
+        });
+        return Array.from(counts, ([key, count]) => ({ key, label: (SG.typeMap[key] || SG.typeMap.text)[0], count }))
+          .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'zh-CN'))
+          .slice(0, limit);
+      }
+
       // 生成可复制的年度摘要纯文本：年份、核心数据、关键词与心情。
       function annualSummary(data) {
         return [
@@ -131,6 +143,7 @@
         const canPrev = years.some(year => Number(year) < state.year);
         const canNext = years.some(year => Number(year) > state.year);
         const compare = yearCompareText(data.year, data.total);
+        const typeChips = data.total ? yearTypeCounts(data.year).map(item => `<a class="pill" href="history.html?type=${encodeURIComponent(item.key)}">${SG.esc(item.label)} ${item.count}</a>`) : [];
         const activeMonths = data.months.filter(month => Number(month.count) > 0).length;
         const subtitle = `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}${compare ? ` · ${compare}` : ''}`;
 
@@ -162,6 +175,7 @@
                   <p class="muted small" id="year-months">今年有 ${activeMonths} 个月留下过记录</p>
                   ${data.topMood && data.topMood.name ? `<span class="badge">${getIcon('smile', 13)} 年度心情：${SG.esc(data.topMood.name)}</span>` : ''}
                   <div class="annual-keywords">${topTags.map(tag => `<span>${SG.esc(tag.name)} · ${tag.count}</span>`).join('')}</div>
+                  ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
                 </section>
 
                 <div class="grid-4 section">
