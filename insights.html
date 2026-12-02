@@ -402,6 +402,7 @@
         const priorTagSet = tagSetOf(allRecords.filter(record => Number(record.occurredAt) < monthStartForTags.getTime()));
         const newMonthTags = [...monthTagSet].filter(tag => !priorTagSet.has(tag)).length;
         const monthLongest = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
+        const monthPinnedInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).length;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -438,6 +439,7 @@
                   <p class="muted small" id="tag-density-insight">标签密度 ${tagDensity} 个/条</p>
                   <p class="muted small" id="new-month-tags-insight">本月新标签 ${newMonthTags} 个</p>
                   <p class="muted small" id="month-longest-insight">本月最长 ${monthLongest} 字</p>
+                  <p class="muted small" id="month-pinned-insight">本月置顶 ${monthPinnedInsight} 条</p>
                 </section>
 
                 <section class="card insight-card section">
