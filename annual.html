@@ -159,6 +159,7 @@
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+        const yearAttachmentRecords = yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
         const yearAttachmentRecordShare = yearRecords.length ? Math.round(yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length / yearRecords.length * 100) : 0;
         const yearAvgAttachment = yearRecords.length ? Math.round(yearAttachments / yearRecords.length * 10) / 10 : 0;
         const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
@@ -218,6 +219,7 @@
                   <p class="muted small" id="year-multi-tag-share">多标签占比 ${yearMultiTagShare}%</p>
                   <p class="muted small" id="year-avg-attachment">平均每条 ${yearAvgAttachment} 份附件</p>
                   <p class="muted small" id="year-attachment-record-share">附件记录占比 ${yearAttachmentRecordShare}%</p>
+                  <p class="muted small" id="year-attachment-record-count">年度附件记录 ${yearAttachmentRecords} 条</p>
                   <p class="muted small" id="year-avg-tags">平均每条 ${yearTagDensity} 个标签</p>
                   <p class="muted small" id="year-pinned-share">置顶占比 ${yearPinnedShare}%</p>
                   <p class="muted small" id="year-pinned-words">年度置顶 ${yearPinnedWords} 字</p>
