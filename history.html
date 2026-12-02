@@ -295,6 +295,7 @@
         const monthTotal = Object.values(data.counts).reduce((sum, count) => sum + Number(count || 0), 0);
         const monthDailyAverage = Math.round(monthTotal / data.daysInMonth * 10) / 10;
         const monthMoods = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).map(r => String(r.mood || '').trim()).filter(Boolean));
+        const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -320,6 +321,7 @@
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
               <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>
+              <span class="muted small" id="calendar-pinned-share">置顶占比 ${monthPinnedShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

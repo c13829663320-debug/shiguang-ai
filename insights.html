@@ -395,6 +395,7 @@
         const topDayCount = topDayKey ? dayCounts[topDayKey] : 0;
         const dailyDensity = dayCount ? Math.round(data.total / dayCount * 10) / 10 : 0;
         const tagCoverage = new Set(allRecords.flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
+        const tagDensity = data.total ? Math.round(allRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / data.total * 10) / 10 : 0;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -428,6 +429,7 @@
                   <p class="muted small" id="top-day-insight">${topDayKey ? `记录最多的一天：${topDayText}（${topDayCount} 条）` : '记录还不多，热力图会慢慢亮起来'}</p>
                   <p class="muted small" id="daily-density-insight">平均每个记录日 ${dailyDensity} 条</p>
                   <p class="muted small" id="tag-coverage-insight">累计覆盖 ${tagCoverage} 个标签</p>
+                  <p class="muted small" id="tag-density-insight">标签密度 ${tagDensity} 个/条</p>
                 </section>
 
                 <section class="card insight-card section">

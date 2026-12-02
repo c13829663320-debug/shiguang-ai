@@ -154,6 +154,7 @@
         const avgWords = data.activeDays ? Math.round(data.words / data.activeDays) : 0;
         const perRecordWords = data.total ? Math.round(data.words / data.total) : 0;
         const tagCoverage = Array.isArray(data.tags) ? data.tags.length : 0;
+        const yearMoods = new Set(MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year).map(record => String(record.mood || '').trim()).filter(Boolean));
         const monthlyAverage = Math.round(data.total / 12 * 10) / 10;
         const subtitle = `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}${compare ? ` · ${compare}` : ''}`;
 
@@ -192,6 +193,7 @@
                   ${data.topTag ? `<p class="muted small" id="year-top-tag-share">年度关键词「${SG.esc(data.topTag.name)}」占全部记录的 ${topTagShare}%</p>` : ''}
                   <p class="muted small" id="year-per-record-words">平均每条记录 ${perRecordWords} 字</p>
                   <p class="muted small" id="year-tag-coverage">年度覆盖 ${tagCoverage} 个标签</p>
+                  <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
                   ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
                 </section>
 
