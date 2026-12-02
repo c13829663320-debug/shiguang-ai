@@ -158,6 +158,7 @@
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+        const yearAvgAttachment = yearRecords.length ? Math.round(yearAttachments / yearRecords.length * 10) / 10 : 0;
         const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
         const topMoodShare = data.topMood && data.total ? Math.round(data.topMood.count / data.total * 100) : 0;
         const yearTypeCount = Array.isArray(data.types) ? data.types.length : 0;
@@ -210,6 +211,7 @@
                   ${data.topMood && data.topMood.name ? `<p class="muted small" id="year-top-mood-share">最常心情「${SG.esc(data.topMood.name)}」占 ${topMoodShare}%</p>` : ''}
                   <p class="muted small" id="year-type-count">覆盖 ${yearTypeCount} 种记录载体</p>
                   <p class="muted small" id="year-multi-tag-count">年度多标签 ${yearMultiTag} 条</p>
+                  <p class="muted small" id="year-avg-attachment">平均每条 ${yearAvgAttachment} 份附件</p>
                   <p class="muted small" id="year-pinned-share">置顶占比 ${yearPinnedShare}%</p>
                   <p class="muted small" id="year-pinned-words">年度置顶 ${yearPinnedWords} 字</p>
                   <p class="muted small" id="year-pinned-avg-words">置顶平均 ${yearPinnedAvgWords} 字</p>

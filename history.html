@@ -297,6 +297,7 @@
         const monthMoods = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).map(r => String(r.mood || '').trim()).filter(Boolean));
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
+        const monthWeekendShare = monthTotal ? Math.round(monthWeekend / monthTotal * 100) : 0;
         const monthMultiTag = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const activeDayWords = recordedDays ? Math.round(monthWords / recordedDays) : 0;
@@ -340,6 +341,7 @@
               <span class="muted small" id="calendar-pinned-word-share">置顶字数占比 ${monthPinnedWordsShare}%</span>
               <span class="muted small" id="calendar-attachment-count">附件 ${monthAttachments} 份</span>
               <span class="muted small" id="calendar-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</span>
+              <span class="muted small" id="calendar-weekend-share">周末占比 ${monthWeekendShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

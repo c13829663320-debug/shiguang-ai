@@ -406,6 +406,8 @@
         const monthActiveDayCount = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
         const monthWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthPinnedWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const monthRecordCountInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).length;
+        const monthPinnedShareInsight = monthRecordCountInsight ? Math.round(monthPinnedInsight / monthRecordCountInsight * 100) : 0;
         const monthDailyWordsInsight = monthActiveDayCount ? Math.round(monthWordsInsight / monthActiveDayCount) : 0;
         const monthAttachmentInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const monthMultiTagInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
@@ -447,6 +449,7 @@
                   <p class="muted small" id="month-longest-insight">本月最长 ${monthLongest} 字</p>
                   <p class="muted small" id="month-pinned-insight">本月置顶 ${monthPinnedInsight} 条</p>
                   <p class="muted small" id="month-pinned-words-insight">本月置顶 ${monthPinnedWordsInsight} 字</p>
+                  <p class="muted small" id="month-pinned-share-insight">本月置顶占比 ${monthPinnedShareInsight}%</p>
                   <p class="muted small" id="month-active-days-insight">本月记录 ${monthActiveDayCount} 天</p>
                   <p class="muted small" id="month-words-insight">本月共写 ${monthWordsInsight} 字</p>
                   <p class="muted small" id="month-daily-words-insight">本月日均 ${monthDailyWordsInsight} 字</p>
