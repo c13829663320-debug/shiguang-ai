@@ -18,7 +18,7 @@
   <div id="app"></div>
 
   <script src="mock.js?v=26"></script>
-  <script src="api.js?v=20"></script>
+  <script src="api.js?v=21"></script>
   <script src="components.js?v=31"></script>
   <script>
     (function () {
@@ -132,6 +132,7 @@
               ${message.role === 'assistant' ? `<div class="row wrap" style="margin-top:8px; gap:6px; align-items:center">
                 ${message.mode === 'ai' || message.mode === 'local' ? `<span class="badge">${message.mode === 'ai' ? 'AI 增强回答' : '本地检索回答'}</span>` : ''}
                 <button class="btn btn-ghost btn-sm" type="button" data-copy="${index}">${getIcon('copy', 13)} 复制回答</button>
+                ${index === state.messages.length - 1 && !state.loading ? `<button class="btn btn-ghost btn-sm" type="button" data-regenerate>${getIcon('refresh', 13)} 重新回答</button>` : ''}
               </div>` : ''}
               ${message.warning ? `<div class="notice error" style="margin-top:10px">${SG.esc(message.warning)}</div>` : ''}
             </div>
@@ -148,18 +149,16 @@
             showToast(ok ? '回答已复制' : '复制失败，请手动选择文字。', ok ? 'success' : 'error');
           };
         });
+        box.querySelectorAll('[data-regenerate]').forEach(btn => {
+          btn.onclick = () => regenerate();
+        });
       }
 
-      async function send() {
-        const input = document.getElementById('ask-input');
-        const question = input.value.trim();
-        if (!question || state.loading) return;
-        input.value = '';
-        state.messages.push({ role: 'user', content: question });
+      async function answer(question, remember = true) {
         state.loading = true;
         renderMessages();
         try {
-          const result = await MemoryAPI.ask(question);
+          const result = await MemoryAPI.ask(question, { remember });
           state.messages.push({
             role: 'assistant', content: result.answer,
             sources: result.sources, mode: result.mode, warning: result.warning
@@ -171,6 +170,26 @@
           renderMessages();
           renderRecent();
         }
+      }
+
+      async function send() {
+        const input = document.getElementById('ask-input');
+        const question = input.value.trim();
+        if (!question || state.loading) return;
+        input.value = '';
+        state.messages.push({ role: 'user', content: question });
+        await answer(question);
+      }
+
+      // 重新回答：保留问题，替换最后一条回答，且不重复写入「最近问过」。
+      async function regenerate() {
+        if (state.loading) return;
+        let index = state.messages.length - 1;
+        while (index >= 0 && state.messages[index].role !== 'user') index -= 1;
+        if (index < 0) return;
+        const question = state.messages[index].content;
+        state.messages = state.messages.slice(0, index + 1);
+        await answer(question, false);
       }
 
       function renderRecent() {

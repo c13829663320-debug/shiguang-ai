@@ -46,10 +46,12 @@
 
   const MemoryAPI = {
     configured() { const s = MemoryStore.settings(); return Boolean(s.aiEnabled && s.apiEndpoint && s.apiKey); },
-    async ask(question) {
+    // options.remember 为 false 时不写入「最近问过」，用于重新生成回答。
+    async ask(question, options = {}) {
+      const remember = options.remember !== false;
       const local = MemoryStore.askLocal(question);
       if (!this.configured() || !local.sources.length) {
-        MemoryStore.saveChat({ question, ...local });
+        if (remember) MemoryStore.saveChat({ question, ...local });
         return local;
       }
       try {
@@ -58,11 +60,11 @@
           { role: 'user', content: `用户问题：${question}\n\n可使用的记忆上下文：\n${sourceContext(local.sources)}` }
         ]);
         const result = { answer, sources: local.sources, mode: 'ai' };
-        MemoryStore.saveChat({ question, ...result });
+        if (remember) MemoryStore.saveChat({ question, ...result });
         return result;
       } catch (error) {
         const result = { ...local, warning: `AI 连接失败，本次已使用本地检索。${error.message}` };
-        MemoryStore.saveChat({ question, ...result });
+        if (remember) MemoryStore.saveChat({ question, ...result });
         return result;
       }
     },
