@@ -176,7 +176,7 @@
                   <p class="muted small" id="year-months">今年有 ${activeMonths} 个月留下过记录</p>
                   ${data.activeDays ? `<p class="muted small" id="year-average">平均每个记录日写下 ${avgWords} 字</p>` : ''}
                   ${data.topMood && data.topMood.name ? `<span class="badge">${getIcon('smile', 13)} 年度心情：${SG.esc(data.topMood.name)}</span>` : ''}
-                  <div class="annual-keywords">${topTags.map(tag => `<span>${SG.esc(tag.name)} · ${tag.count}</span>`).join('')}</div>
+                  <div class="annual-keywords">${topTags.map(tag => `<span><a href="history.html?tag=${encodeURIComponent(tag.name)}" title="查看「${SG.esc(tag.name)}」相关记忆" style="color:inherit;text-decoration:none;display:inline-block">${SG.esc(tag.name)} · ${tag.count}</a></span>`).join('')}</div>
                   ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
                 </section>
 

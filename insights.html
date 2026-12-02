@@ -357,6 +357,16 @@
           ? `记录以「${SG.esc(SG.typeMap[topType.name]?.[0] || topType.name)}」为主，共 ${topType.count} 条，占 ${typeShare}%。`
           : '还没有可统计的记录类型，先记下第一条时光吧。';
         const totalWords = MemoryStore.listRecords().reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const monthNow = new Date();
+        const thisMonthStart = new Date(monthNow.getFullYear(), monthNow.getMonth(), 1).getTime();
+        const lastMonthStart = new Date(monthNow.getFullYear(), monthNow.getMonth() - 1, 1).getTime();
+        const allRecords = MemoryStore.listRecords();
+        const thisMonthCount = allRecords.filter(record => Number(record.occurredAt) >= thisMonthStart).length;
+        const lastMonthCount = allRecords.filter(record => Number(record.occurredAt) >= lastMonthStart && Number(record.occurredAt) < thisMonthStart).length;
+        const monthDiff = thisMonthCount - lastMonthCount;
+        const monthCompareText = lastMonthCount
+          ? `本月 ${thisMonthCount} 条，较上月 ${monthDiff > 0 ? '+' : ''}${monthDiff} 条`
+          : `本月 ${thisMonthCount} 条，上月暂无记录`;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -448,6 +458,7 @@
                   <div class="bar-chart">
                     ${data.months.map(month => `<div class="bar-column"><span class="bar-value">${month.count}</span><span class="bar" style="height:${Math.max(4, Math.round(month.count / maxMonth * 130))}px"></span><span class="bar-label">${month.label}</span></div>`).join('')}
                   </div>
+                  <p class="muted small" id="month-compare-note" style="margin-top:12px">${monthCompareText}</p>
                 </section>
 
                 <a class="card" id="annual-cta" href="annual.html" style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; text-decoration:none; color:inherit">

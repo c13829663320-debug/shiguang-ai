@@ -34,8 +34,8 @@
       };
 
       function weekDaily() {
-        const { start } = MemoryStore.weekRange(offset);
-        const records = MemoryStore.weekRecords(offset);
+        const { start } = MemoryStore.weekRange(-offset);
+        const records = MemoryStore.weekRecords(-offset);
         return Array.from({ length: 7 }, (_, index) => {
           const from = start + index * DAY; const to = from + DAY - 1;
           return { date: from, count: records.filter(item => item.occurredAt >= from && item.occurredAt <= to).length };
@@ -81,20 +81,26 @@
           .slice(0, limit);
       }
 
-      // 与上周记录数对比的文案，页面展示与导出共用；offset 越大越早，故上一周为 offset + 1。
+      // 与上周记录数对比的文案，页面展示与导出共用；offset 为距当前周的周数，故上一周为 offset + 1。
       function weekCompareText() {
-        const current = MemoryStore.weekRecords(offset).length;
-        const previous = MemoryStore.weekRecords(offset + 1).length;
-        if (previous === 0) return current > 0 ? '上周没有记录' : '连续两周没有记录';
+        const currentRecords = MemoryStore.weekRecords(-offset);
+        const previousRecords = MemoryStore.weekRecords(-(offset + 1));
+        const wordsOf = records => records.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const current = currentRecords.length;
+        const previous = previousRecords.length;
+        const currentWords = wordsOf(currentRecords);
+        const wordDiff = currentWords - wordsOf(previousRecords);
+        if (previous === 0) return current > 0 ? `上周没有记录，本周 ${currentWords} 字` : '连续两周没有记录';
         const diff = current - previous;
-        if (diff === 0) return '与上周持平';
-        return `较上周 ${diff > 0 ? '+' : ''}${diff} 条`;
+        const countPart = diff === 0 ? '与上周持平' : `较上周 ${diff > 0 ? '+' : ''}${diff} 条`;
+        const wordPart = wordDiff === 0 ? '字数持平' : `字数 ${wordDiff > 0 ? '+' : ''}${wordDiff}`;
+        return `${countPart} · ${wordPart}`;
       }
 
       // 组装可复制的周报纯文本：概览、三栏复盘、每日记录与本周记忆。
       function reviewPlainText() {
-        const { start, end } = MemoryStore.weekRange(offset);
-        const records = MemoryStore.weekRecords(offset);
+        const { start, end } = MemoryStore.weekRange(-offset);
+        const records = MemoryStore.weekRecords(-offset);
         const daily = weekDaily();
         const peak = weekPeakText(daily);
         const lines = [`【周复盘】${fmtMD(start)} – ${fmtMD(end)}`, `共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}${peak ? ` · ${peak}` : ''}`, '', review.summary || ''];
@@ -117,8 +123,8 @@
 
       // 组装可导出的周复盘 Markdown：概览、三栏复盘、每日记录与本周记忆。
       function reviewMarkdown() {
-        const { start, end } = MemoryStore.weekRange(offset);
-        const records = MemoryStore.weekRecords(offset);
+        const { start, end } = MemoryStore.weekRange(-offset);
+        const records = MemoryStore.weekRecords(-offset);
         const daily = weekDaily();
         const peak = weekPeakText(daily);
         const lines = [
@@ -140,7 +146,7 @@
         return `${lines.join('\n')}\n`;
       }
 
-      // 周切换的共用逻辑：delta 为 1 表示上一周，-1 表示下一周，最多回到当前周。
+      // 周切换的共用逻辑：offset 为距当前周的周数，delta 为 1 表示上一周，-1 表示下一周，最多回到当前周。
       function shiftWeek(delta) {
         if (offset + delta < 0) return;
         offset += delta;
@@ -149,9 +155,9 @@
 
       async function load() {
         loading = true; review = null; render();
-        try { review = await MemoryAPI.review(offset); }
+        try { review = await MemoryAPI.review(-offset); }
         catch (error) {
-          review = MemoryStore.buildReview(offset);
+          review = MemoryStore.buildReview(-offset);
           review.warning = `复盘生成出现问题：${error.message}`;
         }
         loading = false; render();
@@ -164,8 +170,8 @@
       }
 
       function render() {
-        const { start, end } = MemoryStore.weekRange(offset);
-        const records = MemoryStore.weekRecords(offset);
+        const { start, end } = MemoryStore.weekRange(-offset);
+        const records = MemoryStore.weekRecords(-offset);
         const weekWords = records.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const daily = weekDaily();
         const weekActiveDays = daily.filter(day => Number(day.count) > 0).length;
@@ -275,7 +281,7 @@
         };
         const exportButton = document.getElementById('export-review');
         if (exportButton && review) exportButton.onclick = () => {
-          const { end } = MemoryStore.weekRange(offset);
+          const { end } = MemoryStore.weekRange(-offset);
           SG.download(`拾光AI-周复盘-${isoDate(end)}.md`, reviewMarkdown(), 'text/markdown;charset=utf-8');
           showToast('周复盘已导出为 Markdown', 'success');
         };
