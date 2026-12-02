@@ -404,6 +404,8 @@
         const monthLongest = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((max, record) => Math.max(max, String(record.content || '').trim().length), 0);
         const monthPinnedInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).length;
         const monthActiveDayCount = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
+        const monthDaysInInsight = new Date(monthStartForTags.getFullYear(), monthStartForTags.getMonth() + 1, 0).getDate();
+        const monthActiveShareInsight = Math.round(monthActiveDayCount / monthDaysInInsight * 100);
         const monthWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthPinnedWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthRecordCountInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).length;
@@ -451,6 +453,7 @@
                   <p class="muted small" id="month-pinned-words-insight">本月置顶 ${monthPinnedWordsInsight} 字</p>
                   <p class="muted small" id="month-pinned-share-insight">本月置顶占比 ${monthPinnedShareInsight}%</p>
                   <p class="muted small" id="month-active-days-insight">本月记录 ${monthActiveDayCount} 天</p>
+                  <p class="muted small" id="month-active-share-insight">本月记录天数占比 ${monthActiveShareInsight}%</p>
                   <p class="muted small" id="month-words-insight">本月共写 ${monthWordsInsight} 字</p>
                   <p class="muted small" id="month-daily-words-insight">本月日均 ${monthDailyWordsInsight} 字</p>
                   <p class="muted small" id="month-attachment-insight">本月附件 ${monthAttachmentInsight} 份</p>
