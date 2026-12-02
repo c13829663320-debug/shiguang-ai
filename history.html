@@ -292,6 +292,7 @@
         const monthEndTs = new Date(cal.year, cal.month + 1, 1).getTime();
         const monthPinned = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).length;
         const monthTags = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
+        const monthTagTotal = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.tags) ? r.tags.length : 0), 0);
         const monthTotal = Object.values(data.counts).reduce((sum, count) => sum + Number(count || 0), 0);
         const monthPeakShare = monthTotal ? Math.round(peakCount / monthTotal * 100) : 0;
         const monthDailyAverage = Math.round(monthTotal / data.daysInMonth * 10) / 10;
@@ -348,6 +349,7 @@
               <span class="muted small" id="calendar-pinned-count">置顶 ${monthPinned} 条</span>
               <span class="muted small" id="calendar-unpinned-share">非置顶占比 ${monthUnpinnedShare}%</span>
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
+              <span class="muted small" id="calendar-month-tag-total">本月标签总数 ${monthTagTotal} 个</span>
               <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>
               <span class="muted small" id="calendar-pinned-share">置顶占比 ${monthPinnedShare}%</span>

@@ -429,6 +429,8 @@
         const monthTagTotal = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0);
         const monthTagDensity = monthRecordCountInsight ? Math.round(monthTagTotal / monthRecordCountInsight * 10) / 10 : 0;
         const monthMoodInsight = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
+        const monthMoodRecordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && String(record.mood || '').trim()).length;
+        const monthMoodShareInsight = monthRecordCountInsight ? Math.round(monthMoodRecordsInsight / monthRecordCountInsight * 100) : 0;
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
 
@@ -478,6 +480,7 @@
                   <p class="muted small" id="month-weekday-insight">本月工作日 ${monthWeekdayInsight} 条</p>
                   <p class="muted small" id="month-weekday-words-insight">本月工作日 ${monthWeekdayWordsInsight} 字</p>
                   <p class="muted small" id="month-mood-insight">本月心情 ${monthMoodInsight} 种</p>
+                  <p class="muted small" id="month-mood-share-insight">本月心情记录占比 ${monthMoodShareInsight}%</p>
                   <p class="muted small" id="month-weekday-share-insight">本月工作日占比 ${monthWeekdayShareInsight}%</p>
                   <p class="muted small" id="month-pinned-avg-words-insight">本月置顶平均 ${monthPinnedAvgWordsInsight} 字</p>
                   <p class="muted small" id="month-pinned-share-insight">本月置顶占比 ${monthPinnedShareInsight}%</p>

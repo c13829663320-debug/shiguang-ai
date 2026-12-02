@@ -171,6 +171,8 @@
         const yearMultiTagShare = yearRecords.length ? Math.round(yearMultiTag / yearRecords.length * 100) : 0;
         const yearPinnedShare = yearRecords.length ? Math.round(yearRecords.filter(record => record.pinned).length / yearRecords.length * 100) : 0;
         const yearPinnedWords = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearWordTotal = yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearPinnedWordShare = yearWordTotal ? Math.round(yearPinnedWords / yearWordTotal * 100) : 0;
         const yearUnpinnedWords = Math.max(yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0) - yearPinnedWords, 0);
         const yearPinnedAvgWords = yearPinned ? Math.round(yearPinnedWords / yearPinned) : 0;
         const yearPinnedAttachment = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
@@ -236,6 +238,7 @@
                   <p class="muted small" id="year-avg-tags">平均每条 ${yearTagDensity} 个标签</p>
                   <p class="muted small" id="year-pinned-share">置顶占比 ${yearPinnedShare}%</p>
                   <p class="muted small" id="year-pinned-words">年度置顶 ${yearPinnedWords} 字</p>
+                  <p class="muted small" id="year-pinned-word-share">年度置顶字数占比 ${yearPinnedWordShare}%</p>
                   <p class="muted small" id="year-pinned-attachment">年度置顶附件 ${yearPinnedAttachment} 份</p>
                   <p class="muted small" id="year-unpinned-attachment">年度非置顶附件 ${yearUnpinnedAttachment} 份</p>
                   <p class="muted small" id="year-weekday-count">年度工作日 ${yearWeekday} 条</p>
