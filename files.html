@@ -114,6 +114,7 @@
         const monthLinks = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'link').length;
         const monthLinkShare = monthFiles ? Math.round(monthLinks / monthFiles * 100) : 0;
         const monthTypeCount = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.type)).size;
+        const monthTypeAverage = monthFiles ? Math.round(monthFiles / Math.max(monthTypeCount, 1) * 10) / 10 : 0;
         const monthImages = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'image').length;
         const monthAudios = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'audio').length;
         const monthDocuments = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'document').length;
@@ -194,6 +195,7 @@
                   <div class="small muted" id="month-files-link">近 30 天链接 ${monthLinks} 份</div>
                   <div class="small muted" id="month-files-link-share">近 30 天链接占比 ${monthLinkShare}%</div>
                   <div class="small muted" id="month-files-type-count">近 30 天覆盖 ${monthTypeCount} 类文件</div>
+                  <div class="small muted" id="month-files-type-average">近 30 天每类平均 ${monthTypeAverage} 份</div>
                   <div class="small muted" id="month-files-text-share">近 30 天文档占比 ${monthTextShare}%</div>
                   <div class="small muted" id="month-files-audio-share">近 30 天语音占比 ${monthAudioShare}%</div>
                   <div class="small muted" id="month-files-image-share">近 30 天图片占比 ${monthFilesImageShare}%</div>

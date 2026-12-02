@@ -232,6 +232,7 @@
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const monthWeekdayCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
           const monthWeekdayWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const monthWeekdayAvgWords = monthWeekdayCount ? Math.round(monthWeekdayWords / monthWeekdayCount) : 0;
           const monthWeekendCount = Math.max(monthCount - monthWeekdayCount, 0);
           const monthWeekendWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [0, 6].includes(new Date(Number(record.occurredAt)).getDay())).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthWeekendShare = monthCount ? Math.round(monthWeekendCount / monthCount * 100) : 0;
@@ -289,6 +290,7 @@
                 <div class="small muted" id="chat-empty-month-days">${getIcon('calendar', 13)} 本月记录 ${monthDays} 天</div>
                 <div class="small muted" id="chat-empty-month-weekday-count">${getIcon('calendar', 13)} 本月工作日 ${monthWeekdayCount} 条</div>
                 <div class="small muted" id="chat-empty-month-weekday-words">${getIcon('edit', 13)} 本月工作日 ${monthWeekdayWords} 字</div>
+                <div class="small muted" id="chat-empty-month-weekday-avg-words">${getIcon('edit', 13)} 本月工作日日均 ${monthWeekdayAvgWords} 字</div>
                 <div class="small muted" id="chat-week-record-days">${getIcon('calendar', 13)} 本周记录 ${weekDays} 天</div>
                 <div class="small muted" id="chat-empty-month-weekend-count">${getIcon('calendar', 13)} 本月周末 ${monthWeekendCount} 条</div>
                 <div class="small muted" id="chat-empty-month-weekend-words">${getIcon('edit', 13)} 本月周末 ${monthWeekendWords} 字</div>

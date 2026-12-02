@@ -248,6 +248,7 @@
           const monthUnpinnedCount = Math.max(monthNew - monthPinned, 0);
           const monthUnpinnedAvgWords = monthUnpinnedCount ? Math.round(monthUnpinnedWords / monthUnpinnedCount) : 0;
           const monthMoodCount = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
+          const monthMoodRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && String(record.mood || '').trim()).length;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -279,6 +280,7 @@
               <span class="badge" id="month-tag-total-badge">${getIcon('sparkles', 13)} 本月标签总数 ${monthTagTotal} 个</span>
               <span class="badge" id="month-tag-density-badge">${getIcon('sparkles', 13)} 本月标签密度 ${monthTagDensity} 个/条</span>
               <span class="badge" id="month-mood-badge">${getIcon('sparkles', 13)} 本月心情 ${monthMoodCount} 种</span>
+              <span class="badge" id="month-mood-records-badge">${getIcon('sparkles', 13)} 本月心情记录 ${monthMoodRecords} 条</span>
               <span class="badge" id="month-active-days-badge">${getIcon('calendar', 13)} 本月记录 ${monthActiveDays} 天</span>
               <span class="badge" id="month-active-share-badge">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</span>
               <span class="badge" id="month-avg-words-badge">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</span>
