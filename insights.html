@@ -396,6 +396,11 @@
         const dailyDensity = dayCount ? Math.round(data.total / dayCount * 10) / 10 : 0;
         const tagCoverage = new Set(allRecords.flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
         const tagDensity = data.total ? Math.round(allRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / data.total * 10) / 10 : 0;
+        const monthStartForTags = new Date(); monthStartForTags.setDate(1); monthStartForTags.setHours(0, 0, 0, 0);
+        const tagSetOf = list => new Set(list.flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean));
+        const monthTagSet = tagSetOf(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()));
+        const priorTagSet = tagSetOf(allRecords.filter(record => Number(record.occurredAt) < monthStartForTags.getTime()));
+        const newMonthTags = [...monthTagSet].filter(tag => !priorTagSet.has(tag)).length;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -430,6 +435,7 @@
                   <p class="muted small" id="daily-density-insight">平均每个记录日 ${dailyDensity} 条</p>
                   <p class="muted small" id="tag-coverage-insight">累计覆盖 ${tagCoverage} 个标签</p>
                   <p class="muted small" id="tag-density-insight">标签密度 ${tagDensity} 个/条</p>
+                  <p class="muted small" id="new-month-tags-insight">本月新标签 ${newMonthTags} 个</p>
                 </section>
 
                 <section class="card insight-card section">
