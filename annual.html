@@ -171,6 +171,7 @@
         const yearMultiTagShare = yearRecords.length ? Math.round(yearMultiTag / yearRecords.length * 100) : 0;
         const yearPinnedShare = yearRecords.length ? Math.round(yearRecords.filter(record => record.pinned).length / yearRecords.length * 100) : 0;
         const yearPinnedWords = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearUnpinnedWords = Math.max(yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0) - yearPinnedWords, 0);
         const yearPinnedAvgWords = yearPinned ? Math.round(yearPinnedWords / yearPinned) : 0;
         const yearPinnedAttachment = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const yearWeekday = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day >= 1 && day <= 5; }).length;
@@ -264,6 +265,7 @@
                   <p class="muted small" id="year-quiet-month" style="margin-top:12px">${quietestMonth ? `最安静：${quietestMonth.month} 月（${quietestMonth.count} 条）` : '今年还没有记录'}${emptyMonths ? ` · ${emptyMonths} 个月留白` : ' · 每个月都有记录'}</p>
                   <div class="small muted" id="year-unpinned-count">全年非置顶 ${yearUnpinned} 条</div>
                   <div class="small muted" id="year-unpinned-share">全年非置顶占比 ${yearUnpinnedShare}%</div>
+                  <div class="small muted" id="year-unpinned-words">全年非置顶 ${yearUnpinnedWords} 字</div>
                 </section>
 
                 <div class="insights-grid section">
