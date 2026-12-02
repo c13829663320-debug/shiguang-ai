@@ -123,6 +123,7 @@
         const monthWeekendCount = Math.max(monthCount - monthWeekdayCount, 0);
         const monthWeekendWords = records.filter(r => Number(r.occurredAt) >= monthStart && [0, 6].includes(new Date(Number(r.occurredAt)).getDay())).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthPinned = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).length;
+        const monthUnpinned = Math.max(monthCount - monthPinned, 0);
         const monthWords = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
         const monthTags = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
@@ -225,6 +226,7 @@
                   <div class="muted small" id="today-month-weekend-count">本月周末 ${monthWeekendCount} 条</div>
                   <div class="muted small" id="today-month-weekend-words">本月周末写下 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-pinned">本月置顶 ${monthPinned} 条</div>
+                  <div class="muted small" id="today-month-unpinned">本月非置顶 ${monthUnpinned} 条</div>
                   <div class="muted small" id="today-month-avg-words">本月平均每条 ${monthAvgWords} 字</div>
                   <div class="muted small" id="today-month-tags">本月覆盖 ${monthTags.size} 个标签</div>
                   <div class="muted small" id="today-month-tag-density">本月标签密度 ${monthTagDensity} 个/条</div>
