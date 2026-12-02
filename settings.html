@@ -210,6 +210,7 @@
           const activeDays = new Set(MemoryStore.listRecords().map(record => new Date(record.occurredAt).toDateString())).size;
           const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
           const monthNew = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).length;
+          const dailyAverage = activeDays ? Math.round(overview.records / activeDays * 10) / 10 : 0;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -231,6 +232,7 @@
               <span class="badge" id="avg-words-badge">${getIcon('edit', 13)} 平均每条 ${avgWords} 字</span>
               <span class="badge" id="active-days-badge">${getIcon('calendar', 13)} 覆盖 ${activeDays} 天</span>
               <span class="badge" id="month-new-badge">${getIcon('calendar', 13)} 本月新增 ${monthNew} 条</span>
+              <span class="badge" id="daily-badge">${getIcon('refresh', 13)} 记录日均 ${dailyAverage} 条</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
