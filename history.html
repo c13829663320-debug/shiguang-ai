@@ -301,6 +301,7 @@
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthAvgWords = monthTotal ? Math.round(monthWords / monthTotal) : 0;
         const monthPinnedWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
@@ -333,6 +334,7 @@
               <span class="muted small" id="calendar-avg-words">平均每条 ${monthAvgWords} 字</span>
               <span class="muted small" id="calendar-month-words">本月写下 ${monthWords} 字</span>
               <span class="muted small" id="calendar-pinned-words">置顶记录 ${monthPinnedWords} 字</span>
+              <span class="muted small" id="calendar-pinned-word-share">置顶字数占比 ${monthPinnedWordsShare}%</span>
               <span class="muted small" id="calendar-attachment-count">附件 ${monthAttachments} 份</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
