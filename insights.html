@@ -331,6 +331,8 @@
         const moodTotal = data.moods.reduce((sum, mood) => sum + mood.count, 0);
         const maxMonth = Math.max(...data.months.map(month => month.count), 1);
         const monthTotal = data.months.reduce((sum, month) => sum + month.count, 0);
+        const monthAverage = data.months.length ? Math.round(monthTotal / data.months.length) : 0;
+        const bestMonth = data.months.slice().sort((a, b) => b.count - a.count)[0];
         const busiestLabel = data.weekday.some(count => count > 0) ? `周${WEEKDAYS[data.busiestWeekday]}` : '—';
         // 星期习惯说明：展示最常记录的工作日及数量，没有记录时给出引导
         const weekdayInsight = data.weekday.some(count => count > 0)
@@ -459,6 +461,7 @@
                     ${data.months.map(month => `<div class="bar-column"><span class="bar-value">${month.count}</span><span class="bar" style="height:${Math.max(4, Math.round(month.count / maxMonth * 130))}px"></span><span class="bar-label">${month.label}</span></div>`).join('')}
                   </div>
                   <p class="muted small" id="month-compare-note" style="margin-top:12px">${monthCompareText}</p>
+                  <p class="muted small" id="month-rhythm-note" style="margin-top:6px">月均 ${monthAverage} 条${bestMonth && bestMonth.count ? ` · 最丰盛：${bestMonth.label}（${bestMonth.count} 条）` : ''}</p>
                 </section>
 
                 <a class="card" id="annual-cta" href="annual.html" style="display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; text-decoration:none; color:inherit">

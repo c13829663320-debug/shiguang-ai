@@ -176,6 +176,8 @@
         const daily = weekDaily();
         const weekActiveDays = daily.filter(day => Number(day.count) > 0).length;
         const peak = weekPeakText(daily);
+        // 本周正文最长的记录，作为「本周最长记忆」快捷入口。
+        const longestRecord = records.slice().sort((a, b) => String(b.content || '').trim().length - String(a.content || '').trim().length)[0];
         const max = Math.max(...daily.map(day => day.count), 1);
         // 本周热门标签，点击跳转到时光轴按标签筛选。
         const topTags = weekTopTags(records);
@@ -229,6 +231,7 @@
                         </a>`;
                       }).join('')}
                     </div>
+                    ${longestRecord && String(longestRecord.content || '').trim() ? `<button class="btn btn-ghost btn-sm" id="week-longest" style="margin-top:12px" onclick="openRecordDetail('${longestRecord.id}')">${getIcon('text', 14)} 本周最长：${SG.esc(longestRecord.title)} · ${String(longestRecord.content || '').trim().length} 字</button>` : ''}
                   </section>
                   <section class="card card-padded">
                     <div class="section-kicker">HIGHLIGHTS</div>
