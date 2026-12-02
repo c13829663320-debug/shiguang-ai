@@ -73,7 +73,10 @@
                   </div>
                   <div class="card card-padded">
                     <div class="section-kicker">RECENT</div>
-                    <div class="section-title" style="font-size:17px; margin:4px 0 12px">最近问过</div>
+                    <div class="row spread" style="align-items:center; margin:4px 0 12px">
+                      <div class="section-title" style="font-size:17px">最近问过</div>
+                      <button class="btn btn-ghost btn-sm" id="clear-recent" ${MemoryStore.chats().length ? '' : 'disabled'}>${getIcon('trash', 13)} 清空</button>
+                    </div>
                     <div id="recent-chats" class="stack" style="gap:8px"></div>
                   </div>
                   <div class="card card-padded small soft">
@@ -102,6 +105,19 @@
         document.getElementById('ask-input').addEventListener('keydown', event => {
           if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
         });
+        const clearRecentBtn = document.getElementById('clear-recent');
+        if (clearRecentBtn) clearRecentBtn.onclick = () => {
+          showConfirm({
+            title: '清空最近问过？',
+            message: '只会清空右侧的提问历史，当前对话和已保存的记忆都不受影响。',
+            confirmText: '清空记录',
+            onConfirm: () => {
+              MemoryStore.clearChats();
+              renderRecent();
+              showToast('最近问过已清空', 'success');
+            }
+          });
+        };
         document.getElementById('prompt-list').addEventListener('click', event => {
           const btn = event.target.closest('[data-q]'); if (!btn) return;
           document.getElementById('ask-input').value = btn.dataset.q; send();
@@ -196,6 +212,8 @@
         const box = document.getElementById('recent-chats');
         if (!box) return;
         const chats = MemoryStore.chats().slice(0, 5);
+        const clearBtn = document.getElementById('clear-recent');
+        if (clearBtn) clearBtn.disabled = !MemoryStore.chats().length;
         box.innerHTML = chats.length ? chats.map(chat => `
           <button class="prompt-card" data-q="${SG.esc(chat.question)}" title="${SG.esc(chat.question)}">
             ${getIcon('clock', 13)}<span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${SG.esc(chat.question)}</span>
