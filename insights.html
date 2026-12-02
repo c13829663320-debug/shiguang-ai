@@ -420,6 +420,7 @@
         const monthWeekendInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && [0, 6].includes(new Date(Number(record.occurredAt)).getDay())).length;
         const monthWeekdayInsight = Math.max(monthRecordCountInsight - monthWeekendInsight, 0);
         const monthWeekdayWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const monthWeekdayAvgWordsInsight = monthWeekdayInsight ? Math.round(monthWeekdayWordsInsight / monthWeekdayInsight) : 0;
         const monthWeekendShareInsight = monthRecordCountInsight ? Math.round(monthWeekendInsight / monthRecordCountInsight * 100) : 0;
         const monthWeekdayShareInsight = monthRecordCountInsight ? Math.round(monthWeekdayInsight / monthRecordCountInsight * 100) : 0;
         const monthDailyWordsInsight = monthActiveDayCount ? Math.round(monthWordsInsight / monthActiveDayCount) : 0;
@@ -488,6 +489,7 @@
                   <p class="muted small" id="month-weekend-share-insight">本月周末占比 ${monthWeekendShareInsight}%</p>
                   <p class="muted small" id="month-weekday-insight">本月工作日 ${monthWeekdayInsight} 条</p>
                   <p class="muted small" id="month-weekday-words-insight">本月工作日 ${monthWeekdayWordsInsight} 字</p>
+                  <p class="muted small" id="month-weekday-avg-words-insight">本月工作日日均 ${monthWeekdayAvgWordsInsight} 字</p>
                   <p class="muted small" id="month-mood-insight">本月心情 ${monthMoodInsight} 种</p>
                   <p class="muted small" id="month-mood-share-insight">本月心情记录占比 ${monthMoodShareInsight}%</p>
                   <p class="muted small" id="month-weekday-share-insight">本月工作日占比 ${monthWeekdayShareInsight}%</p>

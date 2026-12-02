@@ -310,6 +310,7 @@
         const monthMultiTagShare = monthTotal ? Math.round(monthMultiTag / monthTotal * 100) : 0;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthWeekdayWords = Math.max(monthWords - monthWeekendWords, 0);
+        const monthWeekdayAvgWords = monthWeekday ? Math.round(monthWeekdayWords / monthWeekday) : 0;
         const monthWeekendWordShare = monthWords ? Math.round(monthWeekendWords / monthWords * 100) : 0;
         const monthWeekdayWordShare = monthWords ? Math.round(monthWeekdayWords / monthWords * 100) : 0;
         const monthLongestWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
@@ -363,6 +364,7 @@
               <span class="muted small" id="calendar-weekend-count">周末 ${monthWeekend} 条</span>
               <span class="muted small" id="calendar-weekend-words">周末 ${monthWeekendWords} 字</span>
               <span class="muted small" id="calendar-weekday-words">工作日 ${monthWeekdayWords} 字</span>
+              <span class="muted small" id="calendar-weekday-avg-words">工作日日均 ${monthWeekdayAvgWords} 字</span>
               <span class="muted small" id="calendar-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</span>
               <span class="muted small" id="calendar-weekday-word-share">工作日字数占比 ${monthWeekdayWordShare}%</span>
               <span class="muted small" id="calendar-longest-words">最长 ${monthLongestWords} 字</span>
