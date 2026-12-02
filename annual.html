@@ -170,6 +170,7 @@
         const yearPinnedShare = yearRecords.length ? Math.round(yearRecords.filter(record => record.pinned).length / yearRecords.length * 100) : 0;
         const yearPinnedWords = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearPinnedAvgWords = yearPinned ? Math.round(yearPinnedWords / yearPinned) : 0;
+        const yearPinnedAttachment = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const monthlyAverage = Math.round(data.total / 12 * 10) / 10;
         const subtitle = `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}${compare ? ` · ${compare}` : ''}`;
 
@@ -223,6 +224,7 @@
                   <p class="muted small" id="year-avg-tags">平均每条 ${yearTagDensity} 个标签</p>
                   <p class="muted small" id="year-pinned-share">置顶占比 ${yearPinnedShare}%</p>
                   <p class="muted small" id="year-pinned-words">年度置顶 ${yearPinnedWords} 字</p>
+                  <p class="muted small" id="year-pinned-attachment">年度置顶附件 ${yearPinnedAttachment} 份</p>
                   <p class="muted small" id="year-pinned-avg-words">置顶平均 ${yearPinnedAvgWords} 字</p>
                   ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
                 </section>
