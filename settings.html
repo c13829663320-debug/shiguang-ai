@@ -230,6 +230,7 @@
           const monthAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           const monthAttachmentAvg = monthNew ? Math.round(monthAttachments / monthNew * 10) / 10 : 0;
           const monthAttachmentRecordShare = monthNew ? Math.round(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthNew * 100) : 0;
+          const monthPinnedWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -270,6 +271,7 @@
               <span class="badge" id="month-attachment-badge">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</span>
               <span class="badge" id="month-attachment-avg-badge">${getIcon('file', 13)} 本月每条附件 ${monthAttachmentAvg} 份</span>
               <span class="badge" id="month-attachment-record-share-badge">${getIcon('file', 13)} 本月附件记录占比 ${monthAttachmentRecordShare}%</span>
+              <span class="badge" id="month-pinned-words-badge">${getIcon('pin', 13)} 本月置顶 ${monthPinnedWords} 字</span>
               <span class="badge" id="month-multi-tag-share-badge">${getIcon('sparkles', 13)} 本月多标签占比 ${monthMultiTagShare}%</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>

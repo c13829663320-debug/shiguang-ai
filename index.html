@@ -138,6 +138,7 @@
         const monthAttachmentAvg = monthDays ? Math.round(monthAttachments / monthDays * 10) / 10 : 0;
         const monthActiveDayWords = monthDays ? Math.round(monthWords / monthDays) : 0;
         const weekPinned = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && r.pinned).length;
+        const weekWeekday = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && [1, 2, 3, 4, 5].includes(new Date(r.occurredAt).getDay())).length;
         const weekMultiTag = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
@@ -201,6 +202,7 @@
                   <div class="muted small" id="today-week-days">本周已记录 ${weekDays}/7 天</div>
                   <div class="muted small" id="today-week-pinned">本周置顶 ${weekPinned} 条</div>
                   <div class="muted small" id="today-week-multi-tag">本周多标签 ${weekMultiTag} 条</div>
+                  <div class="muted small" id="today-week-weekday">本周工作日 ${weekWeekday} 条</div>
                   <div class="muted small" id="today-week-words">本周写下 ${weekWords} 字</div>
                   <div class="muted small" id="today-week-active-day-words">记录日平均 ${weekActiveDayWords} 字</div>
                   <div class="muted small" id="today-week-tags">本周覆盖 ${weekTags.size} 个标签</div>
