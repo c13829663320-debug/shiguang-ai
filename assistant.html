@@ -218,6 +218,7 @@
           const weekTagDensity = weekCount ? Math.round(weekTagTotal / weekCount * 10) / 10 : 0;
           const weekPinned = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).length;
           const weekMultiTag = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
+          const weekMultiTagShare = weekCount ? Math.round(weekMultiTag / weekCount * 100) : 0;
           const weekMoods = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekPinnedWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
@@ -271,6 +272,7 @@
                 <div class="small muted" id="chat-empty-week-tag-density">${getIcon('sparkles', 13)} 本周标签密度 ${weekTagDensity} 个/条</div>
                 <div class="small muted" id="chat-empty-week-pinned">${getIcon('pin', 13)} 本周置顶 ${weekPinned} 条</div>
                 <div class="small muted" id="chat-empty-week-multi-tag">${getIcon('sparkles', 13)} 本周多标签 ${weekMultiTag} 条</div>
+                <div class="small muted" id="chat-empty-week-multi-tag-share">${getIcon('sparkles', 13)} 本周多标签占比 ${weekMultiTagShare}%</div>
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
                 <div class="small muted" id="chat-empty-week-unpinned-words">${getIcon('pin', 13)} 本周非置顶 ${weekUnpinnedWords} 字</div>
