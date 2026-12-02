@@ -215,6 +215,7 @@
           const weekDaily = Math.round(weekCount / 7 * 10) / 10;
           const weekTagCount = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const weekPinned = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).length;
+          const weekMultiTag = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
           const weekMoods = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekDays = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
@@ -255,6 +256,7 @@
                 <div class="small muted" id="chat-empty-week-daily">${getIcon('edit', 13)} 本周日均 ${weekDaily} 条</div>
                 <div class="small muted" id="chat-empty-week-tags">${getIcon('sparkles', 13)} 本周覆盖 ${weekTagCount} 个标签</div>
                 <div class="small muted" id="chat-empty-week-pinned">${getIcon('pin', 13)} 本周置顶 ${weekPinned} 条</div>
+                <div class="small muted" id="chat-empty-week-multi-tag">${getIcon('sparkles', 13)} 本周多标签 ${weekMultiTag} 条</div>
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
                 <div class="small muted" id="chat-empty-week-active-share">${getIcon('calendar', 13)} 本周记录天数占比 ${weekActiveShare}%</div>

@@ -134,6 +134,7 @@
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
         const monthMultiTag = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).length;
+        const monthMultiTagShare = monthCount ? Math.round(monthMultiTag / monthCount * 100) : 0;
         const monthAttachmentAvg = monthDays ? Math.round(monthAttachments / monthDays * 10) / 10 : 0;
         const monthActiveDayWords = monthDays ? Math.round(monthWords / monthDays) : 0;
         const weekPinned = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && r.pinned).length;
@@ -216,6 +217,7 @@
                   <div class="muted small" id="today-month-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</div>
                   <div class="muted small" id="today-month-files">本月附件 ${monthAttachments} 份</div>
                   <div class="muted small" id="today-month-multi-tag">本月多标签 ${monthMultiTag} 条</div>
+                  <div class="muted small" id="today-month-multi-tag-share">本月多标签占比 ${monthMultiTagShare}%</div>
                   <div class="muted small" id="today-month-attachment-avg">记录日平均 ${monthAttachmentAvg} 份附件</div>
                   <div class="muted small" id="today-month-active-day-words">记录日平均 ${monthActiveDayWords} 字</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
