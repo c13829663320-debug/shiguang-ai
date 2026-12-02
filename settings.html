@@ -51,6 +51,21 @@
         }
       }
 
+      // 备份时效建议：根据距上次备份的天数给出提示
+      function backupAdvice() {
+        try {
+          const raw = localStorage.getItem(LAST_BACKUP_KEY);
+          const time = raw ? new Date(raw) : null;
+          if (!time || Number.isNaN(time.getTime())) return '还没有备份过，建议现在导出一份';
+          const days = Math.floor((Date.now() - time.getTime()) / 86400000);
+          if (days > 30) return '已超过 30 天未备份，建议尽快导出';
+          if (days > 7) return '已超过 7 天未备份，建议导出一次';
+          return `备份较新，最近一次在 ${days} 天前`;
+        } catch (error) {
+          return '还没有备份过，建议现在导出一份';
+        }
+      }
+
       function render() {
         app.innerHTML = `
           ${renderSidebar('settings')}
@@ -170,6 +185,7 @@
               <button class="btn btn-secondary" id="export-md">${getIcon('download', 15)} 导出 Markdown</button>
             </div>
             <p class="muted small" id="last-backup" style="margin:0 0 8px">上次备份：${lastBackupLabel()}</p>
+            <p class="muted small" id="backup-advice" style="margin:0 0 8px">${backupAdvice()}</p>
             <div class="row wrap" id="data-overview" style="margin:10px 0">
               <span class="badge">${getIcon('book', 13)} 记忆 ${overview.records} 条</span>
               <span class="badge">${getIcon('folder', 13)} 附件 ${overview.attachments} 份</span>

@@ -127,6 +127,7 @@
                     <textarea id="quick-text" placeholder="比如：今天终于听懂了那段英语播客，很开心。" aria-label="快速记下此刻"></textarea>
                     <button class="btn btn-primary" id="quick-save">${getIcon('send', 16)} 存入时光</button>
                   </div>
+                  <div class="muted small" id="quick-count" style="margin-top:8px">0 字 · Ctrl + Enter 快速存入</div>
                   <div class="quick-moods" role="group" aria-label="选择此刻的心情">
                     <span class="quick-moods-label">此刻心情</span>
                     ${QUICK_MOODS.map(mood => `<button type="button" class="quick-mood ${quickMood === mood ? 'active' : ''}" data-quick-mood="${mood}" aria-pressed="${quickMood === mood}">${mood}</button>`).join('')}
@@ -190,10 +191,12 @@
         // 回填上次未提交的草稿。
         const draft = readDraft();
         if (draft) quickInput.value = draft;
+        updateQuickCount(); // 回填草稿后刷新字数提示
         let draftTimer;
         quickInput.addEventListener('input', () => {
           clearTimeout(draftTimer);
           draftTimer = setTimeout(() => writeDraft(quickInput.value.trim()), 300);
+          updateQuickCount(); // 输入时实时更新字数
         });
         quickInput.addEventListener('keydown', event => {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) quickSave();
@@ -215,6 +218,13 @@
         } catch (error) { /* 浏览器禁用存储时不影响记录 */ }
       }
 
+      function updateQuickCount() {
+        const input = document.getElementById('quick-text');
+        const count = document.getElementById('quick-count');
+        if (!input || !count) return;
+        count.textContent = `${input.value.trim().length} 字 · Ctrl + Enter 快速存入`;
+      }
+
       function quickSave() {
         const input = document.getElementById('quick-text');
         const content = input.value.trim();
@@ -223,6 +233,7 @@
           writeDraft(''); // 先清草稿，避免重渲染后回填旧内容
           MemoryStore.createRecord({ content, mood: quickMood, source: '快速记录' });
           input.value = ''; // 保存成功后清空输入框，保留已选心情
+          updateQuickCount(); // 清空后重置字数提示
           showToast('这一刻，已存入时光', 'success');
         } catch (error) {
           writeDraft(content); // 保存失败时保留草稿

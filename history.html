@@ -555,6 +555,16 @@
         if (document.querySelector('.modal-overlay')) return;
         selecting = false; selected.clear(); renderList();
       });
+      // 快捷键：按 / 聚焦搜索框（焦点在输入控件内时不触发）
+      document.addEventListener('keydown', event => {
+        if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+        const target = event.target;
+        if (target && target.closest && target.closest('input, textarea, select, button, [contenteditable]')) return;
+        const input = document.getElementById('search-input');
+        if (!input) return;
+        event.preventDefault();
+        input.focus();
+      });
       render();
     })();
   </script>
