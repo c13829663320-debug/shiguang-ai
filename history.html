@@ -298,6 +298,7 @@
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
         const monthWeekendShare = monthTotal ? Math.round(monthWeekend / monthTotal * 100) : 0;
+        const monthWeekday = Math.max(monthTotal - monthWeekend, 0);
         const monthMultiTag = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const activeDayWords = recordedDays ? Math.round(monthWords / recordedDays) : 0;
@@ -335,6 +336,7 @@
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>
               <span class="muted small" id="calendar-pinned-share">置顶占比 ${monthPinnedShare}%</span>
               <span class="muted small" id="calendar-weekend-count">周末 ${monthWeekend} 条</span>
+              <span class="muted small" id="calendar-weekday-count">工作日 ${monthWeekday} 条</span>
               <span class="muted small" id="calendar-multi-tag-count">多标签 ${monthMultiTag} 条</span>
               <span class="muted small" id="calendar-avg-words">平均每条 ${monthAvgWords} 字</span>
               <span class="muted small" id="calendar-month-words">本月写下 ${monthWords} 字</span>
