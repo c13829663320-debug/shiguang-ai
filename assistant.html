@@ -245,6 +245,7 @@
           const monthPinnedWordShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
           const monthAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+          const monthAttachmentRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
           const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
           const monthAvgAttachments = monthCount ? Math.round(monthAttachments / monthCount * 10) / 10 : 0;
           const days = new Set(records.map(record => {
@@ -296,6 +297,7 @@
                 <div class="small muted" id="chat-empty-month-unpinned-words">${getIcon('pin', 13)} 本月非置顶 ${monthUnpinnedWords} 字</div>
                 <div class="small muted" id="chat-empty-month-avg-words">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</div>
                 <div class="small muted" id="chat-empty-month-files">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</div>
+                <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
                   <a class="btn btn-ghost btn-sm" href="history.html">${getIcon('calendar', 13)} 去时光轴看看</a>
