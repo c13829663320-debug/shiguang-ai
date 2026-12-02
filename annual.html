@@ -156,6 +156,7 @@
         const perRecordWords = data.total ? Math.round(data.words / data.total) : 0;
         const tagCoverage = Array.isArray(data.tags) ? data.tags.length : 0;
         const yearMoods = new Set(MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year).map(record => String(record.mood || '').trim()).filter(Boolean));
+        const yearMoodRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && String(record.mood || '').trim()).length;
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
         const yearUnpinned = Math.max(yearRecords.length - yearPinned, 0);
@@ -237,6 +238,7 @@
                   <p class="muted small" id="year-shortest-words">全年最短 ${yearShortestWords} 字</p>
                   <p class="muted small" id="year-record-days">全年记录 ${yearRecordDays} 天</p>
                   <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
+                  <p class="muted small" id="year-mood-records">年度心情记录 ${yearMoodRecords} 条</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
                   <p class="muted small" id="year-attachment-count">年度附件 ${yearAttachments} 份</p>
                   <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>

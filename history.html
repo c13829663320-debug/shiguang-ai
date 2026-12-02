@@ -313,6 +313,7 @@
         const monthWeekdayWords = Math.max(monthWords - monthWeekendWords, 0);
         const monthWeekdayAvgWords = monthWeekday ? Math.round(monthWeekdayWords / monthWeekday) : 0;
         const monthWeekendWordShare = monthWords ? Math.round(monthWeekendWords / monthWords * 100) : 0;
+        const monthMaxTags = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((max, r) => Math.max(max, Array.isArray(r.tags) ? r.tags.length : 0), 0);
         const monthWeekdayWordShare = monthWords ? Math.round(monthWeekdayWords / monthWords * 100) : 0;
         const monthLongestWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const monthLongestShare = monthWords ? Math.round(monthLongestWords / monthWords * 100) : 0;
@@ -378,6 +379,7 @@
               <span class="muted small" id="calendar-avg-words">平均每条 ${monthAvgWords} 字</span>
               <span class="muted small" id="calendar-month-words">本月写下 ${monthWords} 字</span>
               <span class="muted small" id="calendar-month-daily-words">本月日均 ${monthDailyWords} 字</span>
+              <span class="muted small" id="calendar-max-tags">单条最多 ${monthMaxTags} 个标签</span>
               <span class="muted small" id="calendar-active-day-words">记录日日均 ${activeDayWords} 字</span>
               <span class="muted small" id="calendar-pinned-words">置顶记录 ${monthPinnedWords} 字</span>
               <span class="muted small" id="calendar-pinned-word-share">置顶字数占比 ${monthPinnedWordsShare}%</span>
