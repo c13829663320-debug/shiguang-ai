@@ -160,6 +160,7 @@
         const yearMoodWords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && String(record.mood || '').trim()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
+        const yearMoodRecordShare = yearRecords.length ? Math.round(yearMoodRecords / yearRecords.length * 100) : 0;
         const yearUnpinned = Math.max(yearRecords.length - yearPinned, 0);
         const yearUnpinnedShare = yearRecords.length ? Math.round(yearUnpinned / yearRecords.length * 100) : 0;
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
@@ -244,6 +245,7 @@
                   <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
                   <p class="muted small" id="year-mood-records">年度心情记录 ${yearMoodRecords} 条</p>
                   <p class="muted small" id="year-mood-words">年度心情记录 ${yearMoodWords} 字</p>
+                  <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
                   <p class="muted small" id="year-attachment-count">年度附件 ${yearAttachments} 份</p>
