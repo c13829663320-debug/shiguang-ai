@@ -137,6 +137,7 @@
         const monthMoods = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).map(r => String(r.mood || '').trim()).filter(Boolean));
         const monthMoodRecords = records.filter(r => Number(r.occurredAt) >= monthStart && String(r.mood || '').trim()).length;
         const monthMoodShare = monthCount ? Math.round(monthMoodRecords / monthCount * 100) : 0;
+        const monthMoodWords = records.filter(r => Number(r.occurredAt) >= monthStart && String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthLongest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const monthShortest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((min, r) => Math.min(min, String(r.content || '').trim().length), Infinity);
         const monthShortestWords = Number.isFinite(monthShortest) ? monthShortest : 0;
@@ -252,6 +253,7 @@
                   <div class="muted small" id="today-month-moods">本月心情 ${monthMoods.size} 种</div>
                   <div class="muted small" id="today-month-mood-share">本月心情记录占比 ${monthMoodShare}%</div>
                   <div class="muted small" id="today-month-mood-records">本月心情记录 ${monthMoodRecords} 条</div>
+                  <div class="muted small" id="today-month-mood-words">本月心情记录 ${monthMoodWords} 字</div>
                   <div class="muted small" id="today-month-longest">本月最长 ${monthLongest} 字</div>
                   <div class="muted small" id="today-month-shortest-words">本月最短 ${monthShortestWords} 字</div>
                   <div class="muted small" id="today-month-peak">本月单日最多 ${monthPeak} 条</div>
