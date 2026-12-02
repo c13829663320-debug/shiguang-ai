@@ -299,6 +299,7 @@
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
         const monthWeekendShare = monthTotal ? Math.round(monthWeekend / monthTotal * 100) : 0;
         const monthWeekday = Math.max(monthTotal - monthWeekend, 0);
+        const monthWeekdayShare = monthTotal ? Math.round(monthWeekday / monthTotal * 100) : 0;
         const monthWeekendWords = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthMultiTag = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -355,6 +356,7 @@
               <span class="muted small" id="calendar-attachment-count">附件 ${monthAttachments} 份</span>
               <span class="muted small" id="calendar-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</span>
               <span class="muted small" id="calendar-weekend-share">周末占比 ${monthWeekendShare}%</span>
+              <span class="muted small" id="calendar-weekday-share">工作日占比 ${monthWeekdayShare}%</span>
               <span class="muted small" id="calendar-blank-days">本月留白 ${monthBlankDays} 天</span>
               <span class="muted small" id="calendar-avg-attachment">平均每条 ${monthAvgAttachments} 份附件</span>
               <span class="muted small" id="calendar-attachment-record-share">附件记录占比 ${monthAttachmentRecordShare}%</span>
