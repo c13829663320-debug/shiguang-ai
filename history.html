@@ -311,6 +311,7 @@
         const monthMultiTagShare = monthTotal ? Math.round(monthMultiTag / monthTotal * 100) : 0;
         const monthWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthTaggedWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length > 0).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthTaggedAvgWords = monthTaggedRecords ? Math.round(monthTaggedWords / monthTaggedRecords) : 0;
         const monthTaggedWordShare = monthWords ? Math.round(monthTaggedWords / monthWords * 100) : 0;
         const monthDailyWords = Math.round(monthWords / data.daysInMonth * 10) / 10;
         const monthWeekdayWords = Math.max(monthWords - monthWeekendWords, 0);
@@ -371,6 +372,7 @@
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
               <span class="muted small" id="calendar-tagged-records">有标签 ${monthTaggedRecords} 条</span>
               <span class="muted small" id="calendar-tagged-word-share">有标签字数占比 ${monthTaggedWordShare}%</span>
+              <span class="muted small" id="calendar-tagged-avg-words">有标签均 ${monthTaggedAvgWords} 字</span>
               <span class="muted small" id="calendar-month-tag-total">本月标签总数 ${monthTagTotal} 个</span>
               <span class="muted small" id="calendar-tag-density">标签密度 ${monthTagDensity} 个/条</span>
               <span class="muted small" id="calendar-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</span>
