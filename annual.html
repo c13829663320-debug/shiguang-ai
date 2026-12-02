@@ -29,6 +29,7 @@
 
       // 组装可导出的年度回顾 Markdown：概览、月度轨迹、关键词、心情与代表记忆。
       function annualMarkdown(data) {
+        const busiest = busiestDay(data.year);
         const lines = [
           `# 拾光AI · ${data.year} 年度回顾`,
           '',
@@ -42,6 +43,7 @@
           `- 最长连续：${data.longestStreak} 天`,
           `- 时间范围：${data.first ? `${SG.formatDate(data.first.occurredAt, false)} — ${SG.formatDate(data.last.occurredAt, false)}` : '—'}`,
           `- 最丰盛月份：${data.busiestMonth.month} 月（${data.busiestMonth.count} 条）`,
+          `- 单日最多：${busiest ? `${busiest.month} 月 ${busiest.day} 日（${busiest.count} 条）` : '—'}`,
           '',
           '## 月度轨迹',
           '',
@@ -66,6 +68,26 @@
         }
         lines.push('', '---', '', `由拾光AI生成 · ${new Date().toISOString().slice(0, 10)}`);
         return `${lines.join('\n')}\n`;
+      }
+
+      // 统计该年份记录最多的一天，按本地日期分组；并列时取日期较早的一天
+      function busiestDay(year) {
+        const groups = new Map();
+        MemoryStore.listRecords().forEach(record => {
+          const date = new Date(record.occurredAt);
+          if (date.getFullYear() !== year) return;
+          const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+          groups.set(key, (groups.get(key) || 0) + 1);
+        });
+        let best = null;
+        let bestKey = '';
+        groups.forEach((count, key) => {
+          if (!best || count > best.count || (count === best.count && key < bestKey)) {
+            best = { month: Number(key.slice(5, 7)), day: Number(key.slice(8, 10)), count };
+            bestKey = key;
+          }
+        });
+        return best;
       }
 
       // 生成可复制的年度摘要纯文本：年份、核心数据、关键词与心情。
@@ -97,6 +119,8 @@
           : '较上年：暂无数据';
         const monthMax = Math.max(...data.months.map(month => month.count), 1);
         const topTags = data.tags.slice(0, 6);
+        const busiest = busiestDay(data.year);
+        const busiestText = busiest ? `${busiest.month} 月 ${busiest.day} 日（${busiest.count} 条）` : '暂无单日数据';
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -135,7 +159,7 @@
                 <section class="card insight-card section">
                   <div class="section-head">
                     <div><div class="section-kicker">TWELVE MONTHS</div><h3 class="section-title">月度轨迹</h3></div>
-                    <span class="section-note">最丰盛：${data.busiestMonth.month} 月</span>
+                    <span class="section-note">最丰盛：${data.busiestMonth.month} 月 · 单日最多：${busiestText}</span>
                   </div>
                   <div class="bar-chart annual-months">
                     ${data.months.map(month => `<div class="bar-column"><span class="bar-value">${month.count}</span><span class="bar" style="height:${Math.max(4, Math.round(month.count / monthMax * 110))}px"></span><span class="bar-label">${month.month}月</span></div>`).join('')}

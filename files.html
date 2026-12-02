@@ -69,6 +69,13 @@
         const used = storageUsage();
         const quota = 5 * 1024 * 1024;
         const percent = Math.min(100, Math.round(used / quota * 100));
+        // 按类型统计附件数量，用于筛选药丸上的数字。
+        const counts = { total: 0 };
+        allFiles().forEach(file => {
+          counts.total += 1;
+          counts[file.type] = (counts[file.type] || 0) + 1;
+        });
+        const canExport = shown().length > 0;
 
         app.innerHTML = `
           ${renderSidebar('files')}
@@ -76,7 +83,7 @@
             ${renderPageHeader({
               title: '资料库', subtitle: '记忆里的附件，统一在这里查看与管理',
               actions: `<span class="badge">${getIcon('folder', 13)} ${allFiles().length} 份附件</span>
-                <button class="btn btn-secondary" id="export-files">${getIcon('download', 16)}<span class="optional"> 导出清单</span></button>`
+                <button class="btn btn-secondary" id="export-files" ${canExport ? '' : 'disabled'} title="${canExport ? '导出当前筛选清单' : '当前筛选下没有可导出的资料'}">${getIcon('download', 16)}<span class="optional"> 导出清单</span></button>`
             })}
             <div class="page-content">
               <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="上传资料">
@@ -94,8 +101,8 @@
               <div class="toolbar section" style="margin-top:26px">
                 <div class="search-box" role="search">${getIcon('search', 16)}<input class="input" id="file-search" type="search" aria-label="搜索资料" placeholder="搜索文件名或所属记忆…" value="${SG.esc(state.query)}" autocomplete="off"></div>
                 <div class="filter-pills" id="type-pills">
-                  <button class="pill ${state.type ? '' : 'active'}" data-type="">全部</button>
-                  ${[['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']].map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${label}</button>`).join('')}
+                  <button class="pill ${state.type ? '' : 'active'}" data-type="">全部 ${counts.total}</button>
+                  ${[['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']].map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${label} ${counts[key] || 0}</button>`).join('')}
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
@@ -175,6 +182,13 @@
         if (sort) sort.value = state.sort;
         const summary = document.getElementById('filter-summary');
         if (summary) summary.textContent = filterSummaryHTML();
+        // 结果为空时禁用导出按钮，避免导出空清单。
+        const exportBtn = document.getElementById('export-files');
+        if (exportBtn) {
+          const canExport = shown().length > 0;
+          exportBtn.disabled = !canExport;
+          exportBtn.title = canExport ? '导出当前筛选清单' : '当前筛选下没有可导出的资料';
+        }
       }
 
       function resultsHTML() {

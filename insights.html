@@ -223,13 +223,17 @@
           if (day.count > 0) { running += 1; maxStreak = Math.max(maxStreak, running); }
           else running = 0;
         }));
-        return { weeks, start, today, activeDays: counts.size, maxStreak };
+        // 本周与上周的记录总数，用于对比近期记录节奏（未来日期不计）
+        const weekSum = days => days.reduce((sum, day) => sum + (day.future ? 0 : day.count), 0);
+        const thisWeek = weekSum(weeks[weeks.length - 1]);
+        const lastWeek = weekSum(weeks[weeks.length - 2]);
+        return { weeks, start, today, activeDays: counts.size, maxStreak, thisWeek, lastWeek };
       }
 
       function renderHeatmap() {
         const root = document.getElementById('heatmap-root');
         if (!root) return;
-        const { weeks, start, today, activeDays, maxStreak } = heatmapStats();
+        const { weeks, start, today, activeDays, maxStreak, thisWeek, lastWeek } = heatmapStats();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
         const label = date => `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
         const months = [];
@@ -243,6 +247,9 @@
           return `<a class="heatmap-cell lv${level(day.count)}" href="history.html?date=${day.key}" title="${label(day.date)} · ${day.count} 条记忆" aria-label="${label(day.date)}，${day.count} 条记忆"></a>`;
         }).join('')).join('');
         const total = weeks.reduce((sum, days) => sum + days.reduce((inner, day) => inner + (day.future ? 0 : day.count), 0), 0);
+        // 与上周对比的文案：上周无记录时显示破折号
+        const weekDiff = thisWeek - lastWeek;
+        const weekTrend = lastWeek === 0 ? '较上周 —' : weekDiff > 0 ? `较上周 +${weekDiff}` : weekDiff < 0 ? `较上周 ${weekDiff}` : '较上周 持平';
         root.innerHTML = `
           <div class="heatmap-wrap">
             <div class="heatmap">
@@ -256,6 +263,7 @@
               <div class="heatmap-fact"><strong>${total}</strong><span>近 12 周记录</span></div>
               <div class="heatmap-fact"><strong>${activeDays}</strong><span>有记录的天数</span></div>
               <div class="heatmap-fact"><strong>${maxStreak}</strong><span>最长连续天数</span></div>
+              <div class="heatmap-fact"><strong>${thisWeek}</strong><span>本周记录 · ${weekTrend}</span></div>
             </div>
           </div>
           <div class="heatmap-legend">

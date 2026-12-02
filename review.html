@@ -149,12 +149,17 @@
                     <div class="section-kicker">DAILY</div>
                     <h3 class="section-title" style="font-size:17px">每日记录</h3>
                     <div class="bar-chart">
-                      ${daily.map(day => `
-                        <div class="bar-column">
+                      ${daily.map(day => {
+                        // 柱子改为链接，点击后跳转到当天筛选后的时光轴。
+                        const date = new Date(day.date);
+                        const label = `查看 ${date.getMonth() + 1} 月 ${date.getDate()} 日的记忆`;
+                        return `
+                        <a class="bar-column" href="history.html?date=${isoDate(day.date)}" title="${label}" aria-label="${label}" style="text-decoration:none; color:inherit">
                           <span class="bar-value">${day.count}</span>
                           <span class="bar" style="height:${Math.max(4, Math.round(day.count / max * 120))}px"></span>
-                          <span class="bar-label">周${'一二三四五六日'[new Date(day.date).getDay() - 1] || '日'}</span>
-                        </div>`).join('')}
+                          <span class="bar-label">周${'一二三四五六日'[date.getDay() - 1] || '日'}</span>
+                        </a>`;
+                      }).join('')}
                     </div>
                   </section>
                   <section class="card card-padded">
