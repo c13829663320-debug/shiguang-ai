@@ -175,6 +175,7 @@
         const yearWeekend = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day === 0 || day === 6; }).length;
         const yearWeekendShare = yearRecords.length ? Math.round(yearWeekend / yearRecords.length * 100) : 0;
         const yearWeekendWords = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day === 0 || day === 6; }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearWeekendAvgWords = yearWeekend ? Math.round(yearWeekendWords / yearWeekend) : 0;
         const yearWeekdayShare = yearRecords.length ? Math.round(yearWeekday / yearRecords.length * 100) : 0;
         const yearWeekdayWords = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day >= 1 && day <= 5; }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearWeekdayAvgWords = yearWeekday ? Math.round(yearWeekdayWords / yearWeekday) : 0;
@@ -237,6 +238,7 @@
                   <p class="muted small" id="year-weekend-count">年度周末 ${yearWeekend} 条</p>
                   <p class="muted small" id="year-weekend-share">年度周末占比 ${yearWeekendShare}%</p>
                   <p class="muted small" id="year-weekend-words">年度周末 ${yearWeekendWords} 字</p>
+                  <p class="muted small" id="year-weekend-avg-words">周末日均 ${yearWeekendAvgWords} 字</p>
                   <p class="muted small" id="year-weekday-avg-words">工作日日均 ${yearWeekdayAvgWords} 字</p>
                   <p class="muted small" id="year-pinned-avg-words">置顶平均 ${yearPinnedAvgWords} 字</p>
                   ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
