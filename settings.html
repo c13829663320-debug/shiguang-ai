@@ -185,6 +185,10 @@
               <div><div class="setting-name">安装到桌面</div><div class="setting-note">作为独立应用打开，离线也能记录与回顾。</div></div>
               <button class="btn btn-secondary btn-sm" id="install-app">安装应用</button>
             </div>
+            <div class="setting-row">
+              <div><div class="setting-name">离线缓存更新</div><div class="setting-note">检查是否有新版本，更新后刷新即可使用。</div></div>
+              <button class="btn btn-secondary btn-sm" id="check-update">检查更新</button>
+            </div>
             <div class="divider"></div>
             <div class="row wrap">
               <span class="badge">纯静态原型</span><span class="badge">零依赖</span>
@@ -233,6 +237,49 @@
         hint.textContent = percent >= 80
           ? `本地空间接近上限：当前 ${records.length} 条记忆、${attachments} 个附件。建议先导出备份，再清理回收站或体积较大的附件。`
           : `当前 ${records.length} 条记忆、${attachments} 个附件；导出备份后仍可随时恢复。`;
+      }
+
+      // 通过消息通道读取 Service Worker 当前缓存版本；旧版 SW 无响应时按空值处理。
+      function swVersion(worker) {
+        return new Promise(resolve => {
+          if (!worker || typeof worker.postMessage !== 'function') { resolve(''); return; }
+          const channel = new MessageChannel();
+          let done = false;
+          const finish = value => {
+            if (done) return;
+            done = true;
+            try { channel.port1.close(); } catch (error) {}
+            resolve(value || '');
+          };
+          channel.port1.onmessage = event => finish(event.data);
+          try { worker.postMessage({ type: 'GET_VERSION' }, [channel.port2]); }
+          catch (error) { finish(''); return; }
+          setTimeout(() => finish(''), 1000);
+        });
+      }
+
+      // 等待新安装或等待中的 Service Worker 激活完成，最多约 3 秒。
+      function settleWorker(registration) {
+        return new Promise(resolve => {
+          const pending = [registration.installing, registration.waiting].filter(Boolean);
+          if (!pending.length) { resolve(); return; }
+          let remaining = pending.length;
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          };
+          const done = () => { remaining -= 1; if (remaining <= 0) finish(); };
+          const timer = setTimeout(finish, 3000);
+          pending.forEach(worker => {
+            if (worker.state === 'activated' || worker.state === 'redundant') { done(); return; }
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'activated' || worker.state === 'redundant') done();
+            });
+          });
+        });
       }
 
       function bindSection() {
@@ -307,6 +354,49 @@
             if (result === 'installed') { installButton.textContent = '已安装'; installButton.disabled = true; }
             else if (result === 'dismissed') showToast('已取消安装', 'info');
             else showToast('当前浏览器未提供安装入口，可在浏览器菜单中选择「安装应用」或「添加到主屏幕」。', 'info', 6000);
+          };
+        }
+
+        const checkUpdateButton = document.getElementById('check-update');
+        if (checkUpdateButton) {
+          checkUpdateButton.onclick = async () => {
+            if (!('serviceWorker' in navigator)) {
+              showToast('当前浏览器不支持离线缓存检查。', 'info');
+              return;
+            }
+            const original = checkUpdateButton.textContent;
+            checkUpdateButton.disabled = true;
+            checkUpdateButton.textContent = '检查中…';
+            try {
+              const registration = await navigator.serviceWorker.getRegistration();
+              if (!registration) {
+                showToast('离线缓存尚未就绪，请刷新页面后再试。', 'info');
+                return;
+              }
+              if (!registration.active) {
+                await Promise.race([navigator.serviceWorker.ready, new Promise(resolve => setTimeout(resolve, 4000))]);
+              }
+              const before = await swVersion(registration.active);
+              await registration.update();
+              await settleWorker(registration);
+              const after = await swVersion(registration.active);
+              // 读不到版本时无法比较，按“可能已更新”处理，提示刷新确认。
+              if (!after || after !== before) {
+                showConfirm({
+                  title: '发现新版本',
+                  message: '刷新页面即可使用新版本。',
+                  confirmText: '立即刷新',
+                  onConfirm: () => location.reload()
+                });
+              } else {
+                showToast('已检查更新，当前已是最新版本', 'success');
+              }
+            } catch (error) {
+              showToast('检查更新失败，请稍后再试。', 'error');
+            } finally {
+              checkUpdateButton.disabled = false;
+              checkUpdateButton.textContent = original;
+            }
           };
         }
 

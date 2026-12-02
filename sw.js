@@ -1,5 +1,5 @@
 /* 拾光AI：离线缓存。页面走网络优先，静态资源走缓存优先并在后台更新。 */
-const CACHE = 'shiguang-ai-v46';
+const CACHE = 'shiguang-ai-v47';
 const ASSETS = [
   './', './index.html', './history.html', './assistant.html', './review.html',
   './files.html', './settings.html', './insights.html', './annual.html',
@@ -50,4 +50,9 @@ self.addEventListener('fetch', event => {
       return hit || network;
     })
   );
+});
+
+// 供设置页查询当前缓存版本，用于检查更新。
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'GET_VERSION' && event.ports[0]) event.ports[0].postMessage(CACHE);
 });
