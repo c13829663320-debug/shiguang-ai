@@ -127,6 +127,7 @@
         const monthPeak = monthDayCounts.size ? Math.max(...monthDayCounts.values()) : 0;
         const monthPinnedWords = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthAttachments = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthMultiTag = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const weekPinned = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && r.pinned).length;
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
@@ -201,6 +202,7 @@
                   <div class="muted small" id="today-month-peak">本月单日最多 ${monthPeak} 条</div>
                   <div class="muted small" id="today-month-pinned-words">置顶记录 ${monthPinnedWords} 字</div>
                   <div class="muted small" id="today-month-files">本月附件 ${monthAttachments} 份</div>
+                  <div class="muted small" id="today-month-multi-tag">本月多标签 ${monthMultiTag} 条</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
                 </section>
               </div>

@@ -222,6 +222,7 @@
           const monthWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthTags = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const monthPinned = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.pinned).length;
+          const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
           const days = new Set(records.map(record => {
             const date = new Date(record.occurredAt);
             return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
@@ -251,6 +252,7 @@
                 <div class="small muted" id="chat-empty-month-words">${getIcon('edit', 13)} 本月写下 ${monthWords} 字</div>
                 <div class="small muted" id="chat-empty-month-tags">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</div>
                 <div class="small muted" id="chat-empty-month-pinned">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</div>
+                <div class="small muted" id="chat-empty-month-avg-words">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
                   <a class="btn btn-ghost btn-sm" href="history.html">${getIcon('calendar', 13)} 去时光轴看看</a>
                   <button class="btn btn-ghost btn-sm" type="button" id="ask-recent">${getIcon('sparkles', 13)} 问我最近的记录</button>
