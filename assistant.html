@@ -39,6 +39,7 @@
             ${renderPageHeader({
               title: '记忆助手', subtitle: '只依据你保存的记录回答，不编造事实',
               actions: `
+                <button class="btn btn-secondary" id="clear-chat" ${state.messages.length ? '' : 'disabled'}>${getIcon('trash', 15)}<span class="optional"> 清空对话</span></button>
                 <a class="btn btn-secondary" href="settings.html">${getIcon('settings', 15)}<span class="optional"> AI 设置</span></a>
                 <span class="badge">${MemoryAPI.configured() ? `${getIcon('sparkles', 13)} AI 增强` : `${getIcon('shield', 13)} 本地检索`}</span>`
             })}
@@ -85,6 +86,19 @@
           </main>`;
 
         document.getElementById('ask-send').onclick = send;
+        const clearBtn = document.getElementById('clear-chat');
+        if (clearBtn) clearBtn.onclick = () => {
+          showConfirm({
+            title: '清空当前对话？',
+            message: '只清空本页的问答记录，「最近问过」和已保存的记忆都不会受影响。',
+            confirmText: '清空对话',
+            onConfirm: () => {
+              state.messages = [];
+              render();
+              showToast('对话已清空', 'success');
+            }
+          });
+        };
         document.getElementById('ask-input').addEventListener('keydown', event => {
           if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
         });
@@ -99,6 +113,8 @@
       function renderMessages() {
         const box = document.getElementById('chat-messages');
         if (!box) return;
+        const clearBtn = document.getElementById('clear-chat');
+        if (clearBtn) clearBtn.disabled = !state.messages.length;
         if (!state.messages.length) {
           box.innerHTML = `<div class="chat-empty">从右侧挑一个问题，或直接输入开始。<br>回答只会来自你保存过的记录。</div>`;
           return;
