@@ -96,6 +96,7 @@
         const monthWeekday = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && [1, 2, 3, 4, 5].includes(new Date(Number(file.uploadedAt)).getDay())).length;
         const monthWeekend = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && [0, 6].includes(new Date(Number(file.uploadedAt)).getDay())).length;
         const monthWeekendShare = monthFiles ? Math.round(monthWeekend / monthFiles * 100) : 0;
+        const monthWeekdayShare = monthFiles ? Math.round(monthWeekday / monthFiles * 100) : 0;
         const monthTextFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'document').length;
         const monthTextShare = monthFiles ? Math.round(monthTextFiles / monthFiles * 100) : 0;
         const monthShare = counts.total ? Math.round(monthFiles / counts.total * 100) : 0;
@@ -174,6 +175,7 @@
                   <div class="small muted" id="month-files-recent-share">近 30 天新增占比 ${monthFilesShare}%</div>
                   <div class="small muted" id="month-files-latest-days">最近上传 ${latestDays} 天前</div>
                   <div class="small muted" id="month-files-weekday">近 30 天工作日上传 ${monthWeekday} 份</div>
+                  <div class="small muted" id="month-files-weekday-share">近 30 天工作日上传占比 ${monthWeekdayShare}%</div>
                   <div class="small muted" id="month-files-weekend">近 30 天周末上传 ${monthWeekend} 份</div>
                   <div class="small muted" id="month-files-weekend-share">近 30 天周末上传占比 ${monthWeekendShare}%</div>
                   <div class="small muted" id="week-files-count">本周新增 ${recentCount} 份</div>
