@@ -42,12 +42,22 @@
         });
       }
 
+      // 与上周记录数对比的文案，页面展示与导出共用；offset 越大越早，故上一周为 offset + 1。
+      function weekCompareText() {
+        const current = MemoryStore.weekRecords(offset).length;
+        const previous = MemoryStore.weekRecords(offset + 1).length;
+        if (previous === 0) return current > 0 ? '上周没有记录' : '连续两周没有记录';
+        const diff = current - previous;
+        if (diff === 0) return '与上周持平';
+        return `较上周 ${diff > 0 ? '+' : ''}${diff} 条`;
+      }
+
       // 组装可复制的周报纯文本：概览、三栏复盘、每日记录与本周记忆。
       function reviewPlainText() {
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
         const daily = weekDaily();
-        const lines = [`【周复盘】${fmtMD(start)} – ${fmtMD(end)}`, `共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'}`, '', review.summary || ''];
+        const lines = [`【周复盘】${fmtMD(start)} – ${fmtMD(end)}`, `共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}`, '', review.summary || ''];
         const section = (title, items) => {
           if (!items || !items.length) return;
           lines.push('', title, ...items.map((text, index) => `${index + 1}. ${text}`));
@@ -73,7 +83,7 @@
         const lines = [
           `# 周复盘 · ${fmtMD(start)} – ${fmtMD(end)}`,
           '',
-          `> 共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'}`,
+          `> 共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · ${weekCompareText()}`,
           '',
           review.summary || ''
         ];
@@ -140,7 +150,7 @@
                 <section class="card review-hero">
                   <div class="review-number">WEEKLY REVIEW · ${fmtMD(start)} – ${fmtMD(end)}</div>
                   <p class="review-summary">${SG.esc(review.summary)}</p>
-                  <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</div>
+                  <div class="review-meta">共 ${records.length} 条记录 · ${review.sourceMode === 'ai' ? 'AI 增强版' : '本地统计版'} · 生成于 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} · <span id="week-compare" class="muted">${weekCompareText()}</span></div>
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
                 </section>
 

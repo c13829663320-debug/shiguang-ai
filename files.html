@@ -75,6 +75,18 @@
           counts.total += 1;
           counts[file.type] = (counts[file.type] || 0) + 1;
         });
+        // 按类型累计附件体积，用于药丸提示与类型体积汇总。
+        const sizes = {};
+        allFiles().forEach(file => {
+          sizes[file.type] = (sizes[file.type] || 0) + (Number(file.size) || 0);
+        });
+        const totalSize = Object.values(sizes).reduce((sum, size) => sum + size, 0);
+        const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
+        // 仅列出有附件的类型，没有任何附件时给出占位提示。
+        const sizeSummary = typePills
+          .filter(([key]) => (counts[key] || 0) > 0)
+          .map(([key, label]) => `${label} ${SG.fileSize(sizes[key] || 0)}`)
+          .join(' · ') || '暂无附件体积数据';
         const canExport = shown().length > 0;
 
         app.innerHTML = `
@@ -100,9 +112,12 @@
 
               <div class="toolbar section" style="margin-top:26px">
                 <div class="search-box" role="search">${getIcon('search', 16)}<input class="input" id="file-search" type="search" aria-label="搜索资料" placeholder="搜索文件名或所属记忆…" value="${SG.esc(state.query)}" autocomplete="off"></div>
-                <div class="filter-pills" id="type-pills">
-                  <button class="pill ${state.type ? '' : 'active'}" data-type="">全部 ${counts.total}</button>
-                  ${[['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']].map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${label} ${counts[key] || 0}</button>`).join('')}
+                <div style="display:flex; flex-direction:column; gap:5px">
+                  <div class="filter-pills" id="type-pills">
+                    <button class="pill ${state.type ? '' : 'active'}" data-type="" title="全部：${counts.total} 份 · ${SG.fileSize(totalSize)}">全部 ${counts.total}</button>
+                    ${typePills.map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}" title="${label}：${counts[key] || 0} 份 · ${SG.fileSize(sizes[key] || 0)}">${label} ${counts[key] || 0}</button>`).join('')}
+                  </div>
+                  <div class="small muted" id="type-size-summary">${sizeSummary}</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}

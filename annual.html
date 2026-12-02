@@ -126,7 +126,7 @@
           ${renderSidebar('insights')}
           <main class="app-main">
             ${renderPageHeader({
-              title: '年度回顾', subtitle: `${data.year} 年的记忆故事`,
+              title: '年度回顾', subtitle: `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}`,
               actions: `
                 ${years.length > 1 ? `<select class="select annual-select" id="year-select" aria-label="选择年份">${years.map(year => `<option value="${year}" ${year === state.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select>` : ''}
                 ${data.total ? `<button class="btn btn-secondary" id="annual-copy">${getIcon('copy', 16)}<span class="optional"> 复制摘要</span></button>` : ''}
@@ -232,6 +232,30 @@
         showAllTags = !showAllTags;
         const root = document.getElementById('annual-tags-root');
         if (root) root.innerHTML = renderAnnualTags(MemoryStore.annual(state.year));
+      });
+
+      // 左右方向键切换年份：输入控件聚焦或存在弹窗时不响应，按数值比较判断最早/最新边界
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const target = event.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+        if (document.querySelector('.modal-overlay')) return;
+        if (years.length < 2) return;
+        // ArrowLeft 取更早的一年，ArrowRight 取更新的一年；不依赖数组顺序，避免越界
+        let next = null;
+        years.forEach(item => {
+          const year = Number(item);
+          if (event.key === 'ArrowLeft') {
+            if (year < state.year && (next === null || year > next)) next = year;
+          } else if (year > state.year && (next === null || year < next)) {
+            next = year;
+          }
+        });
+        if (next === null) return;
+        state.year = next;
+        showAllTags = false;
+        render();
+        event.preventDefault();
       });
 
       window.addEventListener('shiguang:change', render);
