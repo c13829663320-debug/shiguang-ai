@@ -268,6 +268,36 @@
         ].join('\n');
       }
 
+      // 生成可保存的 Markdown 洞察报告，包含概览、关键发现与分布明细。
+      function insightsMarkdown(data) {
+        const now = new Date();
+        const stamp = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+        const busyDay = data.weekday.some(count => count > 0) ? `周${WEEKDAYS[data.busiestWeekday]}` : '—';
+        const cell = text => String(text).replace(/\|/g, '\\|');
+        const table = (title, head, rows) => [`## ${title}`, `| ${head} | 数量 |`, '| --- | ---: |', ...rows, ''];
+        return [
+          '# 拾光AI · 主题洞察',
+          `> 生成于 ${stamp}`,
+          '',
+          '## 概览',
+          `- 记忆总数：${data.total} 条`,
+          `- 记录天数：${data.activeDays} 天`,
+          `- 涉及主题：${data.tags.length} 个`,
+          `- 平均每周：${data.averagePerWeek} 条`,
+          '',
+          '## 关键发现',
+          `- 最常记录的主题：${data.topTag?.name || '暂无'}（${data.topTag?.count || 0} 次）`,
+          `- 高频心情：${data.topMood?.name || '暂无'}（${data.topMood?.count || 0} 次）`,
+          `- 记录最集中的时段：${data.peakPeriod?.label || '—'}`,
+          `- 最常记录的日子：${busyDay}`,
+          '',
+          ...table('类型分布', '类型', data.types.map(item => `| ${cell(SG.typeMap[item.name]?.[0] || item.name)} | ${item.count} |`)),
+          ...table('常用标签', '标签', data.tags.map(item => `| ${cell(item.name)} | ${item.count} |`)),
+          ...table('心情分布', '心情', data.moods.map(item => `| ${cell(item.name)} | ${item.count} |`)),
+          ...table('月度记录', '月份', data.months.map(item => `| ${cell(item.label)} | ${item.count} |`))
+        ].join('\n');
+      }
+
       function render() {
         const data = MemoryStore.insights();
         const hasRecords = data.total > 0;
@@ -284,7 +314,8 @@
             ${renderPageHeader({
               title: '主题洞察', subtitle: '从你的记忆里，看见反复出现的主题与习惯',
               actions: `
-                ${hasRecords ? `<button class="btn btn-secondary" id="copy-insights">${getIcon('copy', 16)}<span class="optional"> 复制摘要</span></button>` : ''}
+                ${hasRecords ? `<button class="btn btn-secondary" id="copy-insights">${getIcon('copy', 16)}<span class="optional"> 复制摘要</span></button>
+                <button class="btn btn-secondary" id="export-insights">${getIcon('download', 16)}<span class="optional"> 导出 Markdown</span></button>` : ''}
                 <a class="btn btn-secondary" href="annual.html">${getIcon('book', 16)}<span class="optional"> 年度回顾</span></a>
                 <button class="btn btn-primary" data-action="new-record">${getIcon('plus', 16)} 记一笔</button>`
             })}
@@ -376,6 +407,12 @@
         document.getElementById('copy-insights')?.addEventListener('click', async () => {
           const ok = await SG.copyText(insightsPlainText(data));
           showToast(ok ? '洞察摘要已复制' : '复制失败，请手动选择内容。', ok ? 'success' : 'error');
+        });
+        document.getElementById('export-insights')?.addEventListener('click', () => {
+          const now = new Date();
+          const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          SG.download(`拾光AI-洞察-${stamp}.md`, insightsMarkdown(data), 'text/markdown;charset=utf-8');
+          showToast('洞察已导出为 Markdown', 'success');
         });
       }
 
