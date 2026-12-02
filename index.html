@@ -128,6 +128,10 @@
                     <button class="btn btn-primary" id="quick-save">${getIcon('send', 16)} 存入时光</button>
                   </div>
                   <div class="muted small" id="quick-count" style="margin-top:8px">0 字 · Ctrl + Enter 快速存入</div>
+                  <div class="row small muted" id="draft-status" style="display:none">
+                    <span id="draft-status-text"></span>
+                    <button class="btn btn-ghost btn-sm" id="clear-draft" type="button" style="display:none">清除草稿</button>
+                  </div>
                   <div class="quick-moods" role="group" aria-label="选择此刻的心情">
                     <span class="quick-moods-label">此刻心情</span>
                     ${QUICK_MOODS.map(mood => `<button type="button" class="quick-mood ${quickMood === mood ? 'active' : ''}" data-quick-mood="${mood}" aria-pressed="${quickMood === mood}">${mood}</button>`).join('')}
@@ -190,12 +194,28 @@
         const quickInput = document.getElementById('quick-text');
         // 回填上次未提交的草稿。
         const draft = readDraft();
-        if (draft) quickInput.value = draft;
+        if (draft) {
+          quickInput.value = draft;
+          updateDraftStatus(`已恢复上次草稿 · ${quickInput.value.trim().length} 字`);
+        } else {
+          updateDraftStatus('');
+        }
         updateQuickCount(); // 回填草稿后刷新字数提示
+        document.getElementById('clear-draft').onclick = () => {
+          quickInput.value = '';
+          writeDraft('');
+          updateDraftStatus('');
+          updateQuickCount();
+          showToast('草稿已清除', 'success');
+        };
         let draftTimer;
         quickInput.addEventListener('input', () => {
           clearTimeout(draftTimer);
-          draftTimer = setTimeout(() => writeDraft(quickInput.value.trim()), 300);
+          draftTimer = setTimeout(() => {
+            const value = quickInput.value.trim();
+            writeDraft(value);
+            updateDraftStatus(value ? `草稿已自动保存 · ${value.length} 字` : '');
+          }, 300);
           updateQuickCount(); // 输入时实时更新字数
         });
         quickInput.addEventListener('keydown', event => {
@@ -225,6 +245,19 @@
         count.textContent = `${input.value.trim().length} 字 · Ctrl + Enter 快速存入`;
       }
 
+      // 统一控制草稿状态的显示与隐藏。
+      function updateDraftStatus(text) {
+        const status = document.getElementById('draft-status');
+        const textEl = document.getElementById('draft-status-text');
+        const clearBtn = document.getElementById('clear-draft');
+        if (!status || !textEl || !clearBtn) return;
+        const visible = Boolean(text);
+        // .row / .btn 自带 display，需用内联样式覆盖 hidden 属性。
+        status.style.display = visible ? 'flex' : 'none';
+        clearBtn.style.display = visible ? '' : 'none';
+        textEl.textContent = visible ? text : '';
+      }
+
       function quickSave() {
         const input = document.getElementById('quick-text');
         const content = input.value.trim();
@@ -234,6 +267,7 @@
           MemoryStore.createRecord({ content, mood: quickMood, source: '快速记录' });
           input.value = ''; // 保存成功后清空输入框，保留已选心情
           updateQuickCount(); // 清空后重置字数提示
+          updateDraftStatus(''); // 保存成功后隐藏草稿状态
           showToast('这一刻，已存入时光', 'success');
         } catch (error) {
           writeDraft(content); // 保存失败时保留草稿

@@ -39,7 +39,13 @@
           cal = { year: picked.getFullYear(), month: picked.getMonth() };
         }
       }
-      const debounce = (fn, ms) => { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); }; };
+      // 可取消的防抖：Esc 清空搜索时取消排队中的回调，避免旧值写回。
+      const debounce = (fn, ms) => {
+        let timer;
+        const wrapped = (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+        wrapped.cancel = () => clearTimeout(timer);
+        return wrapped;
+      };
 
       function filtered() {
         const range = {};
@@ -155,14 +161,26 @@
           </main>`;
 
         const input = document.getElementById('search-input');
-        input.addEventListener('input', debounce(event => { state.query = event.target.value; renderList(); }, 200));
+        const applySearch = debounce(event => { state.query = event.target.value; renderList(); }, 200);
+        input.addEventListener('input', applySearch);
         input.addEventListener('focus', () => paintHistory(true));
         input.addEventListener('keydown', event => {
           if (event.key === 'Enter') {
             const value = input.value.trim();
             if (!value) return;
             state.query = value; SG.rememberSearch(value); paintHistory(false); renderList();
-          } else if (event.key === 'Escape') { paintHistory(false); input.blur(); }
+          } else if (event.key === 'Escape') {
+            event.preventDefault();
+            if (input.value.trim() || state.query.trim()) {
+              // 有搜索词：取消待执行的防抖，清空搜索并刷新列表，保持聚焦。
+              applySearch.cancel();
+              input.value = ''; state.query = '';
+              renderList(); paintHistory(false);
+              showToast('已清空搜索', 'info');
+            } else {
+              paintHistory(false); input.blur();
+            }
+          }
         });
         input.addEventListener('blur', () => setTimeout(() => paintHistory(false), 120));
         const historyBox = document.getElementById('search-history');

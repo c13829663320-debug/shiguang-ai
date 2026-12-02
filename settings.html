@@ -191,6 +191,7 @@
               <span class="badge">${getIcon('folder', 13)} 附件 ${overview.attachments} 份</span>
               <span class="badge">${getIcon('refresh', 13)} 复盘 ${overview.reviews} 份</span>
               <span class="badge">${getIcon('sparkles', 13)} 对话 ${overview.chats} 段</span>
+              <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:10px 0 4px">
               <button class="btn btn-secondary" id="import-merge">${getIcon('upload', 15)} 导入（合并）</button>
@@ -257,6 +258,31 @@
         if (value >= 1048576) return `${(value / 1048576).toFixed(1)} MB`;
         if (value >= 1024) return `${Math.round(value / 1024)} KB`;
         return `${value} B`;
+      }
+
+      // 数据摘要里的存储体积：优先读取已写入的主键，未写入时用内存快照兜底。
+      function summaryStorageSize() {
+        try {
+          const raw = localStorage.getItem(MemoryStore.key) || '';
+          if (raw) return formatBytes(new Blob([raw]).size);
+          const snapshot = JSON.stringify({ records: MemoryStore.listRecords(), trash: MemoryStore.trash(), settings: MemoryStore.settings() });
+          return formatBytes(new Blob([snapshot]).size);
+        } catch (error) {
+          return '未知';
+        }
+      }
+
+      // 生成纯文本数据摘要，方便粘贴到聊天或备忘。
+      function dataSummaryText() {
+        const pad = value => String(value).padStart(2, '0');
+        const now = new Date();
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        return [
+          '拾光AI · 数据摘要',
+          `记忆 ${MemoryStore.listRecords().length} 条 · 附件 ${MemoryStore.attachments().length} 份 · 复盘 ${MemoryStore.listReviews().length} 份 · 对话 ${MemoryStore.chats().length} 段`,
+          `本地存储占用 ${summaryStorageSize()}`,
+          `摘要时间：${stamp}`
+        ].join('\n');
       }
 
       function updateStorageMeter() {
@@ -511,6 +537,11 @@
           } finally {
             button.disabled = false; button.innerHTML = `${getIcon('send', 15)} 测试连接`;
           }
+        });
+        on('copy-data-summary', async () => {
+          const ok = await SG.copyText(dataSummaryText());
+          if (ok) showToast('数据摘要已复制', 'success');
+          else showToast('复制失败，请手动选择文字。', 'error');
         });
         on('export-json', () => {
           SG.download(`拾光AI-备份-${new Date().toISOString().slice(0, 10)}.json`, MemoryStore.exportJSON());
