@@ -47,6 +47,24 @@
         catch (error) { return 0; }
       }
 
+      // 组装当前筛选结果的资料清单 Markdown，便于归档与盘点。
+      function filesMarkdown(files) {
+        const cell = value => String(value == null ? '' : value).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+        const lines = [
+          '# 拾光AI · 资料清单',
+          '',
+          `> 共 ${files.length} 份附件 · 导出于 ${new Date().toLocaleString('zh-CN')}`,
+          '',
+          '| 文件名 | 类型 | 大小 | 所属记忆 | 添加日期 |',
+          '| --- | --- | --- | --- | --- |'
+        ];
+        files.forEach(file => {
+          const typeName = (SG.typeMap[file.type] || SG.typeMap.document)[0];
+          lines.push(`| ${cell(file.name)} | ${typeName} | ${SG.fileSize(file.size)} | ${cell(file.recordTitle)} | ${SG.formatDate(file.uploadedAt, false)} |`);
+        });
+        return `${lines.join('\n')}\n`;
+      }
+
       function render() {
         const used = storageUsage();
         const quota = 5 * 1024 * 1024;
@@ -57,7 +75,8 @@
           <main class="app-main">
             ${renderPageHeader({
               title: '资料库', subtitle: '记忆里的附件，统一在这里查看与管理',
-              actions: `<span class="badge">${getIcon('folder', 13)} ${allFiles().length} 份附件</span>`
+              actions: `<span class="badge">${getIcon('folder', 13)} ${allFiles().length} 份附件</span>
+                <button class="btn btn-secondary" id="export-files">${getIcon('download', 16)}<span class="optional"> 导出清单</span></button>`
             })}
             <div class="page-content">
               <div class="upload-zone" id="upload-zone">
@@ -108,6 +127,14 @@
         document.getElementById('file-sort').addEventListener('change', event => {
           state.sort = event.target.value; renderResults();
         });
+        document.getElementById('export-files').onclick = () => {
+          const files = shown();
+          if (!files.length) { showToast('当前筛选下还没有可导出的资料。', 'info'); return; }
+          const now = new Date();
+          const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+          SG.download(`拾光AI-资料清单-${stamp}.md`, filesMarkdown(files), 'text/markdown;charset=utf-8');
+          showToast(`已导出 ${files.length} 份资料清单`, 'success');
+        };
         document.getElementById('type-pills').addEventListener('click', event => {
           const btn = event.target.closest('[data-type]'); if (!btn) return;
           state.type = btn.dataset.type; renderResults();
