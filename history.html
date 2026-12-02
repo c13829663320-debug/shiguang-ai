@@ -292,6 +292,8 @@
         const monthEndTs = new Date(cal.year, cal.month + 1, 1).getTime();
         const monthPinned = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).length;
         const monthTags = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
+        const monthTotal = Object.values(data.counts).reduce((sum, count) => sum + Number(count || 0), 0);
+        const monthDailyAverage = Math.round(monthTotal / data.daysInMonth * 10) / 10;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -315,6 +317,7 @@
               <span class="muted small" id="calendar-peak-day">单日最多 ${peakCount} 条</span>
               <span class="muted small" id="calendar-pinned-count">置顶 ${monthPinned} 条</span>
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
+              <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
