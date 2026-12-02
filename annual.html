@@ -145,6 +145,7 @@
         const compare = yearCompareText(data.year, data.total);
         const typeChips = data.total ? yearTypeCounts(data.year).map(item => `<a class="pill" href="history.html?type=${encodeURIComponent(item.key)}">${SG.esc(item.label)} ${item.count}</a>`) : [];
         const activeMonths = data.months.filter(month => Number(month.count) > 0).length;
+        const activeMonthsShare = data.months.length ? Math.round(activeMonths / data.months.length * 100) : 0;
         const activeMonthAverage = activeMonths ? Math.round(data.total / activeMonths * 10) / 10 : 0;
         const activeRatio = Math.min(100, Math.round(data.activeDays / 365 * 100));
         const topTagShare = data.topTag && data.total ? Math.round(data.topTag.count / data.total * 100) : 0;
@@ -195,6 +196,7 @@
                   <p class="annual-sub">${data.words} 个字，${data.activeDays} 天有记录，最长连续 ${data.longestStreak} 天。它们不是流水账，而是这一年最真实的注脚。</p>
                   <p class="muted small" id="year-compare">${compare}</p>
                   <p class="muted small" id="year-months">今年有 ${activeMonths} 个月留下过记录</p>
+                  <p class="muted small" id="year-active-months-share">记录月份占比 ${activeMonthsShare}%</p>
                   ${data.activeDays ? `<p class="muted small" id="year-average">平均每个记录日写下 ${avgWords} 字</p>` : ''}
                   ${data.activeDays ? `<p class="muted small" id="year-monthly-average">平均每月 ${monthlyAverage} 条记忆</p>` : ''}
                   ${data.activeDays ? `<p class="muted small" id="year-active-month-average">有记录的月份平均 ${activeMonthAverage} 条</p>` : ''}

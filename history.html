@@ -306,6 +306,7 @@
         const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthAvgAttachments = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
         const monthBlankDays = data.daysInMonth - recordedDays;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
@@ -344,6 +345,7 @@
               <span class="muted small" id="calendar-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</span>
               <span class="muted small" id="calendar-weekend-share">周末占比 ${monthWeekendShare}%</span>
               <span class="muted small" id="calendar-blank-days">本月留白 ${monthBlankDays} 天</span>
+              <span class="muted small" id="calendar-avg-attachment">平均每条 ${monthAvgAttachments} 份附件</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
