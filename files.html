@@ -79,7 +79,7 @@
                 <button class="btn btn-secondary" id="export-files">${getIcon('download', 16)}<span class="optional"> 导出清单</span></button>`
             })}
             <div class="page-content">
-              <div class="upload-zone" id="upload-zone">
+              <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="上传资料">
                 <img class="upload-illustration" src="assets/library-empty.jpg" alt="等待被填满的记忆资料箱">
                 <div class="upload-copy">
                   <div class="section-kicker">DROP TO REMEMBER</div>
@@ -115,6 +115,14 @@
         const zone = document.getElementById('upload-zone');
         const input = document.getElementById('file-input');
         zone.onclick = () => input.click();
+        zone.addEventListener('keydown', event => {
+          // 内部按钮自身的键盘激活会冒泡成点击，避免重复打开选择器。
+          if (event.target !== zone) return;
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          // Space 默认会滚动页面，键盘触发上传时需拦下。
+          if (event.key === ' ') event.preventDefault();
+          input.click();
+        });
         input.onchange = event => handleFiles(event.target.files);
         zone.addEventListener('dragover', event => { event.preventDefault(); zone.classList.add('dragover'); });
         zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));

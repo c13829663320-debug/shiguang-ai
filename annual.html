@@ -90,6 +90,11 @@
 
       function render() {
         const data = MemoryStore.annual(state.year);
+        const prev = MemoryStore.annual(data.year - 1);
+        const diff = data.total - prev.total;
+        const compareText = prev.total > 0
+          ? `较 ${data.year - 1} 年 ${diff >= 0 ? '+' : ''}${diff} 条`
+          : '较上年：暂无数据';
         const monthMax = Math.max(...data.months.map(month => month.count), 1);
         const topTags = data.tags.slice(0, 6);
 
@@ -115,6 +120,7 @@
                   <div class="annual-year">${data.year}</div>
                   <h2 class="annual-title">这一年，你留下了 ${data.total} 条记忆。</h2>
                   <p class="annual-sub">${data.words} 个字，${data.activeDays} 天有记录，最长连续 ${data.longestStreak} 天。它们不是流水账，而是这一年最真实的注脚。</p>
+                  <p class="muted small">${compareText}</p>
                   <div class="annual-keywords">${topTags.map(tag => `<span>${SG.esc(tag.name)} · ${tag.count}</span>`).join('')}</div>
                 </section>
 

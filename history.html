@@ -29,6 +29,8 @@
       const selected = new Set();
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
       let cal = { year: startToday.getFullYear(), month: startToday.getMonth() };
+      const MOOD_LIMIT = 8;
+      let showAllMoods = false;
       const dateParam = params.get('date');
       if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
         const picked = new Date(`${dateParam}T00:00:00`);
@@ -80,15 +82,43 @@
         render();
       }
 
+      // 心情待选项：默认前 8 个，展开后全部；外部 mood 参数始终补入以便高亮。
+      function moodOptions() {
+        const all = MemoryStore.moods();
+        const list = showAllMoods ? all.slice() : all.slice(0, MOOD_LIMIT);
+        if (state.mood && !list.some(mood => mood.name === state.mood)) {
+          const count = MemoryStore.listRecords().filter(record => record.mood === state.mood).length;
+          list.push({ name: state.mood, count });
+        }
+        return { list, expandable: all.length > MOOD_LIMIT };
+      }
+
+      function moodPillsHTML() {
+        const { list, expandable } = moodOptions();
+        return `<span class="muted small" style="align-self:center">心情：</span>
+          <button class="pill ${state.mood ? '' : 'active'}" data-mood="">不限</button>
+          ${list.map(mood => `<button class="pill ${state.mood === mood.name ? 'active' : ''}" data-mood="${SG.esc(mood.name)}">${SG.esc(mood.name)} · ${mood.count}</button>`).join('')}
+          ${expandable ? `<button class="pill" id="toggle-moods">${showAllMoods ? '收起' : '更多心情'}</button>` : ''}`;
+      }
+
+      function bindMoodPills() {
+        const root = document.getElementById('mood-pills');
+        if (!root) return;
+        root.querySelectorAll('[data-mood]').forEach(btn => {
+          btn.onclick = () => { state.mood = btn.dataset.mood; render(); };
+        });
+        const toggle = root.querySelector('#toggle-moods');
+        if (toggle) toggle.onclick = () => {
+          showAllMoods = !showAllMoods;
+          root.innerHTML = moodPillsHTML(); // 只重绘心情行，避免整页 render 引起滚动跳动
+          bindMoodPills();
+        };
+      }
+
       function render() {
         selecting = false; selected.clear();
         const tags = MemoryStore.tags().slice(0, 8);
-        const moods = MemoryStore.moods().slice(0, 8);
-        // 从外部带 mood 参数进入时，确保对应心情出现在筛选栏并高亮。
-        if (state.mood && !moods.some(mood => mood.name === state.mood)) {
-          const count = MemoryStore.listRecords().filter(record => record.mood === state.mood).length;
-          moods.push({ name: state.mood, count });
-        }
+        const moods = moodOptions().list;
         app.innerHTML = `
           ${renderSidebar('history')}
           <main class="app-main">
@@ -114,11 +144,7 @@
                 <button class="pill ${state.tag ? '' : 'active'}" data-tag="">不限</button>
                 ${tags.map(tag => `<button class="pill ${state.tag === tag.name ? 'active' : ''}" data-tag="${SG.esc(tag.name)}">${SG.esc(tag.name)} · ${tag.count}</button>`).join('')}
               </div>` : ''}
-              ${moods.length ? `<div class="filter-pills" id="mood-pills" style="margin:-12px 0 24px">
-                <span class="muted small" style="align-self:center">心情：</span>
-                <button class="pill ${state.mood ? '' : 'active'}" data-mood="">不限</button>
-                ${moods.map(mood => `<button class="pill ${state.mood === mood.name ? 'active' : ''}" data-mood="${SG.esc(mood.name)}">${SG.esc(mood.name)} · ${mood.count}</button>`).join('')}
-              </div>` : ''}
+              ${moods.length ? `<div class="filter-pills" id="mood-pills" style="margin:-12px 0 24px">${moodPillsHTML()}</div>` : ''}
               <div id="capsules-root"></div>
               <div id="calendar-root"></div>
               <div id="timeline-root"></div>
@@ -156,10 +182,7 @@
           const btn = event.target.closest('[data-tag]'); if (!btn) return;
           state.tag = btn.dataset.tag; render();
         });
-        document.getElementById('mood-pills')?.addEventListener('click', event => {
-          const btn = event.target.closest('[data-mood]'); if (!btn) return;
-          state.mood = btn.dataset.mood; render();
-        });
+        bindMoodPills();
         document.getElementById('clear-filters-slot').addEventListener('click', event => {
           if (event.target.closest('#clear-all-filters')) resetFilters();
         });

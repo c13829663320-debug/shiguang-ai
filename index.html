@@ -95,6 +95,7 @@
         const topMood = MemoryStore.moods()[0];
         const echo = MemoryStore.onThisDay(3);
         const capsules = MemoryStore.capsules();
+        const reviewedToday = MemoryStore.reviewedToday();
         const capsuleBanner = capsules.length ? (() => {
           const nearest = capsules[0];
           const days = Math.max(1, Math.ceil((Number(nearest.unlockAt) - Date.now()) / 86400000));
@@ -140,7 +141,7 @@
                   <div class="today-month">${now.getFullYear()} 年 ${now.getMonth() + 1} 月 · 周${'日一二三四五六'[now.getDay()]}</div>
                   <div class="today-number">${now.getDate()}</div>
                   <div class="today-quote">“${quote}”</div>
-                  <div class="today-note">今日已记录 ${todayCount} 条 · 连续记录 ${stats.streak} 天</div>
+                  <div class="today-note">今日已记录 ${todayCount} 条 · 连续记录 ${stats.streak} 天${reviewedToday ? `<span class="badge">${getIcon('check', 13)} 今日已回顾</span>` : ''}</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
                 </section>
               </div>
