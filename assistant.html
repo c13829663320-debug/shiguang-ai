@@ -237,6 +237,8 @@
           const monthActiveShare = Math.round(monthDays / new Date(monthBegin.getFullYear(), monthBegin.getMonth() + 1, 0).getDate() * 100);
           const monthWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthTags = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
+          const monthTaggedRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.tags) && record.tags.length > 0).length;
+          const monthTagShare = monthCount ? Math.round(monthTaggedRecords / monthCount * 100) : 0;
           const monthMoods = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const monthTagTotal = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0);
           const monthTagDensity = monthCount ? Math.round(monthTagTotal / monthCount * 10) / 10 : 0;
@@ -291,6 +293,7 @@
                 <div class="small muted" id="chat-empty-month-active-share">${getIcon('calendar', 13)} 本月记录天数占比 ${monthActiveShare}%</div>
                 <div class="small muted" id="chat-empty-month-words">${getIcon('edit', 13)} 本月写下 ${monthWords} 字</div>
                 <div class="small muted" id="chat-empty-month-tags">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</div>
+                <div class="small muted" id="chat-empty-month-tag-share">${getIcon('sparkles', 13)} 本月有标签记录占比 ${monthTagShare}%</div>
                 <div class="small muted" id="chat-empty-month-moods">${getIcon('sparkles', 13)} 本月心情 ${monthMoods} 种</div>
                 <div class="small muted" id="chat-empty-month-tag-density">${getIcon('sparkles', 13)} 本月标签密度 ${monthTagDensity} 个/条</div>
                 <div class="small muted" id="chat-empty-month-pinned">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</div>
