@@ -90,6 +90,7 @@
         const filesPerRecord = recordCoverage ? Math.round(counts.total / recordCoverage * 10) / 10 : 0;
         const typeCount = Object.keys(counts).filter(key => key !== 'total' && counts[key] > 0).length;
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
+        const monthShare = counts.total ? Math.round(monthFiles / counts.total * 100) : 0;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
@@ -143,6 +144,7 @@
                   <div class="small muted" id="month-files-count">近 30 天新增 ${monthFiles} 份</div>
                   <div class="small muted" id="week-files-count">本周新增 ${recentCount} 份</div>
                   <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
+                  <div class="small muted" id="month-files-share">近 30 天占 ${monthShare}%</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
                   <div class="small muted" id="video-files-count">视频 ${videoFiles} 份</div>
