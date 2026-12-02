@@ -198,7 +198,7 @@
           <div class="file-preview" tabindex="0" role="button" data-clickable aria-label="查看记忆：${SG.esc(file.recordTitle)}" onclick="openRecordDetail('${file.recordId}')">${file.type === 'image' && file.dataUrl ? `<img src="${file.dataUrl}" alt="${SG.esc(file.name)}">` : getIcon(icon, 26)}</div>
           <div class="file-info">
             <div class="file-name" title="${SG.esc(file.name)}">${SG.esc(file.name)}</div>
-            <div class="file-meta">${typeName} · ${SG.fileSize(file.size)} · 来自「${SG.esc(file.recordTitle)}」</div>
+            <div class="file-meta" title="上传于 ${SG.formatDate(file.uploadedAt)}">${typeName} · ${SG.fileSize(file.size)} · ${SG.relativeTime(file.uploadedAt)}添加 · 来自「${SG.esc(file.recordTitle)}」</div>
             <div class="file-actions">
               <button class="btn btn-secondary btn-sm" onclick="openRecordDetail('${file.recordId}')">${getIcon('eye', 13)} 查看</button>
               <button class="btn btn-secondary btn-sm" onclick="downloadFile(${index})">${getIcon('download', 13)} 下载</button>

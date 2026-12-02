@@ -153,7 +153,15 @@
             </div>
             <div class="search-history-manage" id="search-history-manage" hidden>${searchHistoryHTML()}</div>
           </div>`;
-        if (section === 'data') return `
+        if (section === 'data') {
+          // 数据概览：统计本地记忆、附件、复盘与对话数量
+          const overview = {
+            records: MemoryStore.listRecords().length,
+            attachments: MemoryStore.attachments().length,
+            reviews: MemoryStore.listReviews().length,
+            chats: MemoryStore.chats().length
+          };
+          return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
             <p class="settings-desc">记忆默认只保存在此浏览器，请定期导出备份。</p>
@@ -162,6 +170,12 @@
               <button class="btn btn-secondary" id="export-md">${getIcon('download', 15)} 导出 Markdown</button>
             </div>
             <p class="muted small" id="last-backup" style="margin:0 0 8px">上次备份：${lastBackupLabel()}</p>
+            <div class="row wrap" id="data-overview" style="margin:10px 0">
+              <span class="badge">${getIcon('book', 13)} 记忆 ${overview.records} 条</span>
+              <span class="badge">${getIcon('folder', 13)} 附件 ${overview.attachments} 份</span>
+              <span class="badge">${getIcon('refresh', 13)} 复盘 ${overview.reviews} 份</span>
+              <span class="badge">${getIcon('sparkles', 13)} 对话 ${overview.chats} 段</span>
+            </div>
             <div class="row wrap" style="margin:10px 0 4px">
               <button class="btn btn-secondary" id="import-merge">${getIcon('upload', 15)} 导入（合并）</button>
               <button class="btn btn-secondary" id="import-replace">${getIcon('upload', 15)} 导入（覆盖）</button>
@@ -190,6 +204,7 @@
               <button class="btn btn-danger btn-sm" id="clear-all">清空</button>
             </div>
           </div>`;
+        }
         return `
           <div class="card settings-section">
             <h2 class="settings-title">关于拾光AI</h2>

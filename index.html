@@ -34,6 +34,8 @@
       // 快捷记录支持轻量选择心情，让周复盘与洞察的心情数据更完整。
       const QUICK_MOODS = ['平静', '有收获', '开心', '专注', '轻松', '期待'];
       let quickMood = '平静';
+      // 快速记录草稿，避免刷新或误关页面丢失正在写的内容。
+      const DRAFT_KEY = 'shiguang:quick-draft';
       const greeting = () => {
         const hour = new Date().getHours();
         if (hour < 5) return '夜深了';
@@ -184,7 +186,16 @@
             });
           };
         });
-        document.getElementById('quick-text').addEventListener('keydown', event => {
+        const quickInput = document.getElementById('quick-text');
+        // 回填上次未提交的草稿。
+        const draft = readDraft();
+        if (draft) quickInput.value = draft;
+        let draftTimer;
+        quickInput.addEventListener('input', () => {
+          clearTimeout(draftTimer);
+          draftTimer = setTimeout(() => writeDraft(quickInput.value.trim()), 300);
+        });
+        quickInput.addEventListener('keydown', event => {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) quickSave();
         });
         app.querySelectorAll('[data-preset]').forEach(btn => {
@@ -194,15 +205,27 @@
         document.getElementById('roam-btn').onclick = () => openRandomMemory();
       }
 
+      function readDraft() {
+        try { return localStorage.getItem(DRAFT_KEY) || ''; } catch (error) { return ''; }
+      }
+      function writeDraft(value) {
+        try {
+          if (value) localStorage.setItem(DRAFT_KEY, value);
+          else localStorage.removeItem(DRAFT_KEY);
+        } catch (error) { /* 浏览器禁用存储时不影响记录 */ }
+      }
+
       function quickSave() {
         const input = document.getElementById('quick-text');
         const content = input.value.trim();
         if (!content) { showToast('先写下一句话，再存入时光。', 'error'); return; }
         try {
+          writeDraft(''); // 先清草稿，避免重渲染后回填旧内容
           MemoryStore.createRecord({ content, mood: quickMood, source: '快速记录' });
           input.value = ''; // 保存成功后清空输入框，保留已选心情
           showToast('这一刻，已存入时光', 'success');
         } catch (error) {
+          writeDraft(content); // 保存失败时保留草稿
           showToast(error.message, 'error', 5000);
         }
       }

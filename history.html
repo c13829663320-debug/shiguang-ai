@@ -24,7 +24,7 @@
     (function () {
       const app = document.getElementById('app');
       const params = new URLSearchParams(location.search);
-      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: params.get('pinned') === '1', day: null };
+      const state = { query: params.get('query') || '', type: params.get('type') || '', tag: params.get('tag') || '', mood: params.get('mood') || '', pinned: params.get('pinned') === '1', day: null, order: 'newest' };
       let selecting = false;
       const selected = new Set();
       const startToday = new Date(); startToday.setHours(0, 0, 0, 0);
@@ -137,6 +137,9 @@
                   ${Object.entries(SG.typeMap).map(([key, value]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${value[0]}</button>`).join('')}
                   <button class="pill ${state.pinned ? 'active' : ''}" data-type="__pin">${getIcon('pin', 13)} 置顶</button>
                 </div>
+                <select class="select" id="history-order" aria-label="记忆排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
+                  ${[['newest', '最新优先'], ['oldest', '最早优先']].map(([value, label]) => `<option value="${value}" ${state.order === value ? 'selected' : ''}>${label}</option>`).join('')}
+                </select>
                 <div class="row" id="clear-filters-slot"></div>
               </div>
               ${tags.length ? `<div class="filter-pills" id="tag-pills" style="margin:-12px 0 24px">
@@ -177,6 +180,11 @@
           if (btn.dataset.type === '__pin') state.pinned = !state.pinned;
           else state.type = btn.dataset.type;
           render();
+        });
+        // 切换排序：仅改变无关键词时的日期排序方向，直接重绘列表
+        document.getElementById('history-order').addEventListener('change', event => {
+          state.order = event.target.value;
+          renderList();
         });
         document.getElementById('tag-pills')?.addEventListener('click', event => {
           const btn = event.target.closest('[data-tag]'); if (!btn) return;
@@ -320,10 +328,11 @@
 
       function sortedRecords() {
         const query = state.query.trim();
+        // 有关键词时按相关度排序；无关键词时置顶优先，再按用户选择的顺序（最新/最早）排列
         return filtered().slice().sort((a, b) =>
           (query ? relevance(b) - relevance(a) : 0) ||
           Number(b.pinned) - Number(a.pinned) ||
-          b.occurredAt - a.occurredAt);
+          (state.order === 'oldest' ? a.occurredAt - b.occurredAt : b.occurredAt - a.occurredAt));
       }
 
       function suggestKeywords(limit = 6) {
