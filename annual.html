@@ -156,6 +156,8 @@
         const tagCoverage = Array.isArray(data.tags) ? data.tags.length : 0;
         const yearMoods = new Set(MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year).map(record => String(record.mood || '').trim()).filter(Boolean));
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
+        const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
+        const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
         const monthlyAverage = Math.round(data.total / 12 * 10) / 10;
         const subtitle = `${data.year} 年的记忆故事${years.length > 1 ? ' · 左右方向键切换年份' : ''}${compare ? ` · ${compare}` : ''}`;
 
@@ -196,6 +198,7 @@
                   <p class="muted small" id="year-tag-coverage">年度覆盖 ${tagCoverage} 个标签</p>
                   <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
+                  <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>
                   ${typeChips.length ? `<div class="row wrap" id="annual-types" style="gap:8px;margin-top:10px"><span class="muted small">常用载体：</span>${typeChips.join('')}</div>` : ''}
                 </section>
 
