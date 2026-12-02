@@ -90,6 +90,7 @@
         const filesPerRecord = recordCoverage ? Math.round(counts.total / recordCoverage * 10) / 10 : 0;
         const typeCount = Object.keys(counts).filter(key => key !== 'total' && counts[key] > 0).length;
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
+        const recentShareOfMonth = monthFiles ? Math.round(recentCount / monthFiles * 100) : 0;
         const monthFilesShare = counts.total ? Math.round(monthFiles / counts.total * 100) : 0;
         const latestUpload = allFiles().reduce((max, file) => Math.max(max, Number(file.uploadedAt) || 0), 0);
         const latestDays = latestUpload ? Math.max(Math.floor((Date.now() - latestUpload) / 86400000), 0) : 0;
@@ -196,6 +197,7 @@
                   <div class="small muted" id="month-files-daily-average">近 30 天日均新增 ${monthFilesDailyAverage} 份</div>
                   <div class="small muted" id="files-month-upload-days">近30天上传覆盖 ${monthUploadDays} 天</div>
                   <div class="small muted" id="files-month-upload-span-days">近30天上传跨度 ${monthUploadSpanDays} 天</div>
+                  <div class="small muted" id="files-recent-share-of-month">近7天占近30天 ${recentShareOfMonth}%</div>
                   <div class="small muted" id="month-files-largest">${monthLargest ? `近 30 天最大 ${SG.fileSize(monthLargest)}` : '近 30 天最大 —'}</div>
                   <div class="small muted" id="month-files-largest-share">最大文件占比 ${monthLargestShare}%</div>
                   <div class="small muted" id="month-files-small-share">近 30 天小文件占比 ${monthSmallShare}%</div>
