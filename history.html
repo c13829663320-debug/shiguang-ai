@@ -307,6 +307,7 @@
         const activeDayWords = recordedDays ? Math.round(monthWords / recordedDays) : 0;
         const monthAvgWords = monthTotal ? Math.round(monthWords / monthTotal) : 0;
         const monthPinnedWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
         const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
@@ -343,6 +344,7 @@
               <span class="muted small" id="calendar-weekend-words">周末 ${monthWeekendWords} 字</span>
               <span class="muted small" id="calendar-weekday-words">工作日 ${monthWeekdayWords} 字</span>
               <span class="muted small" id="calendar-longest-words">最长 ${monthLongestWords} 字</span>
+              <span class="muted small" id="calendar-unpinned-words">非置顶 ${monthUnpinnedWords} 字</span>
               <span class="muted small" id="calendar-weekday-count">工作日 ${monthWeekday} 条</span>
               <span class="muted small" id="calendar-multi-tag-count">多标签 ${monthMultiTag} 条</span>
               <span class="muted small" id="calendar-avg-words">平均每条 ${monthAvgWords} 字</span>
