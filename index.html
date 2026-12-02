@@ -130,6 +130,7 @@
         const monthPinned = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).length;
         const monthUnpinned = Math.max(monthCount - monthPinned, 0);
         const monthWords = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthWeekendWordShare = monthWords ? Math.round(monthWeekendWords / monthWords * 100) : 0;
         const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
         const monthTags = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
         const monthTaggedRecords = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length > 0).length;
@@ -253,6 +254,7 @@
                   <div class="muted small" id="today-month-tags">本月覆盖 ${monthTags.size} 个标签</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
+                  <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>
                   <div class="muted small" id="today-month-tag-density">本月标签密度 ${monthTagDensity} 个/条</div>
                   <div class="muted small" id="today-month-tag-total">本月标签总数 ${monthTagTotal} 个</div>
                   <div class="muted small" id="today-month-moods">本月心情 ${monthMoods.size} 种</div>

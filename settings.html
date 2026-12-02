@@ -257,6 +257,8 @@
           const monthMoodWordShare = monthWords ? Math.round(monthMoodWords / monthWords * 100) : 0;
           const monthTaggedWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthTaggedWordShare = monthWords ? Math.round(monthTaggedWords / monthWords * 100) : 0;
+          const monthTaggedRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length > 0).length;
+          const monthTagRecordShare = monthNew ? Math.round(monthTaggedRecords / monthNew * 100) : 0;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -309,6 +311,7 @@
               <span class="badge" id="month-mood-word-share-badge">${getIcon('edit', 13)} 本月心情字数占比 ${monthMoodWordShare}%</span>
               <span class="badge" id="month-mood-record-share-badge">${getIcon('edit', 13)} 本月心情记录占比 ${monthMoodRecordShare}%</span>
               <span class="badge" id="month-tagged-word-share-badge">${getIcon('edit', 13)} 本月有标签字数占比 ${monthTaggedWordShare}%</span>
+              <span class="badge" id="month-tag-record-share-badge">${getIcon('edit', 13)} 本月有标签记录占比 ${monthTagRecordShare}%</span>
               <span class="badge" id="month-weekday-avg-words-badge">${getIcon('edit', 13)} 本月工作日平均 ${monthWeekdayAvgWords} 字</span>
               <span class="badge" id="month-pinned-share-badge">${getIcon('pin', 13)} 本月置顶占比 ${monthPinnedShare}%</span>
               <span class="badge" id="month-unpinned-word-share-badge">${getIcon('edit', 13)} 本月非置顶字数占比 ${monthUnpinnedWordShare}%</span>
