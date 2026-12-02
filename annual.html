@@ -157,6 +157,7 @@
         const yearMoods = new Set(MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year).map(record => String(record.mood || '').trim()).filter(Boolean));
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
+        const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
         const topMoodShare = data.topMood && data.total ? Math.round(data.topMood.count / data.total * 100) : 0;
         const yearTypeCount = Array.isArray(data.types) ? data.types.length : 0;
@@ -201,6 +202,7 @@
                   <p class="muted small" id="year-tag-coverage">年度覆盖 ${tagCoverage} 个标签</p>
                   <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
+                  <p class="muted small" id="year-attachment-count">年度附件 ${yearAttachments} 份</p>
                   <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>
                   ${data.topMood && data.topMood.name ? `<p class="muted small" id="year-top-mood-share">最常心情「${SG.esc(data.topMood.name)}」占 ${topMoodShare}%</p>` : ''}
                   <p class="muted small" id="year-type-count">覆盖 ${yearTypeCount} 种记录载体</p>
