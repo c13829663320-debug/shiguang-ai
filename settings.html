@@ -223,6 +223,7 @@
           const monthDailyWords = monthActiveDays ? Math.round(monthWords / monthActiveDays) : 0;
           const monthBlankDays = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() - monthActiveDays;
           const monthWeekend = MemoryStore.listRecords().filter(record => { const d = new Date(Number(record.occurredAt)); const day = d.getDay(); return Number(record.occurredAt) >= monthStart.getTime() && (day === 0 || day === 6); }).length;
+          const monthWeekendShare = monthNew ? Math.round(monthWeekend / monthNew * 100) : 0;
           const monthPinnedShare = monthNew ? Math.round(monthPinned / monthNew * 100) : 0;
           const monthMultiTag = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
           const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
@@ -263,6 +264,7 @@
               <span class="badge" id="month-daily-words-badge">${getIcon('edit', 13)} 本月日均 ${monthDailyWords} 字</span>
               <span class="badge" id="month-blank-days-badge">${getIcon('calendar', 13)} 本月留白 ${monthBlankDays} 天</span>
               <span class="badge" id="month-weekend-badge">${getIcon('calendar', 13)} 本月周末 ${monthWeekend} 条</span>
+              <span class="badge" id="month-weekend-share-badge">${getIcon('calendar', 13)} 本月周末占比 ${monthWeekendShare}%</span>
               <span class="badge" id="month-pinned-share-badge">${getIcon('pin', 13)} 本月置顶占比 ${monthPinnedShare}%</span>
               <span class="badge" id="month-multi-tag-badge">${getIcon('sparkles', 13)} 本月多标签 ${monthMultiTag} 条</span>
               <span class="badge" id="month-attachment-badge">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</span>
