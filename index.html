@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=25">
+  <link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
   <div id="app"></div>
@@ -31,6 +31,9 @@
         '把今天轻轻放下，明天才拿得起来。',
         '所有微小的时刻，都在悄悄塑造你。'
       ];
+      // 快捷记录支持轻量选择心情，让周复盘与洞察的心情数据更完整。
+      const QUICK_MOODS = ['平静', '有收获', '开心', '专注', '轻松', '期待'];
+      let quickMood = '平静';
       const greeting = () => {
         const hour = new Date().getHours();
         if (hour < 5) return '夜深了';
@@ -121,6 +124,10 @@
                     <textarea id="quick-text" placeholder="比如：今天终于听懂了那段英语播客，很开心。" aria-label="快速记下此刻"></textarea>
                     <button class="btn btn-primary" id="quick-save">${getIcon('send', 16)} 存入时光</button>
                   </div>
+                  <div class="quick-moods" role="group" aria-label="选择此刻的心情">
+                    <span class="quick-moods-label">此刻心情</span>
+                    ${QUICK_MOODS.map(mood => `<button type="button" class="quick-mood ${quickMood === mood ? 'active' : ''}" data-quick-mood="${mood}" aria-pressed="${quickMood === mood}">${mood}</button>`).join('')}
+                  </div>
                   <div class="capture-tools">
                     <button data-preset="image">${getIcon('image', 15)} 照片</button>
                     <button data-preset="audio">${getIcon('mic', 15)} 语音</button>
@@ -166,6 +173,16 @@
           </main>`;
 
         document.getElementById('quick-save').onclick = quickSave;
+        app.querySelectorAll('[data-quick-mood]').forEach(btn => {
+          btn.onclick = () => {
+            quickMood = btn.dataset.quickMood;
+            app.querySelectorAll('[data-quick-mood]').forEach(el => {
+              const on = el.dataset.quickMood === quickMood;
+              el.classList.toggle('active', on);
+              el.setAttribute('aria-pressed', String(on));
+            });
+          };
+        });
         document.getElementById('quick-text').addEventListener('keydown', event => {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) quickSave();
         });
@@ -181,7 +198,7 @@
         const content = input.value.trim();
         if (!content) { showToast('先写下一句话，再存入时光。', 'error'); return; }
         try {
-          MemoryStore.createRecord({ content, source: '快速记录' });
+          MemoryStore.createRecord({ content, mood: quickMood, source: '快速记录' });
           showToast('这一刻，已存入时光', 'success');
         } catch (error) {
           showToast(error.message, 'error', 5000);
