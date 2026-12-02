@@ -391,7 +391,7 @@
                     </div>
                     <div class="insight-split">
                       <div class="type-donut" style="background:${donutGradient(data.types, data.total)}"><div class="type-donut-center"><strong>${data.total}</strong><span>条记忆</span></div></div>
-                      <div class="type-legend">${data.types.map(item => `<div class="type-legend-item"><span class="type-dot" style="background:${TYPE_COLORS[item.name] || '#c9c4b8'}"></span><span>${SG.typeMap[item.name]?.[0] || item.name}</span><span class="type-legend-count">${item.count} · ${Math.round(item.count / data.total * 100)}%</span></div>`).join('')}</div>
+                      <div class="type-legend">${data.types.map(item => `<a class="type-legend-item" href="history.html?type=${encodeURIComponent(item.name)}" title="查看「${SG.typeMap[item.name]?.[0] || item.name}」记忆"><span class="type-dot" style="background:${TYPE_COLORS[item.name] || '#c9c4b8'}"></span><span>${SG.typeMap[item.name]?.[0] || item.name}</span><span class="type-legend-count">${item.count} · ${Math.round(item.count / data.total * 100)}%</span></a>`).join('')}</div>
                     </div>
                   </section>
                 </div>

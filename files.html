@@ -104,6 +104,7 @@
                 <div style="min-width:200px; max-width:280px; flex:1">
                   <div class="row spread small muted" style="margin-bottom:5px"><span>本地存储 ${SG.fileSize(used)}</span><span>上限约 5MB</span></div>
                   <div class="storage-bar"><span style="width:${percent}%"></span></div>
+                  <div class="small muted" id="filter-summary" style="margin-top:6px">${filterSummaryHTML()}</div>
                 </div>
               </div>
 
@@ -148,6 +149,14 @@
         });
       }
 
+      // 统计当前筛选结果的份数与总大小，供工具栏实时展示。
+      function filterSummaryHTML() {
+        const files = shown();
+        const total = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+        const filtering = Boolean(state.type || state.query.trim());
+        return `${filtering ? '当前筛选' : '全部资料'} ${files.length} 份 · ${SG.fileSize(total)}`;
+      }
+
       // 只重绘结果区与筛选状态，避免搜索时整页重排导致输入框失焦。
       function renderResults() {
         const root = document.getElementById('file-results');
@@ -156,6 +165,8 @@
         document.querySelectorAll('#type-pills [data-type]').forEach(btn => btn.classList.toggle('active', btn.dataset.type === state.type));
         const sort = document.getElementById('file-sort');
         if (sort) sort.value = state.sort;
+        const summary = document.getElementById('filter-summary');
+        if (summary) summary.textContent = filterSummaryHTML();
       }
 
       function resultsHTML() {

@@ -68,6 +68,18 @@
         return Boolean(state.query || state.type || state.tag || state.mood || state.pinned);
       }
 
+      // 工具栏按钮：日历点选的日期也算一项筛选条件。
+      function clearFiltersButton() {
+        return hasFilters() || state.day
+          ? `<button class="btn btn-ghost btn-sm" id="clear-all-filters">${getIcon('refresh', 14)} 清除筛选</button>`
+          : '';
+      }
+
+      function resetFilters() {
+        state.query = ''; state.type = ''; state.tag = ''; state.mood = ''; state.pinned = false; state.day = null;
+        render();
+      }
+
       function render() {
         selecting = false; selected.clear();
         const tags = MemoryStore.tags().slice(0, 8);
@@ -95,6 +107,7 @@
                   ${Object.entries(SG.typeMap).map(([key, value]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}">${value[0]}</button>`).join('')}
                   <button class="pill ${state.pinned ? 'active' : ''}" data-type="__pin">${getIcon('pin', 13)} 置顶</button>
                 </div>
+                <div class="row" id="clear-filters-slot"></div>
               </div>
               ${tags.length ? `<div class="filter-pills" id="tag-pills" style="margin:-12px 0 24px">
                 <span class="muted small" style="align-self:center">常用标签：</span>
@@ -146,6 +159,9 @@
         document.getElementById('mood-pills')?.addEventListener('click', event => {
           const btn = event.target.closest('[data-mood]'); if (!btn) return;
           state.mood = btn.dataset.mood; render();
+        });
+        document.getElementById('clear-filters-slot').addEventListener('click', event => {
+          if (event.target.closest('#clear-all-filters')) resetFilters();
         });
         document.getElementById('export-center').onclick = () => {
           if (typeof window.openExportCenter !== 'function') { showToast('页面资源正在更新，请刷新后重试。', 'info'); return; }
@@ -299,6 +315,8 @@
       function renderList() {
         const root = document.getElementById('timeline-root');
         if (!root) return;
+        const slot = document.getElementById('clear-filters-slot');
+        if (slot) slot.innerHTML = clearFiltersButton();
         const query = state.query.trim();
         const records = sortedRecords();
         const suggestions = suggestKeywords();
@@ -324,9 +342,7 @@
             state.query = btn.dataset.suggest; SG.rememberSearch(state.query); render();
           });
         });
-        root.querySelector('#clear-filters')?.addEventListener('click', () => {
-          state.query = ''; state.type = ''; state.tag = ''; state.mood = ''; state.pinned = false; state.day = null; render();
-        });
+        root.querySelector('#clear-filters')?.addEventListener('click', resetFilters);
         root.querySelector('#clear-day-inline')?.addEventListener('click', () => {
           state.day = null; renderCalendar(); renderList();
         });

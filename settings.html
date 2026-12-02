@@ -38,6 +38,19 @@
           <button type="button" class="switch ${MemoryStore.settings()[key] ? 'active' : ''}" data-toggle="${key}" role="switch" aria-checked="${Boolean(MemoryStore.settings()[key])}" aria-label="${name}"></button>
         </div>`;
 
+      const LAST_BACKUP_KEY = 'shiguang:last-backup';
+
+      function lastBackupLabel() {
+        try {
+          const raw = localStorage.getItem(LAST_BACKUP_KEY);
+          const time = raw ? new Date(raw) : null;
+          if (!time || Number.isNaN(time.getTime())) return '暂无';
+          return time.toLocaleString('zh-CN');
+        } catch (error) {
+          return '暂无';
+        }
+      }
+
       function render() {
         app.innerHTML = `
           ${renderSidebar('settings')}
@@ -148,6 +161,7 @@
               <button class="btn btn-secondary" id="export-json">${getIcon('download', 15)} 导出 JSON 备份</button>
               <button class="btn btn-secondary" id="export-md">${getIcon('download', 15)} 导出 Markdown</button>
             </div>
+            <p class="muted small" id="last-backup" style="margin:0 0 8px">上次备份：${lastBackupLabel()}</p>
             <div class="row wrap" style="margin:10px 0 4px">
               <button class="btn btn-secondary" id="import-merge">${getIcon('upload', 15)} 导入（合并）</button>
               <button class="btn btn-secondary" id="import-replace">${getIcon('upload', 15)} 导入（覆盖）</button>
@@ -469,6 +483,9 @@
         });
         on('export-json', () => {
           SG.download(`拾光AI-备份-${new Date().toISOString().slice(0, 10)}.json`, MemoryStore.exportJSON());
+          try { localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString()); } catch (error) { /* 存储不可用时忽略 */ }
+          const label = document.getElementById('last-backup');
+          if (label) label.textContent = `上次备份：${lastBackupLabel()}`;
           showToast('已导出 JSON 备份（不含密钥）', 'success');
         });
         on('export-md', () => {
