@@ -115,6 +115,7 @@
         const weekTags = new Set(records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
         const monthDays = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).map(r => new Date(r.occurredAt).toDateString())).size;
+        const monthDayShare = Math.round(monthDays / new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() * 100);
         const monthCount = records.filter(r => Number(r.occurredAt) >= monthStart).length;
         const monthPinned = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).length;
         const monthWords = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -194,6 +195,7 @@
                   <div class="muted small" id="today-week-words">本周写下 ${weekWords} 字</div>
                   <div class="muted small" id="today-week-tags">本周覆盖 ${weekTags.size} 个标签</div>
                   <div class="muted small" id="today-month-days">本月已记录 ${monthDays} 天</div>
+                  <div class="muted small" id="today-month-active-share">记录天数占比 ${monthDayShare}%</div>
                   <div class="muted small" id="today-month-count">本月新增 ${monthCount} 条</div>
                   <div class="muted small" id="today-month-pinned">本月置顶 ${monthPinned} 条</div>
                   <div class="muted small" id="today-month-avg-words">本月平均每条 ${monthAvgWords} 字</div>
