@@ -359,6 +359,7 @@
           ? `记录以「${SG.esc(SG.typeMap[topType.name]?.[0] || topType.name)}」为主，共 ${topType.count} 条，占 ${typeShare}%。`
           : '还没有可统计的记录类型，先记下第一条时光吧。';
         const totalWords = MemoryStore.listRecords().reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const avgWordsPerRecord = data.total ? Math.round(totalWords / data.total) : 0;
         const monthNow = new Date();
         const thisMonthStart = new Date(monthNow.getFullYear(), monthNow.getMonth(), 1).getTime();
         const lastMonthStart = new Date(monthNow.getFullYear(), monthNow.getMonth() - 1, 1).getTime();
@@ -401,7 +402,7 @@
                   <div class="card stat-card"><span class="stat-icon">${getIcon('refresh', 20)}</span><div class="stat-body"><div class="stat-label">平均每周</div><div class="stat-value">${data.averagePerWeek}</div><div class="stat-note">条持续发生的记录</div></div></div>
                 </div>
 
-                <div class="insight-strip" id="insight-strip">${getIcon('sparkles', 16)}<span>累计写下 <strong>${totalWords} 字</strong>，你最常记录的主题是 <strong>「${SG.esc(data.topTag?.name || '日常')}」</strong>（${data.topTag?.count || 0} 次），高频心情是 <strong>「${SG.esc(data.topMood?.name || '平静')}」</strong>，记录最集中的时段是 <strong>「${data.peakPeriod.label}」</strong>。</span></div>
+                <div class="insight-strip" id="insight-strip">${getIcon('sparkles', 16)}<span>累计写下 <strong>${totalWords} 字</strong>，平均每条 <strong id="avg-words-insight">${avgWordsPerRecord} 字</strong>，你最常记录的主题是 <strong>「${SG.esc(data.topTag?.name || '日常')}」</strong>（${data.topTag?.count || 0} 次），高频心情是 <strong>「${SG.esc(data.topMood?.name || '平静')}」</strong>，记录最集中的时段是 <strong>「${data.peakPeriod.label}」</strong>。</span></div>
 
                 <section class="card insight-card section">
                   <div class="section-head">
