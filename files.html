@@ -125,6 +125,7 @@
                     ${typePills.map(([key, label]) => `<button class="pill ${state.type === key ? 'active' : ''}" data-type="${key}" aria-pressed="${state.type === key ? 'true' : 'false'}" title="${label}：${counts[key] || 0} 份 · ${SG.fileSize(sizes[key] || 0)}">${label} ${counts[key] || 0}</button>`).join('')}
                   </div>
                   <div class="small muted" id="type-size-summary">${sizeSummary}</div>
+                  <div class="small muted" id="average-file-size">${counts.total ? `平均每份 ${SG.fileSize(Math.round(totalSize / counts.total))}` : '平均每份 —'}</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}

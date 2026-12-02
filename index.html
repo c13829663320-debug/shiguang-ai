@@ -111,6 +111,7 @@
         const weekWords = records
           .filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000)
           .reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const weekDays = new Set(records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000).map(r => new Date(r.occurredAt).toDateString())).size;
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
         const topMood = MemoryStore.moods()[0];
@@ -170,6 +171,7 @@
                   <div class="today-note" id="today-note">今日已记录 ${todayCount} 条${todayWords > 0 ? ` · ${todayWords} 字` : ''} · 连续记录 ${stats.streak} 天${reviewedToday ? `<span class="badge">${getIcon('check', 13)} 今日已回顾</span>` : ''}${todayCount > 0 ? `<a id="today-history-link" href="history.html?date=${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}" style="color:inherit">查看今日 ${todayCount} 条 ${getIcon('right', 12)}</a>` : ''}</div>
                   <div class="muted small" id="today-mood" style="margin-top:4px">${todayMood ? `今日心情：${SG.esc(todayMood)}` : '今日心情：等待第一条记录'}</div>
                   <div class="muted small" id="latest-record">${latestAt ? `最近记录：${SG.relativeTime(latestAt)}` : '还没有记录，今天可以开始。'}</div>
+                  <div class="muted small" id="today-week-days">本周已记录 ${weekDays}/7 天</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
                 </section>
               </div>
