@@ -146,6 +146,7 @@
         const monthDayCounts = new Map();
         records.filter(r => Number(r.occurredAt) >= monthStart).forEach(r => { const key = new Date(Number(r.occurredAt)).toDateString(); monthDayCounts.set(key, (monthDayCounts.get(key) || 0) + 1); });
         const monthPeak = monthDayCounts.size ? Math.max(...monthDayCounts.values()) : 0;
+        const monthPeakShare = monthCount ? Math.round(monthPeak / monthCount * 100) : 0;
         const monthPinnedWords = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
         const monthUnpinnedAvgWords = monthUnpinned ? Math.round(monthUnpinnedWords / monthUnpinned) : 0;
@@ -261,6 +262,7 @@
                   <div class="muted small" id="today-month-longest">本月最长 ${monthLongest} 字</div>
                   <div class="muted small" id="today-month-shortest-words">本月最短 ${monthShortestWords} 字</div>
                   <div class="muted small" id="today-month-peak">本月单日最多 ${monthPeak} 条</div>
+                  <div class="muted small" id="today-month-peak-share">单日峰值占比 ${monthPeakShare}%</div>
                   <div class="muted small" id="today-month-pinned-words">置顶记录 ${monthPinnedWords} 字</div>
                   <div class="muted small" id="today-month-pinned-word-share">本月置顶字数占比 ${monthPinnedWordShare}%</div>
                   <div class="muted small" id="today-month-pinned-avg-words">置顶平均 ${monthPinnedAvgWords} 字</div>
