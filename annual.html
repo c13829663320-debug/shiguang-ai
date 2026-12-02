@@ -25,6 +25,7 @@
       const app = document.getElementById('app');
       const years = MemoryStore.years();
       const state = { year: years[0] || new Date().getFullYear() };
+      let showAllTags = false;
 
       // 组装可导出的年度回顾 Markdown：概览、月度轨迹、关键词、心情与代表记忆。
       function annualMarkdown(data) {
@@ -75,6 +76,16 @@
           `年度关键词：${data.tags.slice(0, 5).map(tag => tag.name).join('、') || '暂无'}`,
           `心情底色：${data.moods.slice(0, 5).map(mood => mood.name).join('、') || '暂无'}`
         ].join('\n');
+      }
+
+      // 年度关键词默认展示前 6 个，超出时可展开全部
+      function renderAnnualTags(data) {
+        const tags = showAllTags ? data.tags : data.tags.slice(0, 6);
+        const maxCount = data.tags[0]?.count || 1;
+        const bars = `<div class="tag-bars">${tags.map(tag => `<a class="tag-bar" href="history.html?tag=${encodeURIComponent(tag.name)}" title="查看「${SG.esc(tag.name)}」相关记忆"><span class="tag-bar-name">${SG.esc(tag.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(tag.count / maxCount * 100)}%"></i></span><span class="tag-bar-count">${tag.count}</span></a>`).join('')}</div>`;
+        if (data.tags.length <= 6) return bars;
+        const label = showAllTags ? '收起标签' : `展开全部 ${data.tags.length} 个`;
+        return `${bars}<button class="btn btn-ghost btn-sm" id="toggle-annual-tags" type="button">${label}</button>`;
       }
 
       function render() {
@@ -130,7 +141,7 @@
                       <div><div class="section-kicker">KEYWORDS</div><h3 class="section-title">年度关键词</h3></div>
                       <span class="section-note">点击查看相关记忆</span>
                     </div>
-                    <div class="tag-bars">${data.tags.slice(0, 8).map(tag => `<a class="tag-bar" href="history.html?tag=${encodeURIComponent(tag.name)}" title="查看「${SG.esc(tag.name)}」相关记忆"><span class="tag-bar-name">${SG.esc(tag.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(tag.count / (data.tags[0]?.count || 1) * 100)}%"></i></span><span class="tag-bar-count">${tag.count}</span></a>`).join('')}</div>
+                    <div id="annual-tags-root">${renderAnnualTags(data)}</div>
                   </section>
                   <section class="card insight-card">
                     <div class="section-head">
@@ -165,7 +176,7 @@
           </main>`;
 
         const yearSelect = document.getElementById('year-select');
-        if (yearSelect) yearSelect.onchange = () => { state.year = Number(yearSelect.value); render(); };
+        if (yearSelect) yearSelect.onchange = () => { state.year = Number(yearSelect.value); showAllTags = false; render(); };
         const copyBtn = document.getElementById('annual-copy');
         if (copyBtn) copyBtn.onclick = async () => {
           const ok = await SG.copyText(annualSummary(MemoryStore.annual(state.year)));
@@ -183,6 +194,14 @@
           button.onclick = () => openRecordDetail(button.dataset.record);
         });
       }
+
+      // 关键词展开/收起只重绘关键词区域，避免整页重排与滚动跳动
+      app.addEventListener('click', event => {
+        if (!event.target.closest('#toggle-annual-tags')) return;
+        showAllTags = !showAllTags;
+        const root = document.getElementById('annual-tags-root');
+        if (root) root.innerHTML = renderAnnualTags(MemoryStore.annual(state.year));
+      });
 
       window.addEventListener('shiguang:change', render);
       render();

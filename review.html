@@ -110,6 +110,8 @@
         const records = MemoryStore.weekRecords(offset);
         const daily = weekDaily();
         const max = Math.max(...daily.map(day => day.count), 1);
+        // 当前周是否已有保存快照，保存后会重新 render 自动更新。
+        const saved = !!review && MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
 
         app.innerHTML = `
           ${renderSidebar('review')}
@@ -124,7 +126,7 @@
                 </div>
                 <button class="btn btn-secondary" id="copy-review" ${loading || !review ? 'disabled' : ''}>${getIcon('copy', 16)}<span class="optional"> 复制周报</span></button>
                 <button class="btn btn-secondary" id="export-review" ${loading || !review ? 'disabled' : ''}>${getIcon('download', 16)}<span class="optional"> 导出 Markdown</span></button>
-                <button class="btn btn-primary" id="save-review" ${loading || !review ? 'disabled' : ''}>${getIcon('check', 16)} 保存这份复盘</button>`
+                <button class="btn btn-primary" id="save-review" ${loading || !review ? 'disabled' : ''}>${getIcon('check', 16)} 保存这份复盘</button>${saved ? `<span class="badge">${getIcon('check', 13)} 本周已保存</span>` : ''}`
             })}
             <div class="page-content narrow">
               ${loading ? `<div class="loading-state card card-padded"><span class="spinner"></span>正在整理这一周…</div>` : `

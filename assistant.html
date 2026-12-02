@@ -78,6 +78,7 @@
                       <textarea class="textarea" id="ask-input" placeholder="例如：这周我做了什么？最近心情怎么样？"></textarea>
                       <button class="btn btn-dark btn-icon" id="ask-send" style="min-height:54px" title="发送" ${state.loading ? 'disabled' : ''}>${getIcon('send', 18)}</button>
                     </div>
+                    <div class="muted small" id="ask-count" style="text-align:right; margin-top:6px">0 字</div>
                   </div>
                 </div>
                 <aside class="assistant-side stack">
@@ -129,6 +130,7 @@
         document.getElementById('ask-input').addEventListener('keydown', event => {
           if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
         });
+        document.getElementById('ask-input').addEventListener('input', updateAskCount);
         const clearRecentBtn = document.getElementById('clear-recent');
         if (clearRecentBtn) clearRecentBtn.onclick = () => {
           showConfirm({
@@ -220,11 +222,18 @@
         }
       }
 
+      function updateAskCount() {
+        const input = document.getElementById('ask-input');
+        const count = document.getElementById('ask-count');
+        if (input && count) count.textContent = `${input.value.length} 字`;
+      }
+
       async function send() {
         const input = document.getElementById('ask-input');
         const question = input.value.trim();
         if (!question || state.loading) return;
         input.value = '';
+        updateAskCount();
         state.messages.push({ role: 'user', content: question });
         await answer(question);
       }

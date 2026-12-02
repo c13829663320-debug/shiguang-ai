@@ -146,10 +146,10 @@
               </div>
 
               <div class="grid-4 stat-row">
-                <div class="card stat-card tone-coral"><span class="stat-icon">${getIcon('book', 19)}</span><div class="stat-body"><div class="stat-label">记忆总数</div><div class="stat-value">${stats.total}</div><div class="stat-note">条被保存的时光</div></div></div>
-                <div class="card stat-card tone-gold"><span class="stat-icon">${getIcon('calendar', 19)}</span><div class="stat-body"><div class="stat-label">本周新增</div><div class="stat-value">${stats.week}</div><div class="stat-note">条新鲜的记录</div></div></div>
-                <div class="card stat-card tone-teal"><span class="stat-icon">${getIcon('refresh', 19)}</span><div class="stat-body"><div class="stat-label">连续记录</div><div class="stat-value">${stats.streak}</div><div class="stat-note">天不断更的坚持</div></div></div>
-                <div class="card stat-card tone-ink"><span class="stat-icon">${getIcon('folder', 19)}</span><div class="stat-body"><div class="stat-label">附件资料</div><div class="stat-value">${stats.attachments}</div><div class="stat-note">份收藏的凭证</div></div></div>
+                <a class="card stat-card tone-coral" href="history.html"><span class="stat-icon">${getIcon('book', 19)}</span><div class="stat-body"><div class="stat-label">记忆总数</div><div class="stat-value">${stats.total}</div><div class="stat-note">条被保存的时光</div></div></a>
+                <a class="card stat-card tone-gold" href="history.html"><span class="stat-icon">${getIcon('calendar', 19)}</span><div class="stat-body"><div class="stat-label">本周新增</div><div class="stat-value">${stats.week}</div><div class="stat-note">条新鲜的记录</div></div></a>
+                <a class="card stat-card tone-teal" href="review.html"><span class="stat-icon">${getIcon('refresh', 19)}</span><div class="stat-body"><div class="stat-label">连续记录</div><div class="stat-value">${stats.streak}</div><div class="stat-note">天不断更的坚持</div></div></a>
+                <a class="card stat-card tone-ink" href="files.html"><span class="stat-icon">${getIcon('folder', 19)}</span><div class="stat-body"><div class="stat-label">附件资料</div><div class="stat-value">${stats.attachments}</div><div class="stat-note">份收藏的凭证</div></div></a>
               </div>
 
               ${topTag ? `<div class="insight-strip"><span class="insight-label">本周洞察</span><span class="insight-text">最近最常见的主题是 <strong>「${SG.esc(topTag.name)}」</strong>（${topTag.count} 次），高频心情是 <strong>「${topMood ? SG.esc(topMood.name) : '平静'}」</strong>。坚持记录，它们会在周复盘中变成洞察。</span><a class="insight-link" href="insights.html" aria-label="查看主题洞察">${getIcon('right', 16)}</a></div>` : `<div class="insight-strip"><span class="insight-label">本周洞察</span><span class="insight-text">还没有足够的记录。留下第一条，洞察会随之出现。</span><a class="insight-link" href="insights.html" aria-label="查看主题洞察">${getIcon('right', 16)}</a></div>`}
