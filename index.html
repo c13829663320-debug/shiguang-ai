@@ -118,6 +118,7 @@
         const monthPinned = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).length;
         const monthWords = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthAvgWords = monthCount ? Math.round(monthWords / monthCount) : 0;
+        const monthTags = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).flatMap(r => Array.isArray(r.tags) ? r.tags : []).map(t => String(t).trim()).filter(Boolean));
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
         const topMood = MemoryStore.moods()[0];
@@ -182,6 +183,7 @@
                   <div class="muted small" id="today-month-count">本月新增 ${monthCount} 条</div>
                   <div class="muted small" id="today-month-pinned">本月置顶 ${monthPinned} 条</div>
                   <div class="muted small" id="today-month-avg-words">本月平均每条 ${monthAvgWords} 字</div>
+                  <div class="muted small" id="today-month-tags">本月覆盖 ${monthTags.size} 个标签</div>
                   <button class="today-review" id="open-daily-review">${getIcon('sparkles', 14)} 今日回顾</button>
                 </section>
               </div>

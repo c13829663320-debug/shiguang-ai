@@ -90,6 +90,7 @@
         const filesPerRecord = recordCoverage ? Math.round(counts.total / recordCoverage * 10) / 10 : 0;
         const typeCount = Object.keys(counts).filter(key => key !== 'total' && counts[key] > 0).length;
         const monthFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).length;
+        const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
         // 仅列出有附件的类型，没有任何附件时给出占位提示。
         const sizeSummary = typePills
@@ -134,6 +135,7 @@
                   <div class="small muted" id="file-per-record">平均每条记忆 ${filesPerRecord} 份附件</div>
                   <div class="small muted" id="file-type-count">覆盖 ${typeCount} 种资料类型</div>
                   <div class="small muted" id="month-files-count">近 30 天新增 ${monthFiles} 份</div>
+                  <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
                 </div>
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
