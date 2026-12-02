@@ -384,6 +384,15 @@
           longestStreak = Math.max(longestStreak, streakRunning);
         });
         const dayCount = recordDayTimes.length;
+        const dayCounts = {};
+        allRecords.forEach(record => {
+          const date = new Date(Number(record.occurredAt));
+          const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+          dayCounts[key] = (dayCounts[key] || 0) + 1;
+        });
+        const topDayKey = Object.keys(dayCounts).sort((a, b) => dayCounts[b] - dayCounts[a])[0];
+        const topDayText = topDayKey ? (() => { const parts = topDayKey.split('-'); return `${Number(parts[1])} 月 ${Number(parts[2])} 日`; })() : '';
+        const topDayCount = topDayKey ? dayCounts[topDayKey] : 0;
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -414,6 +423,7 @@
                   </div>
                   <div id="heatmap-root"></div>
                   <p class="muted small" id="heatmap-streak-note" style="margin-top:12px">历史最长连续 ${longestStreak} 天记录 · 共 ${dayCount} 天有记录</p>
+                  <p class="muted small" id="top-day-insight">${topDayKey ? `记录最多的一天：${topDayText}（${topDayCount} 条）` : '记录还不多，热力图会慢慢亮起来'}</p>
                 </section>
 
                 <section class="card insight-card section">
