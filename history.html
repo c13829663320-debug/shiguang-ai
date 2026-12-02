@@ -319,6 +319,7 @@
         const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthAvgAttachment = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
         const monthPinnedAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
         const monthUnpinnedAttachments = Math.max(monthAttachments - monthPinnedAttachments, 0);
         const monthAttachmentRecordShare = monthTotal ? Math.round(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length / monthTotal * 100) : 0;
@@ -377,6 +378,7 @@
               <span class="muted small" id="calendar-weekday-share">工作日占比 ${monthWeekdayShare}%</span>
               <span class="muted small" id="calendar-blank-days">本月留白 ${monthBlankDays} 天</span>
               <span class="muted small" id="calendar-avg-attachment">平均每条 ${monthAvgAttachments} 份附件</span>
+              <span class="muted small" id="calendar-month-avg-attachment">本月平均附件 ${monthAvgAttachment} 份</span>
               <span class="muted small" id="calendar-attachment-record-share">附件记录占比 ${monthAttachmentRecordShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
