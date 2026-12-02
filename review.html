@@ -17,7 +17,7 @@
 <body>
   <div id="app"></div>
 
-  <script src="mock.js?v=25"></script>
+  <script src="mock.js?v=26"></script>
   <script src="api.js?v=20"></script>
   <script src="components.js?v=31"></script>
   <script>
@@ -194,6 +194,21 @@
         app.querySelectorAll('[data-week]').forEach(btn => {
           btn.onclick = () => { offset = Number(btn.dataset.week); load(); };
         });
+        app.querySelectorAll('[data-delete-review]').forEach(btn => {
+          btn.onclick = () => {
+            const saved = MemoryStore.listReviews().find(item => item.id === btn.dataset.deleteReview);
+            showConfirm({
+              title: '删除这份复盘？',
+              message: saved ? `将删除 ${fmtMD(saved.weekStart)} – ${fmtMD(saved.weekEnd)} 的已保存复盘，记忆本身不会被删除。` : '删除后不可恢复。',
+              confirmText: '删除复盘',
+              onConfirm: () => {
+                MemoryStore.deleteReview(btn.dataset.deleteReview);
+                showToast('复盘已删除', 'success');
+                render();
+              }
+            });
+          };
+        });
       }
 
       function reviewSection(title, kicker, items) {
@@ -218,6 +233,7 @@
               <p class="small soft" style="margin-top:4px">${SG.esc(savedReview.summary.slice(0, 120))}${savedReview.summary.length > 120 ? '…' : ''}</p>
             </div>
             ${diff >= 0 && diff <= 52 ? `<button class="btn btn-secondary btn-sm" data-week="${diff}">${getIcon('clock', 14)} 查看该周</button>` : ''}
+            <button class="btn btn-ghost btn-icon btn-sm" data-delete-review="${savedReview.id}" title="删除这份复盘" aria-label="删除 ${fmtMD(savedReview.weekStart)} – ${fmtMD(savedReview.weekEnd)} 的复盘">${getIcon('trash', 14)}</button>
           </div>`;
         }).join('')}</div>`;
       }

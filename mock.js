@@ -547,6 +547,7 @@
       persist(); return clone(review);
     },
     listReviews() { return clone(db.reviews.sort((a, b) => b.weekStart - a.weekStart)); },
+    deleteReview(id) { db.reviews = db.reviews.filter(item => item.id !== id); persist(); },
     saveChat(chat) { db.chats.unshift({ ...chat, id: uid('chat'), createdAt: Date.now() }); db.chats = db.chats.slice(0, 50); persist(); },
     chats() { return clone(db.chats); },
     clearChats() { db.chats = []; persist(); },
