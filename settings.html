@@ -206,6 +206,7 @@
           const weekNew = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= Date.now() - 7 * 86400000).length;
           const weekWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= Date.now() - 7 * 86400000).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const totalWords = MemoryStore.listRecords().reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const avgWords = overview.records ? Math.round(totalWords / overview.records) : 0;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -224,6 +225,7 @@
               <span class="badge" id="week-new-badge">${getIcon('plus', 13)} 近 7 天新增 ${weekNew} 条</span>
               <span class="badge" id="week-words-badge">${getIcon('edit', 13)} 近 7 天 ${weekWords} 字</span>
               <span class="badge" id="total-words-badge">${getIcon('edit', 13)} 共 ${totalWords} 字</span>
+              <span class="badge" id="avg-words-badge">${getIcon('edit', 13)} 平均每条 ${avgWords} 字</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
