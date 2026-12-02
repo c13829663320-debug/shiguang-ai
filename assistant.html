@@ -216,6 +216,8 @@
           const weekTagCount = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const weekPinned = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && record.pinned).length;
           const weekMoods = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
+          const monthBegin = new Date(); monthBegin.setDate(1); monthBegin.setHours(0, 0, 0, 0);
+          const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const days = new Set(records.map(record => {
             const date = new Date(record.occurredAt);
             return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
@@ -240,6 +242,7 @@
                 <div class="small muted" id="chat-empty-week-tags">${getIcon('sparkles', 13)} 本周覆盖 ${weekTagCount} 个标签</div>
                 <div class="small muted" id="chat-empty-week-pinned">${getIcon('pin', 13)} 本周置顶 ${weekPinned} 条</div>
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
+                <div class="small muted" id="chat-empty-month-count">${getIcon('calendar', 13)} 本月新增 ${monthCount} 条</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
                   <a class="btn btn-ghost btn-sm" href="history.html">${getIcon('calendar', 13)} 去时光轴看看</a>
                   <button class="btn btn-ghost btn-sm" type="button" id="ask-recent">${getIcon('sparkles', 13)} 问我最近的记录</button>

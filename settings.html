@@ -215,6 +215,7 @@
           const pinnedTotal = MemoryStore.listRecords().filter(record => record.pinned).length;
           const tagTotal = new Set(MemoryStore.listRecords().flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           const monthPinned = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).length;
+          const monthTags = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).flatMap(record => Array.isArray(record.tags) ? record.tags : []).map(tag => String(tag).trim()).filter(Boolean)).size;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -241,6 +242,7 @@
               <span class="badge" id="pinned-total-badge">${getIcon('pin', 13)} 置顶 ${pinnedTotal} 条</span>
               <span class="badge" id="tag-total-badge">${getIcon('sparkles', 13)} 标签 ${tagTotal} 个</span>
               <span class="badge" id="month-pinned-badge">${getIcon('pin', 13)} 本月置顶 ${monthPinned} 条</span>
+              <span class="badge" id="month-tags-badge">${getIcon('sparkles', 13)} 本月覆盖 ${monthTags} 个标签</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
