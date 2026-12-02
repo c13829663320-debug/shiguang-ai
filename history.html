@@ -150,7 +150,7 @@
                   <button class="pill ${state.attach ? 'active' : ''}" data-type="__attach">${getIcon('file', 13)} 有附件</button>
                 </div>
                 <select class="select" id="history-order" aria-label="记忆排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
-                  ${[['newest', '最新优先'], ['oldest', '最早优先']].map(([value, label]) => `<option value="${value}" ${state.order === value ? 'selected' : ''}>${label}</option>`).join('')}
+                  ${[['newest', '最新优先'], ['oldest', '最早优先'], ['longest', '字数最多']].map(([value, label]) => `<option value="${value}" ${state.order === value ? 'selected' : ''}>${label}</option>`).join('')}
                 </select>
                 <div class="row" id="clear-filters-slot"></div>
               </div>
@@ -206,7 +206,7 @@
           else state.type = btn.dataset.type;
           render();
         });
-        // 切换排序：仅改变无关键词时的日期排序方向，直接重绘列表
+        // 切换排序：改变无关键词时的排列方式（最新/最早/字数），直接重绘列表
         document.getElementById('history-order').addEventListener('change', event => {
           state.order = event.target.value;
           renderList();
@@ -353,11 +353,13 @@
 
       function sortedRecords() {
         const query = state.query.trim();
-        // 有关键词时按相关度排序；无关键词时置顶优先，再按用户选择的顺序（最新/最早）排列
+        // 有关键词时按相关度排序；无关键词时置顶优先，再按用户选择的顺序（最新/最早/字数最多）排列
         return filtered().slice().sort((a, b) =>
           (query ? relevance(b) - relevance(a) : 0) ||
           Number(b.pinned) - Number(a.pinned) ||
-          (state.order === 'oldest' ? a.occurredAt - b.occurredAt : b.occurredAt - a.occurredAt));
+          (state.order === 'longest'
+            ? (String(b.content || '').trim().length - String(a.content || '').trim().length || b.occurredAt - a.occurredAt)
+            : state.order === 'oldest' ? a.occurredAt - b.occurredAt : b.occurredAt - a.occurredAt));
       }
 
       function suggestKeywords(limit = 6) {
@@ -383,12 +385,12 @@
           <div class="section-head" style="margin-bottom:20px">
             <div><div class="section-kicker">${query ? 'SEARCH RESULTS' : 'TIMELINE'}</div><h2 class="section-title">${query ? `找到 ${records.length} 条相关记忆` : `共 ${records.length} 条记忆`}<span class="muted small" style="font-weight:400"> · ${wordTotal} 字</span></h2></div>
             <div class="row wrap">
-              ${query ? `<span class="muted small">按相关度排序</span>` : ''}
+              ${query ? `<span class="muted small">按相关度排序</span>` : state.order === 'longest' ? `<span class="muted small">按字数排序</span>` : ''}
               ${state.day ? `<button class="btn btn-ghost btn-sm" id="clear-day-inline">${getIcon('x', 13)} ${SG.formatDate(state.day)}</button>` : ''}
               <button class="btn btn-secondary btn-sm" id="toggle-select">${getIcon('check', 13)} ${selecting ? '退出批量' : '批量管理'}</button>
             </div>
           </div>
-          ${query ? `<div class="search-results">${records.map(item => recordItem(item, true)).join('')}</div>` : `<div class="timeline">${buildTimeline(records)}</div>`}` :
+          ${query || state.order === 'longest' ? `<div class="search-results">${records.map(item => recordItem(item, true)).join('')}</div>` : `<div class="timeline">${buildTimeline(records)}</div>`}` :
           renderEmptyState({
             icon: 'search',
             title: query ? `没有找到「${query}」` : '没有匹配的记忆',
