@@ -370,6 +370,9 @@
         const monthCompareText = lastMonthCount
           ? `本月 ${thisMonthCount} 条，较上月 ${monthDiff > 0 ? '+' : ''}${monthDiff} 条`
           : `本月 ${thisMonthCount} 条，上月暂无记录`;
+        const weekStart = new Date(); weekStart.setHours(0, 0, 0, 0);
+        weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+        const thisWeekCount = allRecords.filter(record => Number(record.occurredAt) >= weekStart.getTime()).length;
         // 历史最长连续记录：按天去重后升序，相邻日期相差 86400000 毫秒视为连续
         const recordDayTimes = Array.from(new Set(allRecords.map(record => {
           const date = new Date(Number(record.occurredAt)); date.setHours(0, 0, 0, 0);
@@ -402,7 +405,7 @@
                   <div class="card stat-card"><span class="stat-icon">${getIcon('refresh', 20)}</span><div class="stat-body"><div class="stat-label">平均每周</div><div class="stat-value">${data.averagePerWeek}</div><div class="stat-note">条持续发生的记录</div></div></div>
                 </div>
 
-                <div class="insight-strip" id="insight-strip">${getIcon('sparkles', 16)}<span>累计写下 <strong>${totalWords} 字</strong>，平均每条 <strong id="avg-words-insight">${avgWordsPerRecord} 字</strong>，你最常记录的主题是 <strong>「${SG.esc(data.topTag?.name || '日常')}」</strong>（${data.topTag?.count || 0} 次），高频心情是 <strong>「${SG.esc(data.topMood?.name || '平静')}」</strong>，记录最集中的时段是 <strong>「${data.peakPeriod.label}」</strong>。</span></div>
+                <div class="insight-strip" id="insight-strip">${getIcon('sparkles', 16)}<span>累计写下 <strong>${totalWords} 字</strong>，平均每条 <strong id="avg-words-insight">${avgWordsPerRecord} 字</strong>，本周已记录 <strong id="week-count-insight">${thisWeekCount} 条</strong>，你最常记录的主题是 <strong>「${SG.esc(data.topTag?.name || '日常')}」</strong>（${data.topTag?.count || 0} 次），高频心情是 <strong>「${SG.esc(data.topMood?.name || '平静')}」</strong>，记录最集中的时段是 <strong>「${data.peakPeriod.label}」</strong>。</span></div>
 
                 <section class="card insight-card section">
                   <div class="section-head">
