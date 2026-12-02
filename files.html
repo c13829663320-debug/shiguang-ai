@@ -124,6 +124,7 @@
         const monthVideos = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'video').length;
         const monthVideoShare = monthFiles ? Math.round(monthVideos / monthFiles * 100) : 0;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
+        const orphanFilesShare = counts.total ? Math.round(orphanFiles / counts.total * 100) : 0;
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
         const audioFiles = Number(counts.audio || 0);
@@ -182,6 +183,7 @@
                   <div class="small muted" id="month-files-weekend-share">近 30 天周末上传占比 ${monthWeekendShare}%</div>
                   <div class="small muted" id="week-files-count">本周新增 ${recentCount} 份</div>
                   <div class="small muted" id="orphan-files-count">未关联记忆 ${orphanFiles} 份</div>
+                  <div class="small muted" id="orphan-files-share">未关联占比 ${orphanFilesShare}%</div>
                   <div class="small muted" id="month-files-share">近 30 天占 ${monthShare}%</div>
                   <div class="small muted" id="month-files-size">近 30 天体积 ${SG.fileSize(monthSize)}</div>
                   <div class="small muted" id="month-files-size-share">近 30 天体积占比 ${monthSizeShare}%</div>
