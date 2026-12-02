@@ -343,6 +343,7 @@
         const monthBlankDays = data.daysInMonth - recordedDays;
         const monthActiveDayCount = Math.max(data.daysInMonth - monthBlankDays, 0);
         const monthActiveDayWordAvg = monthActiveDayCount ? Math.round(monthWords / monthActiveDayCount) : 0;
+        const monthBlankDaysShare = data.daysInMonth ? Math.round(monthBlankDays / data.daysInMonth * 100) : 0;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -405,6 +406,7 @@
               <span class="muted small" id="calendar-weekend-share">周末占比 ${monthWeekendShare}%</span>
               <span class="muted small" id="calendar-weekday-share">工作日占比 ${monthWeekdayShare}%</span>
               <span class="muted small" id="calendar-blank-days">本月留白 ${monthBlankDays} 天</span>
+              <span class="muted small" id="calendar-blank-days-share">空白天数占比 ${monthBlankDaysShare}%</span>
               <span class="muted small" id="calendar-avg-attachment">平均每条 ${monthAvgAttachments} 份附件</span>
               <span class="muted small" id="calendar-month-avg-attachment">本月平均附件 ${monthAvgAttachment} 份</span>
               <span class="muted small" id="calendar-attachment-record-share">附件记录占比 ${monthAttachmentRecordShare}%</span>

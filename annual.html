@@ -195,6 +195,7 @@
         const yearWeekendShare = yearRecords.length ? Math.round(yearWeekend / yearRecords.length * 100) : 0;
         const yearWeekendWords = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day === 0 || day === 6; }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearWeekendAvgWords = yearWeekend ? Math.round(yearWeekendWords / yearWeekend) : 0;
+        const yearWeekendWordShare = yearWordTotal ? Math.round(yearWeekendWords / yearWordTotal * 100) : 0;
         const yearWeekdayShare = yearRecords.length ? Math.round(yearWeekday / yearRecords.length * 100) : 0;
         const yearWeekdayWords = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day >= 1 && day <= 5; }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearWeekdayAvgWords = yearWeekday ? Math.round(yearWeekdayWords / yearWeekday) : 0;
@@ -270,6 +271,7 @@
                   <p class="muted small" id="year-weekend-count">年度周末 ${yearWeekend} 条</p>
                   <p class="muted small" id="year-weekend-share">年度周末占比 ${yearWeekendShare}%</p>
                   <p class="muted small" id="year-weekend-words">年度周末 ${yearWeekendWords} 字</p>
+                  <p class="muted small" id="year-weekend-word-share">周末字数占比 ${yearWeekendWordShare}%</p>
                   <p class="muted small" id="year-weekend-avg-words">周末日均 ${yearWeekendAvgWords} 字</p>
                   <p class="muted small" id="year-weekday-avg-words">工作日日均 ${yearWeekdayAvgWords} 字</p>
                   <p class="muted small" id="year-avg-words">年度平均每条 ${yearAvgRecordWords} 字</p>
