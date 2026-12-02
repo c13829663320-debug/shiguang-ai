@@ -124,6 +124,7 @@
                 <select class="select" id="file-sort" aria-label="资料排序" style="width:auto; min-height:38px; padding-top:6px; padding-bottom:6px">
                   ${[['newest', '最新添加'], ['oldest', '最早添加'], ['largest', '体积最大'], ['name', '名称排序']].map(([value, label]) => `<option value="${value}" ${state.sort === value ? 'selected' : ''}>${label}</option>`).join('')}
                 </select>
+                <button class="btn btn-ghost btn-sm" id="clear-file-filters" type="button" ${state.type || state.query.trim() ? '' : 'hidden'}>${getIcon('refresh', 13)} 清除筛选</button>
                 <div style="flex:1"></div>
                 <div style="min-width:200px; max-width:280px; flex:1">
                   <div class="row spread small muted" style="margin-bottom:5px"><span>本地存储 ${SG.fileSize(used)}</span><span>上限约 5MB</span></div>
@@ -191,6 +192,14 @@
         document.getElementById('file-sort').addEventListener('change', event => {
           state.sort = event.target.value; renderResults();
         });
+        document.getElementById('clear-file-filters').addEventListener('click', () => {
+          state.type = ''; state.query = ''; state.sort = 'newest';
+          const search = document.getElementById('file-search');
+          if (search) search.value = '';
+          const sort = document.getElementById('file-sort');
+          if (sort) sort.value = 'newest';
+          renderResults();
+        });
         document.getElementById('export-files').onclick = () => {
           const files = shown();
           if (!files.length) { showToast('当前筛选下还没有可导出的资料。', 'info'); return; }
@@ -257,6 +266,9 @@
         if (sort) sort.value = state.sort;
         const summary = document.getElementById('filter-summary');
         if (summary) summary.textContent = filterSummaryHTML();
+        // 清除筛选按钮只在存在类型或关键词筛选时出现，排序不算筛选。
+        const clearBtn = document.getElementById('clear-file-filters');
+        if (clearBtn) clearBtn.hidden = !(state.type || state.query.trim());
         // 局部重绘时同步最近上传文案，保证上传/删除后与完整渲染一致。
         const latest = document.getElementById('latest-upload');
         if (latest) latest.textContent = latestUploadText();

@@ -177,6 +177,10 @@
                 ${[[0.9, '紧凑'], [1, '标准'], [1.15, '宽松']].map(([value, label]) => `<button class="btn btn-sm ${Number(settings.readingScale) === value ? 'btn-dark' : 'btn-secondary'}" data-reading-scale="${value}" aria-pressed="${Number(settings.readingScale) === value}">${label}</button>`).join('')}
               </div>
             </div>
+            <div style="margin:-4px 0 18px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,253,250,.5)">
+              <div class="muted small" style="margin-bottom:6px">字号预览</div>
+              <p id="reading-preview" style="margin:0;font-size:${(1.02 * Number(settings.readingScale || 1)).toFixed(2)}rem;line-height:1.8">记录，是对时间最温柔的抵抗。</p>
+            </div>
             <div class="setting-row">
               <div><div class="setting-name">夜间模式</div><div class="setting-note">深色纸感主题，夜间查看更柔和。</div></div>
               <button type="button" class="switch ${settings.theme === 'dark' ? 'active' : ''}" data-theme-toggle role="switch" aria-checked="${settings.theme === 'dark'}" aria-label="夜间模式"></button>
