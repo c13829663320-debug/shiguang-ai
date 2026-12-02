@@ -101,6 +101,7 @@
         const monthTypeCount = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.type)).size;
         const monthImages = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'image').length;
         const monthAudios = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'audio').length;
+        const monthAudioShare = monthFiles ? Math.round(monthAudios / monthFiles * 100) : 0;
         const monthVideos = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'video').length;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
@@ -164,6 +165,7 @@
                   <div class="small muted" id="month-files-link">近 30 天链接 ${monthLinks} 份</div>
                   <div class="small muted" id="month-files-link-share">近 30 天链接占比 ${monthLinkShare}%</div>
                   <div class="small muted" id="month-files-type-count">近 30 天覆盖 ${monthTypeCount} 类文件</div>
+                  <div class="small muted" id="month-files-audio-share">近 30 天语音占比 ${monthAudioShare}%</div>
                   <div class="small muted" id="month-files-image">近 30 天图片 ${monthImages} 份</div>
                   <div class="small muted" id="month-files-audio">近 30 天语音 ${monthAudios} 份</div>
                   <div class="small muted" id="month-files-video">近 30 天视频 ${monthVideos} 份</div>
