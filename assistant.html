@@ -49,6 +49,11 @@
 
       function render() {
         const settings = MemoryStore.settings();
+        const basePrompts = ['这周我做了什么？', '我最近的心情怎么样？', '关于英语学习我留下过哪些记录？', '帮我回顾一下工作的进展'];
+        const topTag = MemoryStore.tags()[0];
+        const prompts = topTag && topTag.count > 0
+          ? [...basePrompts, `关于「${topTag.name}」，我留下过哪些记录？`]
+          : basePrompts;
         app.innerHTML = `
           ${renderSidebar('assistant')}
           <main class="app-main">
@@ -86,7 +91,7 @@
                     <div class="section-kicker">TRY ASKING</div>
                     <div class="section-title" style="font-size:17px; margin-bottom:12px">可以这样问</div>
                     <div class="prompt-list" id="prompt-list">
-                      ${['这周我做了什么？', '我最近的心情怎么样？', '关于英语学习我留下过哪些记录？', '帮我回顾一下工作的进展'].map(q => `<button class="prompt-card" data-q="${SG.esc(q)}">${getIcon('sparkles', 14)} ${SG.esc(q)}</button>`).join('')}
+                      ${prompts.map(q => `<button class="prompt-card" data-q="${SG.esc(q)}">${getIcon('sparkles', 14)} ${SG.esc(q)}</button>`).join('')}
                     </div>
                   </div>
                   <div class="card card-padded">

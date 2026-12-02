@@ -24,6 +24,8 @@
     (function () {
       const app = document.getElementById('app');
       const state = { type: '', query: '', sort: 'newest' };
+      // 全局快捷键只需绑定一次，避免 render 重复注册导致回调叠加。
+      let shortcutBound = false;
 
       const SORTERS = {
         newest: (a, b) => (Number(b.uploadedAt) || 0) - (Number(a.uploadedAt) || 0),
@@ -156,6 +158,35 @@
         document.getElementById('file-search').addEventListener('input', debounce(event => {
           state.query = event.target.value; renderResults();
         }, 180));
+        // 键盘快捷键：/ 聚焦搜索框，Escape 清空搜索并保持页面状态。
+        if (!shortcutBound) {
+          shortcutBound = true;
+          document.addEventListener('keydown', event => {
+            const target = event.target;
+            const tag = target && target.tagName;
+            const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(target && target.isContentEditable);
+            if (event.key === '/' && !typing) {
+              const search = document.getElementById('file-search');
+              if (!search) return;
+              event.preventDefault();
+              search.focus();
+              search.select();
+              return;
+            }
+            if (event.key === 'Escape') {
+              const search = document.getElementById('file-search');
+              if (!search) return;
+              if (search.value || state.query) {
+                search.value = '';
+                state.query = '';
+                renderResults();
+                search.focus();
+              } else {
+                search.blur();
+              }
+            }
+          });
+        }
         document.getElementById('file-sort').addEventListener('change', event => {
           state.sort = event.target.value; renderResults();
         });

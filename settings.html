@@ -215,6 +215,10 @@
               <span class="badge">${getIcon('sparkles', 13)} 对话 ${overview.chats} 段</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
+            <div class="row wrap" style="margin:0 0 4px">
+              <button class="btn btn-ghost btn-sm" id="check-data" type="button">${getIcon('shield', 13)} 数据自检</button>
+              <span class="muted small" id="data-check" style="margin-left:4px"></span>
+            </div>
             <div class="row wrap" style="margin:10px 0 4px">
               <button class="btn btn-secondary" id="import-merge">${getIcon('upload', 15)} 导入（合并）</button>
               <button class="btn btn-secondary" id="import-replace">${getIcon('upload', 15)} 导入（覆盖）</button>
@@ -569,6 +573,29 @@
           const ok = await SG.copyText(dataSummaryText());
           if (ok) showToast('数据摘要已复制', 'success');
           else showToast('复制失败，请手动选择文字。', 'error');
+        });
+        on('check-data', () => {
+          const records = MemoryStore.listRecords();
+          const total = records.length;
+          const bad = records.filter(record => {
+            if (!record || !record.id) return true;
+            if (Number.isNaN(new Date(record.occurredAt).getTime())) return true;
+            return !String(record.content || '').trim() && !String(record.title || '').trim();
+          }).length;
+          let storageOk = true;
+          try {
+            localStorage.setItem('shiguang:self-check', '1');
+            localStorage.removeItem('shiguang:self-check');
+          } catch (error) {
+            storageOk = false;
+          }
+          const parts = [`检查完成：${total} 条记忆，${bad} 条异常`];
+          parts.push(storageOk ? '本地存储可用' : '本地存储不可用');
+          if (bad > 0) parts.push('建议先导出备份');
+          const text = parts.join(' · ');
+          const el = document.getElementById('data-check');
+          if (el) el.textContent = text;
+          showToast(bad > 0 ? text : '数据检查通过，本地记忆完整', bad > 0 ? 'error' : 'success');
         });
         on('export-json', () => {
           SG.download(`拾光AI-备份-${new Date().toISOString().slice(0, 10)}.json`, MemoryStore.exportJSON());

@@ -92,6 +92,11 @@
         const now = new Date();
         const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
         const todayCount = records.filter(r => r.occurredAt >= todayStart.getTime()).length;
+        const weekStart = new Date(); weekStart.setHours(0, 0, 0, 0);
+        weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+        const weekWords = records
+          .filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000)
+          .reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const quote = QUOTES[now.getDate() % QUOTES.length];
         const topTag = stats.tags[0];
         const topMood = MemoryStore.moods()[0];
@@ -155,7 +160,7 @@
 
               <div class="grid-4 stat-row">
                 <a class="card stat-card tone-coral" href="history.html"><span class="stat-icon">${getIcon('book', 19)}</span><div class="stat-body"><div class="stat-label">记忆总数</div><div class="stat-value">${stats.total}</div><div class="stat-note">条被保存的时光</div></div></a>
-                <a class="card stat-card tone-gold" href="history.html"><span class="stat-icon">${getIcon('calendar', 19)}</span><div class="stat-body"><div class="stat-label">本周新增</div><div class="stat-value">${stats.week}</div><div class="stat-note">条新鲜的记录</div></div></a>
+                <a class="card stat-card tone-gold" href="history.html"><span class="stat-icon">${getIcon('calendar', 19)}</span><div class="stat-body"><div class="stat-label">本周新增</div><div class="stat-value">${stats.week}</div><div class="stat-note">${weekWords > 0 ? `共 ${weekWords} 字的新鲜记录` : '条新鲜的记录'}</div></div></a>
                 <a class="card stat-card tone-teal" href="review.html"><span class="stat-icon">${getIcon('refresh', 19)}</span><div class="stat-body"><div class="stat-label">连续记录</div><div class="stat-value">${stats.streak}</div><div class="stat-note">天不断更的坚持</div></div></a>
                 <a class="card stat-card tone-ink" href="files.html"><span class="stat-icon">${getIcon('folder', 19)}</span><div class="stat-body"><div class="stat-label">附件资料</div><div class="stat-value">${stats.attachments}</div><div class="stat-note">份收藏的凭证</div></div></a>
               </div>
