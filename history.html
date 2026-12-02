@@ -314,6 +314,7 @@
         const monthWeekdayWordShare = monthWords ? Math.round(monthWeekdayWords / monthWords * 100) : 0;
         const monthLongestWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const monthLongestShare = monthWords ? Math.round(monthLongestWords / monthWords * 100) : 0;
+        const monthShortestWords = monthTotal ? MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((min, r) => Math.min(min, String(r.content || '').trim().length), Infinity) : 0;
         const activeDayWords = recordedDays ? Math.round(monthWords / recordedDays) : 0;
         const monthAvgWords = monthTotal ? Math.round(monthWords / monthTotal) : 0;
         const monthPinnedWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -354,6 +355,7 @@
               <span class="muted small" id="calendar-tag-count">覆盖 ${monthTags.size} 个标签</span>
               <span class="muted small" id="calendar-month-tag-total">本月标签总数 ${monthTagTotal} 个</span>
               <span class="muted small" id="calendar-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</span>
+              <span class="muted small" id="calendar-shortest-words">最短 ${monthShortestWords} 字</span>
               <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>
               <span class="muted small" id="calendar-pinned-share">置顶占比 ${monthPinnedShare}%</span>
