@@ -326,6 +326,7 @@
         const monthPinnedAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
         const monthUnpinnedAttachments = Math.max(monthAttachments - monthPinnedAttachments, 0);
         const monthAttachmentRecordShare = monthTotal ? Math.round(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length / monthTotal * 100) : 0;
+        const monthAttachmentRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length;
         const monthAvgAttachments = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
         const monthBlankDays = data.daysInMonth - recordedDays;
         const today = new Date();
@@ -385,6 +386,7 @@
               <span class="muted small" id="calendar-avg-attachment">平均每条 ${monthAvgAttachments} 份附件</span>
               <span class="muted small" id="calendar-month-avg-attachment">本月平均附件 ${monthAvgAttachment} 份</span>
               <span class="muted small" id="calendar-attachment-record-share">附件记录占比 ${monthAttachmentRecordShare}%</span>
+              <span class="muted small" id="calendar-month-attachment-records">本月附件记录 ${monthAttachmentRecords} 条</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

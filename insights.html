@@ -425,6 +425,7 @@
         const monthDailyWordsInsight = monthActiveDayCount ? Math.round(monthWordsInsight / monthActiveDayCount) : 0;
         const monthUnpinnedWordShareInsight = monthWordsInsight ? Math.round(monthUnpinnedWordsInsight / monthWordsInsight * 100) : 0;
         const monthAttachmentInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+        const monthPinnedAttachmentShareInsight = monthAttachmentInsight ? Math.round(monthPinnedAttachmentInsight / monthAttachmentInsight * 100) : 0;
         const monthAttachmentAvgInsight = monthRecordCountInsight ? Math.round(monthAttachmentInsight / monthRecordCountInsight * 10) / 10 : 0;
         const monthAttachmentRecordShareInsight = monthRecordCountInsight ? Math.round(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthRecordCountInsight * 100) : 0;
         const monthMultiTagInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
@@ -482,6 +483,7 @@
                   <p class="muted small" id="month-pinned-words-insight">本月置顶 ${monthPinnedWordsInsight} 字</p>
                   <p class="muted small" id="month-unpinned-words-insight">本月非置顶 ${monthUnpinnedWordsInsight} 字</p>
                   <p class="muted small" id="month-pinned-attachment-insight">本月置顶附件 ${monthPinnedAttachmentInsight} 份</p>
+                  <p class="muted small" id="month-pinned-attachment-share-insight">本月置顶附件占比 ${monthPinnedAttachmentShareInsight}%</p>
                   <p class="muted small" id="month-weekend-insight">本月周末 ${monthWeekendInsight} 条</p>
                   <p class="muted small" id="month-weekend-share-insight">本月周末占比 ${monthWeekendShareInsight}%</p>
                   <p class="muted small" id="month-weekday-insight">本月工作日 ${monthWeekdayInsight} 条</p>
