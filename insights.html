@@ -423,6 +423,8 @@
         const monthAttachmentRecordShareInsight = monthRecordCountInsight ? Math.round(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthRecordCountInsight * 100) : 0;
         const monthMultiTagInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
         const monthMultiTagShareInsight = monthRecordCountInsight ? Math.round(monthMultiTagInsight / monthRecordCountInsight * 100) : 0;
+        const monthTagTotal = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0);
+        const monthTagDensity = monthRecordCountInsight ? Math.round(monthTagTotal / monthRecordCountInsight * 10) / 10 : 0;
         const monthMoodInsight = new Set(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
@@ -483,6 +485,7 @@
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>
                   <p class="muted small" id="month-multi-tag-share-insight">本月多标签占比 ${monthMultiTagShareInsight}%</p>
+                  <p class="muted small" id="month-tag-density-insight">本月标签密度 ${monthTagDensity} 个/条</p>
                 </section>
 
                 <section class="card insight-card section">

@@ -158,6 +158,7 @@
         const yearMoods = new Set(MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year).map(record => String(record.mood || '').trim()).filter(Boolean));
         const yearPinned = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year && record.pinned).length;
         const yearRecords = MemoryStore.listRecords().filter(record => new Date(Number(record.occurredAt)).getFullYear() === data.year);
+        const yearUnpinned = Math.max(yearRecords.length - yearPinned, 0);
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const yearAttachmentRecords = yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
         const yearAttachmentRecordShare = yearRecords.length ? Math.round(yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length / yearRecords.length * 100) : 0;
@@ -260,6 +261,7 @@
                     ${data.months.map(month => `<div class="bar-column"><span class="bar-value">${month.count}</span><span class="bar" style="height:${Math.max(4, Math.round(month.count / monthMax * 110))}px"></span><span class="bar-label">${month.month}月</span></div>`).join('')}
                   </div>
                   <p class="muted small" id="year-quiet-month" style="margin-top:12px">${quietestMonth ? `最安静：${quietestMonth.month} 月（${quietestMonth.count} 条）` : '今年还没有记录'}${emptyMonths ? ` · ${emptyMonths} 个月留白` : ' · 每个月都有记录'}</p>
+                  <div class="small muted" id="year-unpinned-count">全年非置顶 ${yearUnpinned} 条</div>
                 </section>
 
                 <div class="insights-grid section">
