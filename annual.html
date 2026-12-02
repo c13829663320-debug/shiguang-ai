@@ -26,6 +26,47 @@
       const years = MemoryStore.years();
       const state = { year: years[0] || new Date().getFullYear() };
 
+      // 组装可导出的年度回顾 Markdown：概览、月度轨迹、关键词、心情与代表记忆。
+      function annualMarkdown(data) {
+        const lines = [
+          `# 拾光AI · ${data.year} 年度回顾`,
+          '',
+          `> ${data.year} 年，你留下了 ${data.total} 条记忆。`,
+          '',
+          '## 年度概览',
+          '',
+          `- 记录条数：${data.total} 条`,
+          `- 记录天数：${data.activeDays} 天`,
+          `- 写下字数：${data.words} 字`,
+          `- 最长连续：${data.longestStreak} 天`,
+          `- 时间范围：${data.first ? `${SG.formatDate(data.first.occurredAt, false)} — ${SG.formatDate(data.last.occurredAt, false)}` : '—'}`,
+          `- 最丰盛月份：${data.busiestMonth.month} 月（${data.busiestMonth.count} 条）`,
+          '',
+          '## 月度轨迹',
+          '',
+          '| 月份 | 记录数 |',
+          '| --- | --- |',
+          ...data.months.map(month => `| ${month.month} 月 | ${month.count} |`),
+          '',
+          '## 年度关键词',
+          '',
+          ...(data.tags.length ? data.tags.slice(0, 8).map(tag => `- ${tag.name} · ${tag.count} 次`) : ['- 暂无标签']),
+          '',
+          '## 心情底色',
+          '',
+          ...(data.moods.length ? data.moods.slice(0, 8).map(mood => `- ${mood.name} · ${mood.count} 次`) : ['- 暂无心情记录'])
+        ];
+        if (data.highlights.length) {
+          lines.push('', '## 代表记忆', '');
+          data.highlights.forEach((record, index) => {
+            const excerpt = String(record.content || '这条记忆只有附件。').replace(/\s+/g, ' ').slice(0, 80);
+            lines.push(`${index + 1}. **${record.title}** · ${SG.formatDate(record.occurredAt, false)} · ${record.tags.join(' / ') || '无标签'}`, `   > ${excerpt}${String(record.content || '').length > 80 ? '…' : ''}`);
+          });
+        }
+        lines.push('', '---', '', `由拾光AI生成 · ${new Date().toISOString().slice(0, 10)}`);
+        return `${lines.join('\n')}\n`;
+      }
+
       function render() {
         const data = MemoryStore.annual(state.year);
         const monthMax = Math.max(...data.months.map(month => month.count), 1);
@@ -39,6 +80,7 @@
               actions: `
                 ${years.length > 1 ? `<select class="select annual-select" id="year-select" aria-label="选择年份">${years.map(year => `<option value="${year}" ${year === state.year ? 'selected' : ''}>${year} 年</option>`).join('')}</select>` : ''}
                 ${data.total ? `<button class="btn btn-secondary" id="annual-export">${getIcon('image', 16)}<span class="optional"> 年度长图</span></button>` : ''}
+                ${data.total ? `<button class="btn btn-secondary" id="annual-md">${getIcon('download', 16)}<span class="optional"> 导出 Markdown</span></button>` : ''}
                 <button class="btn btn-primary" data-action="new-record">${getIcon('plus', 16)} 记一笔</button>`
             })}
             <div class="page-content narrow">
@@ -115,6 +157,12 @@
         if (yearSelect) yearSelect.onchange = () => { state.year = Number(yearSelect.value); render(); };
         const exportBtn = document.getElementById('annual-export');
         if (exportBtn) exportBtn.onclick = () => openAnnualPoster(state.year);
+        const mdBtn = document.getElementById('annual-md');
+        if (mdBtn) mdBtn.onclick = () => {
+          const data = MemoryStore.annual(state.year);
+          SG.download(`拾光AI-年度回顾-${state.year}.md`, annualMarkdown(data), 'text/markdown;charset=utf-8');
+          showToast(`${state.year} 年度回顾已导出`, 'success');
+        };
         app.querySelectorAll('[data-record]').forEach(button => {
           button.onclick = () => openRecordDetail(button.dataset.record);
         });
