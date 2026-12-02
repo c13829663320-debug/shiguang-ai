@@ -166,6 +166,9 @@
             <div class="chat-avatar">${message.role === 'user' ? userAvatarHTML() : getIcon('sparkles', 15)}</div>
             <div style="min-width:0">
               <div class="chat-bubble">${message.role === 'user' ? SG.esc(message.content) : formatAnswer(message.content)}</div>
+              ${message.role === 'user' ? `<div class="row wrap" style="margin-top:8px; gap:6px; align-items:center">
+                <button class="btn btn-ghost btn-sm" type="button" data-copy-question="${index}">${getIcon('copy', 13)} 复制问题</button>
+              </div>` : ''}
               ${message.role === 'assistant' && message.sources && message.sources.length ? `
                 <div class="chat-sources">
                   <div class="small muted" style="margin-bottom:4px">依据的记忆：</div>
@@ -180,15 +183,18 @@
             </div>
           </div>`).join('') + (state.loading ? typingHTML() : '');
         box.scrollTop = box.scrollHeight;
-        // 复制回答：正文之外带上依据来源，方便粘贴到别处时仍可追溯。
-        box.querySelectorAll('[data-copy]').forEach(btn => {
+        // 复制问题/回答：回答额外带上依据来源，方便粘贴到别处时仍可追溯。
+        box.querySelectorAll('[data-copy], [data-copy-question]').forEach(btn => {
           btn.onclick = async () => {
-            const message = state.messages[Number(btn.dataset.copy)];
+            const isQuestion = btn.hasAttribute('data-copy-question');
+            const index = Number(isQuestion ? btn.dataset.copyQuestion : btn.dataset.copy);
+            const message = state.messages[index];
             if (!message) return;
             const sources = (message.sources || []).map(source => `《${source.title}》`).join('、');
-            const text = sources ? `${message.content}\n\n依据：${sources}` : message.content;
+            const text = !isQuestion && sources ? `${message.content}\n\n依据：${sources}` : message.content;
             const ok = await SG.copyText(text);
-            showToast(ok ? '回答已复制' : '复制失败，请手动选择文字。', ok ? 'success' : 'error');
+            const failText = '复制失败，请手动选择文字。';
+            showToast(ok ? (isQuestion ? '问题已复制' : '回答已复制') : failText, ok ? 'success' : 'error');
           };
         });
         box.querySelectorAll('[data-regenerate]').forEach(btn => {

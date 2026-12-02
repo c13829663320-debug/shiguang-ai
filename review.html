@@ -99,6 +99,12 @@
         loading = false; render();
       }
 
+      function persistReview() {
+        MemoryStore.saveReview({ ...review });
+        showToast('这份复盘已存入档案', 'success');
+        render();
+      }
+
       function render() {
         const { start, end } = MemoryStore.weekRange(offset);
         const records = MemoryStore.weekRecords(offset);
@@ -176,9 +182,17 @@
         });
         const saveButton = document.getElementById('save-review');
         if (saveButton && review) saveButton.onclick = () => {
-          MemoryStore.saveReview({ ...review });
-          showToast('这份复盘已存入档案', 'success');
-          render();
+          const exists = MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
+          if (exists) {
+            showConfirm({
+              title: '覆盖本周复盘？',
+              message: '这一周已经保存过复盘，继续会替换原来的快照。',
+              confirmText: '覆盖保存',
+              onConfirm: persistReview
+            });
+          } else {
+            persistReview();
+          }
         };
         const copyButton = document.getElementById('copy-review');
         if (copyButton && review) copyButton.onclick = async () => {

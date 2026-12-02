@@ -104,7 +104,7 @@
               <div class="field">
                 <label class="field-label" for="set-key">API 密钥</label>
                 <input class="input" id="set-key" type="password" value="${SG.esc(settings.apiKey)}" placeholder="sk-…">
-                <span class="field-hint">仅保存在此浏览器；导出备份时自动剔除。</span>
+                <span class="field-hint row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%"><span>仅保存在此浏览器；导出备份时自动剔除。</span><button type="button" id="toggle-key" class="btn btn-ghost btn-sm" aria-pressed="false">${getIcon('eye', 13)} 显示</button></span>
               </div>
               <div class="row wrap">
                 <button class="btn btn-primary" id="save-ai">${getIcon('check', 15)} 保存连接</button>
@@ -431,6 +431,17 @@
           refreshProfile(name);
           showToast('称呼已更新', 'success');
         });
+        const toggleKey = document.getElementById('toggle-key');
+        if (toggleKey) {
+          toggleKey.onclick = () => {
+            const input = document.getElementById('set-key');
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            toggleKey.innerHTML = `${getIcon('eye', 13)} ${show ? '隐藏' : '显示'}`;
+            toggleKey.setAttribute('aria-pressed', String(show));
+          };
+        }
         on('save-ai', () => {
           MemoryStore.updateSettings({
             apiEndpoint: document.getElementById('set-endpoint').value.trim(),

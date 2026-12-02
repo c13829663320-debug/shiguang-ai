@@ -27,6 +27,8 @@
       const STAR_COLORS = { text: '#7cc4ba', image: '#f0946f', audio: '#e3c27a', video: '#a9bd77', link: '#b3a3d4', document: '#cf9a7c' };
       const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日'];
       let graphTag = '';
+      let showAllTags = false;
+      const TAG_VISIBLE_COUNT = 8;
 
       function layoutGraph(nodes, links) {
         const W = 820; const H = 500;
@@ -163,6 +165,15 @@
           node.onclick = () => window.openRecordDetail(node.dataset.record);
           node.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.openRecordDetail(node.dataset.record); } };
         });
+      }
+
+      function renderTagBars(data) {
+        const maxTag = data.tags[0]?.count || 1;
+        const tags = showAllTags ? data.tags : data.tags.slice(0, TAG_VISIBLE_COUNT);
+        const bars = `<div class="tag-bars">${tags.map(tag => `<a class="tag-bar" href="history.html?tag=${encodeURIComponent(tag.name)}" title="查看「${SG.esc(tag.name)}」相关记忆"><span class="tag-bar-name">${SG.esc(tag.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(tag.count / maxTag * 100)}%"></i></span><span class="tag-bar-count">${tag.count}</span></a>`).join('')}</div>`;
+        if (data.tags.length <= TAG_VISIBLE_COUNT) return bars;
+        const label = showAllTags ? '收起标签' : `展开全部 ${data.tags.length} 个`;
+        return `${bars}<button class="btn btn-ghost btn-sm" id="toggle-insight-tags" type="button">${label}</button>`;
       }
 
       function donutGradient(types, total) {
@@ -302,7 +313,6 @@
         const data = MemoryStore.insights();
         const hasRecords = data.total > 0;
         const maxWeekday = Math.max(...data.weekday, 1);
-        const maxTag = data.tags[0]?.count || 1;
         const maxMood = data.moods[0]?.count || 1;
         const maxMonth = Math.max(...data.months.map(month => month.count), 1);
         const monthTotal = data.months.reduce((sum, month) => sum + month.count, 0);
@@ -352,7 +362,7 @@
                       <div><div class="section-kicker">TOPICS</div><h3 class="section-title">主题分布</h3></div>
                       <span class="section-note">点击标签查看记忆 · <button class="section-action" onclick="openTagManager()">管理</button></span>
                     </div>
-                    <div class="tag-bars">${data.tags.slice(0, 8).map(tag => `<a class="tag-bar" href="history.html?tag=${encodeURIComponent(tag.name)}" title="查看「${SG.esc(tag.name)}」相关记忆"><span class="tag-bar-name">${SG.esc(tag.name)}</span><span class="tag-bar-track"><i style="width:${Math.round(tag.count / maxTag * 100)}%"></i></span><span class="tag-bar-count">${tag.count}</span></a>`).join('')}</div>
+                    <div id="insight-tags-root">${renderTagBars(data)}</div>
                   </section>
                   <section class="card insight-card">
                     <div class="section-head">
@@ -415,6 +425,14 @@
           showToast('洞察已导出为 Markdown', 'success');
         });
       }
+
+      // 主题标签展开/收起只重绘标签区域，避免星图重排
+      app.addEventListener('click', event => {
+        if (!event.target.closest('#toggle-insight-tags')) return;
+        showAllTags = !showAllTags;
+        const root = document.getElementById('insight-tags-root');
+        if (root) root.innerHTML = renderTagBars(MemoryStore.insights());
+      });
 
       window.addEventListener('shiguang:change', render);
       render();
