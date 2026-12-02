@@ -31,6 +31,22 @@
       };
       const typingHTML = () => `<div class="chat-message"><div class="chat-avatar">${getIcon('sparkles', 15)}</div><div class="chat-bubble"><span class="typing"><i></i><i></i><i></i></span></div></div>`;
 
+      // 把当前对话整理为 Markdown，附带每条回答的依据来源。
+      function chatMarkdown() {
+        const now = new Date();
+        const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const questions = state.messages.filter(message => message.role === 'user').length;
+        const lines = ['# 拾光AI · 对话记录', '', `> 导出于 ${now.toLocaleString('zh-CN')} · 共 ${questions} 个问题`, ''];
+        state.messages.forEach(message => {
+          lines.push(message.role === 'user' ? '## 我' : '## 拾光AI', '', message.content, '');
+          if (message.role === 'assistant') {
+            const sources = (message.sources || []).map(source => `《${source.title}》`);
+            if (sources.length) lines.push(`依据：${sources.join('、')}`, '');
+          }
+        });
+        return { name: `拾光AI-对话-${stamp}.md`, content: `${lines.join('\n').trim()}\n` };
+      }
+
       function render() {
         const settings = MemoryStore.settings();
         app.innerHTML = `
@@ -39,6 +55,7 @@
             ${renderPageHeader({
               title: '记忆助手', subtitle: '只依据你保存的记录回答，不编造事实',
               actions: `
+                <button class="btn btn-secondary" id="export-chat" ${state.messages.length ? '' : 'disabled'}>${getIcon('download', 15)}<span class="optional"> 导出对话</span></button>
                 <button class="btn btn-secondary" id="clear-chat" ${state.messages.length ? '' : 'disabled'}>${getIcon('trash', 15)}<span class="optional"> 清空对话</span></button>
                 <a class="btn btn-secondary" href="settings.html">${getIcon('settings', 15)}<span class="optional"> AI 设置</span></a>
                 <span class="badge">${MemoryAPI.configured() ? `${getIcon('sparkles', 13)} AI 增强` : `${getIcon('shield', 13)} 本地检索`}</span>`
@@ -102,6 +119,13 @@
             }
           });
         };
+        const exportBtn = document.getElementById('export-chat');
+        if (exportBtn) exportBtn.onclick = () => {
+          if (!state.messages.length) { showToast('还没有可导出的对话。', 'info'); return; }
+          const file = chatMarkdown();
+          SG.download(file.name, file.content, 'text/markdown;charset=utf-8');
+          showToast('对话已导出', 'success');
+        };
         document.getElementById('ask-input').addEventListener('keydown', event => {
           if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); }
         });
@@ -131,6 +155,8 @@
         if (!box) return;
         const clearBtn = document.getElementById('clear-chat');
         if (clearBtn) clearBtn.disabled = !state.messages.length;
+        const exportBtn = document.getElementById('export-chat');
+        if (exportBtn) exportBtn.disabled = !state.messages.length;
         if (!state.messages.length) {
           box.innerHTML = `<div class="chat-empty">从右侧挑一个问题，或直接输入开始。<br>回答只会来自你保存过的记录。</div>`;
           return;
