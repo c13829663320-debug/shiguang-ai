@@ -359,6 +359,14 @@
           if (count > monthActiveWeekdayCount) { monthActiveWeekdayCount = count; monthActiveWeekdayIndex = index; }
         });
         const monthActiveWeekdayLabel = monthActiveWeekdayCount ? `周${'日一二三四五六'[monthActiveWeekdayIndex]}` : '—';
+        // 本月深夜记录：occurredAt 落在本月且本地时间 22:00–次日 05:59 的记录条数。
+        const monthNightRecords = MemoryStore.listRecords().filter(r => {
+          const ts = Number(r.occurredAt);
+          if (!(ts >= monthStartTs && ts < monthEndTs)) return false;
+          const hour = new Date(ts).getHours();
+          return hour >= 22 || hour < 6;
+        }).length;
+        const monthNightShare = monthTotal ? Math.round(monthNightRecords / monthTotal * 100) : 0;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -429,6 +437,7 @@
               <span class="muted small" id="calendar-attachment-record-share">附件记录占比 ${monthAttachmentRecordShare}%</span>
               <span class="muted small" id="calendar-month-attachment-records">本月附件记录 ${monthAttachmentRecords} 条</span>
               <span class="muted small" id="hist-active-weekday">最活跃星期 ${monthActiveWeekdayLabel} · ${monthActiveWeekdayCount} 条</span>
+              <span class="muted small" id="hist-night-records">本月深夜记录 ${monthNightRecords} 条 · 占 ${monthNightShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

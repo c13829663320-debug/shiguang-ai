@@ -447,6 +447,7 @@
         const monthMoodWordShareInsight = monthWordsInsight ? Math.round(monthMoodWordsInsight / monthWordsInsight * 100) : 0;
         const monthMoodShareInsight = monthRecordCountInsight ? Math.round(monthMoodRecordsInsight / monthRecordCountInsight * 100) : 0;
         const monthMoodRecordShareInsight = monthRecordCountInsight ? Math.round(monthMoodRecordsInsight / monthRecordCountInsight * 100) : 0;
+        const monthMaxTagsInsight = allRecords.reduce((max, record) => Number(record.occurredAt) >= monthStartForTags.getTime() ? Math.max(max, Array.isArray(record.tags) ? record.tags.length : 0) : max, 0);
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
         const monthEmptyDaysShareInsight = monthDaysInInsight ? Math.round(monthEmptyDaysInsight / monthDaysInInsight * 100) : 0;
@@ -540,6 +541,7 @@
                   <p class="muted small" id="month-tagged-share-insight">本月有标签记录占比 ${monthTaggedShareInsight}%</p>
                   <p class="muted small" id="month-tagged-word-share-insight">有标签字数占比 ${monthTaggedWordShareInsight}%</p>
                   <p class="muted small" id="ins-month-busiest-weekday">本月最活跃星期：${monthBusiestWeekdayTextInsight}</p>
+                  <p class="muted small" id="ins2-month-max-tags">本月单条最多标签 ${monthMaxTagsInsight} 个</p>
                 </section>
 
                 <section class="card insight-card section">
