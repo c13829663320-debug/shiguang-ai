@@ -194,6 +194,8 @@
         const yearWordTotal = yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearPinnedWordShare = yearWordTotal ? Math.round(yearPinnedWords / yearWordTotal * 100) : 0;
         const yearMoodWordShare = yearWordTotal ? Math.round(yearMoodWords / yearWordTotal * 100) : 0;
+        // 年度心情记录的平均字数，补充心情记录的篇幅画像。
+        const yearMoodAvgWords = yearMoodRecords ? Math.round(yearMoodWords / yearMoodRecords) : 0;
         const yearTaggedWords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearTaggedWordShare = yearWordTotal ? Math.round(yearTaggedWords / yearWordTotal * 100) : 0;
         const yearMultiTagWords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length >= 2).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
@@ -264,6 +266,7 @@
                   <p class="muted small" id="year-mood-coverage">年度心情 ${yearMoods.size} 种</p>
                   <p class="muted small" id="year-mood-records">年度心情记录 ${yearMoodRecords} 条</p>
                   <p class="muted small" id="year-mood-words">年度心情记录 ${yearMoodWords} 字</p>
+                  <p class="muted small" id="year-mood-avg-words">年度心情记录平均 ${yearMoodAvgWords} 字</p>
                   <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>

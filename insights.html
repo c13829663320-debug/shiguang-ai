@@ -457,6 +457,8 @@
         const monthMoodWordShareInsight = monthWordsInsight ? Math.round(monthMoodWordsInsight / monthWordsInsight * 100) : 0;
         const monthMoodShareInsight = monthRecordCountInsight ? Math.round(monthMoodRecordsInsight / monthRecordCountInsight * 100) : 0;
         const monthMoodRecordShareInsight = monthRecordCountInsight ? Math.round(monthMoodRecordsInsight / monthRecordCountInsight * 100) : 0;
+        // 本月心情记录的平均字数，观察带心情记录的篇幅。
+        const monthMoodAvgWordsInsight = monthMoodRecordsInsight ? Math.round(monthMoodWordsInsight / monthMoodRecordsInsight) : 0;
         const monthMaxTagsInsight = allRecords.reduce((max, record) => Number(record.occurredAt) >= monthStartForTags.getTime() ? Math.max(max, Array.isArray(record.tags) ? record.tags.length : 0) : max, 0);
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
@@ -550,6 +552,7 @@
                   <p class="muted small" id="ins8-month-attachment-avg-size">本月附件平均 ${SG.fileSize(monthAttachmentAvgSizeInsight)}</p>
                   <p class="muted small" id="ins9-month-no-attachment-records">本月无附件 ${monthNoAttachmentCountInsight} 条</p>
                   <p class="muted small" id="ins10-month-tagged-avg-words">本月有标签平均 ${monthTaggedAvgWordsInsight} 字</p>
+                  <p class="muted small" id="ins11-month-mood-avg-words">本月心情记录平均 ${monthMoodAvgWordsInsight} 字</p>
                   <p class="muted small" id="month-avg-attachment-insight">本月每条附件 ${monthAttachmentAvgInsight} 份</p>
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>
