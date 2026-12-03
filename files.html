@@ -116,6 +116,7 @@
         const monthOrphanSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthOrphanShare = monthFiles ? Math.round(monthOrphans / monthFiles * 100) : 0;
         const monthOrphanRecords = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.recordTitle)).size;
+        const monthFilesPerRecord = monthOrphanRecords ? Math.round(monthFiles / monthOrphanRecords * 10) / 10 : 0;
         const monthLinked = monthFiles - monthOrphans;
         const monthLinkedShare = monthFiles ? Math.round(monthLinked / monthFiles * 100) : 0;
         const monthSmallFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && (Number(file.size) || 0) < 1048576).length;
@@ -248,6 +249,7 @@
                   <div class="small muted" id="fil11-recent-share">近 7 天上传占全部 ${counts.total ? Math.round(recentCount / counts.total * 100) : 0}%</div>
                   <div class="small muted" id="fil12-month-upload-span">近 30 天上传跨度 ${monthUploadSpanDays} 天</div>
                   <div class="small muted" id="fil13-month-upload-days">近 30 天有上传 ${monthUploadDays} 天 · 占 ${Math.round(monthUploadDays / 30 * 100)}%</div>
+                  <div class="small muted" id="fil14-month-files-per-record">近 30 天每条记录 ${monthFilesPerRecord} 份附件</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

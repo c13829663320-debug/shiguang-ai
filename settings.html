@@ -251,6 +251,7 @@
           const monthNoAttachmentRecords = Math.max(monthNew - monthAttachmentRecords, 0);
           const monthTextRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.type === 'text').length;
           const monthImageRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.type === 'image').length;
+          const monthVideoRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.type === 'video').length;
           const monthPinnedWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
@@ -364,6 +365,7 @@
               <span class="badge" id="set11-month-no-attachment-records">${getIcon('file', 13)} 本月无附件 ${monthNoAttachmentRecords} 条</span>
               <span class="badge" id="set12-month-text-records">${getIcon('edit', 13)} 本月文字 ${monthTextRecords} 条</span>
               <span class="badge" id="set13-month-image-records">${getIcon('image', 13)} 本月图片 ${monthImageRecords} 条</span>
+              <span class="badge" id="set14-month-video-records">${getIcon('video', 13)} 本月视频 ${monthVideoRecords} 条</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
