@@ -164,6 +164,7 @@
         const yearUnpinned = Math.max(yearRecords.length - yearPinned, 0);
         const yearUnpinnedShare = yearRecords.length ? Math.round(yearUnpinned / yearRecords.length * 100) : 0;
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+        const yearLinkAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'link').length : 0), 0);
         const yearAttachmentSize = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.reduce((inner, file) => inner + (Number(file.size) || 0), 0) : 0), 0);
         // 年度图片附件数：仅统计 type 为 image 的附件，与附件预览的识别口径保持一致
         const yearImageAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
@@ -285,6 +286,7 @@
                   <p class="muted small" id="year-video-records">年度视频记录 ${yearVideoRecords} 条</p>
                   <p class="muted small" id="year-text-words">年度文字记录 ${yearTextWords} 字</p>
                   <p class="muted small" id="year-no-tag-count">年度无标签记录 ${yearNoTagCount} 条</p>
+                  <p class="muted small" id="year-link-attachments">年度链接附件 ${yearLinkAttachments} 份</p>
                   <p class="muted small" id="year-no-attachment-share">年度无附件占比 ${yearNoAttachmentShare}%</p>
                   <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>

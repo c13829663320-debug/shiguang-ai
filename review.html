@@ -212,6 +212,7 @@
         const weekAttachmentRecords = records.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
         const weekAttachmentTypes = new Set(records.flatMap(record => Array.isArray(record.attachments) ? record.attachments.map(item => item.type) : [])).size;
         const weekImageAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
+        const weekImageAttachmentShare = weekAttachments ? Math.round(weekImageAttachments / weekAttachments * 100) : 0;
         const weekAudioAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
         const weekVideoAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
         const weekDocumentAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
@@ -308,6 +309,7 @@
                   <div class="muted small" id="rev20-week-no-tag-words" style="margin-top:8px">本周无标签记录 ${weekNoTagWords} 字</div>
                   <div class="muted small" id="rev21-week-link-attachments" style="margin-top:8px">本周链接附件 ${weekLinkAttachments} 份</div>
                   <div class="muted small" id="rev22-week-no-mood-words" style="margin-top:8px">本周无心情记录 ${weekNoMoodWords} 字</div>
+                  <div class="muted small" id="rev23-week-image-attachment-share" style="margin-top:8px">本周图片附件占比 ${weekImageAttachmentShare}%</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
