@@ -271,6 +271,7 @@
           const monthUnpinnedWordShare = monthWords ? Math.round(monthUnpinnedWords / monthWords * 100) : 0;
           const monthAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           const monthAttachmentWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const monthNoAttachmentWords = Math.max(monthWords - monthAttachmentWords, 0);
           const monthAttachmentRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
           const monthNoAttachmentRecords = Math.max(monthRecordCount - monthAttachmentRecords, 0);
           const monthAudioRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'audio').length;
@@ -371,6 +372,7 @@
                 <div class="small muted" id="asst21-month-text-records">${getIcon('edit', 13)} 本月文字记录 ${monthTextRecords} 条</div>
                 <div class="small muted" id="asst22-month-video-words">${getIcon('video', 13)} 本月视频记录 ${monthVideoWords} 字</div>
                 <div class="small muted" id="asst23-month-multi-tag-words">${getIcon('tag', 13)} 本月多标签记录 ${monthMultiTagWords} 字</div>
+                <div class="small muted" id="asst24-month-no-attachment-words">${getIcon('file', 13)} 本月无附件记录 ${monthNoAttachmentWords} 字</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
