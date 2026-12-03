@@ -188,6 +188,7 @@
         const weekMoodCount = new Set(records.map(record => String(record.mood || '').trim()).filter(Boolean)).size;
         const weekMoodRecords = records.filter(record => String(record.mood || '').trim()).length;
         const weekNoMoodRecords = Math.max(records.length - weekMoodRecords, 0);
+        const weekPinnedRecords = records.filter(record => record.pinned).length;
         const weekMoodWords = records.filter(r => String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekMoodWordShare = weekWords ? Math.round(weekMoodWords / weekWords * 100) : 0;
         const weekTaggedWords = records.filter(r => Array.isArray(r.tags) && r.tags.length > 0).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -289,6 +290,7 @@
                   <div class="muted small" id="rev10-week-mood-words" style="margin-top:8px">本周心情记录 ${weekMoodWords} 字</div>
                   <div class="muted small" id="rev11-week-attachment-records" style="margin-top:8px">本周附件记录 ${weekAttachmentRecords} 条</div>
                   <div class="muted small" id="rev12-week-no-mood-records" style="margin-top:8px">本周无心情记录 ${weekNoMoodRecords} 条</div>
+                  <div class="muted small" id="rev13-week-pinned-records" style="margin-top:8px">本周置顶记录 ${weekPinnedRecords} 条</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
