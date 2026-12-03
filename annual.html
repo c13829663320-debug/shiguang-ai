@@ -164,6 +164,7 @@
         const yearUnpinned = Math.max(yearRecords.length - yearPinned, 0);
         const yearUnpinnedShare = yearRecords.length ? Math.round(yearUnpinned / yearRecords.length * 100) : 0;
         const yearAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+        const yearAttachmentSize = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.reduce((inner, file) => inner + (Number(file.size) || 0), 0) : 0), 0);
         // 年度图片附件数：仅统计 type 为 image 的附件，与附件预览的识别口径保持一致
         const yearImageAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
         const yearAttachmentRecords = yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
@@ -259,6 +260,7 @@
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>
                   <p class="muted small" id="year-attachment-count">年度附件 ${yearAttachments} 份</p>
                   <p class="muted small" id="year-image-attachment-count">年度图片附件 ${yearImageAttachments} 份</p>
+                  <p class="muted small" id="year-attachment-size">年度附件共 ${SG.fileSize(yearAttachmentSize)}</p>
                   <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>
                   <p class="muted small" id="year-tagged-word-share">有标签字数占比 ${yearTaggedWordShare}%</p>
                   <p class="muted small" id="year-tagged-avg-words">有标签均 ${yearTaggedAvgWords} 字</p>
