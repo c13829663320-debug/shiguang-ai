@@ -205,6 +205,8 @@
         const yearPinnedAttachment = yearRecords.filter(record => record.pinned).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
         const yearUnpinnedAttachment = Math.max(yearAttachments - yearPinnedAttachment, 0);
         const yearPinnedAttachmentShare = yearAttachments ? Math.round(yearPinnedAttachment / yearAttachments * 100) : 0;
+        // 年度非置顶附件占比，补全置顶/非置顶的对照视角。
+        const yearUnpinnedAttachmentShare = yearAttachments ? Math.round(yearUnpinnedAttachment / yearAttachments * 100) : 0;
         const yearWeekday = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day >= 1 && day <= 5; }).length;
         const yearWeekend = yearRecords.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day === 0 || day === 6; }).length;
         const yearWeekendShare = yearRecords.length ? Math.round(yearWeekend / yearRecords.length * 100) : 0;
@@ -292,6 +294,7 @@
                   <p class="muted small" id="year-pinned-attachment">年度置顶附件 ${yearPinnedAttachment} 份</p>
                   <p class="muted small" id="year-pinned-attachment-share">年度置顶附件占比 ${yearPinnedAttachmentShare}%</p>
                   <p class="muted small" id="year-unpinned-attachment">年度非置顶附件 ${yearUnpinnedAttachment} 份</p>
+                  <p class="muted small" id="year-unpinned-attachment-share">年度非置顶附件占比 ${yearUnpinnedAttachmentShare}%</p>
                   <p class="muted small" id="year-weekday-count">年度工作日 ${yearWeekday} 条</p>
                   <p class="muted small" id="year-weekday-share">年度工作日占比 ${yearWeekdayShare}%</p>
                   <p class="muted small" id="year-weekend-count">年度周末 ${yearWeekend} 条</p>
