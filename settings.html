@@ -246,6 +246,7 @@
           const monthDocumentAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
           const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
           const monthAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
+          const monthImageAttachmentShare = monthAttachments ? Math.round(monthImageAttachments / monthAttachments * 100) : 0;
           const monthAttachmentAvg = monthNew ? Math.round(monthAttachments / monthNew * 10) / 10 : 0;
           const monthAttachmentRecordShare = monthNew ? Math.round(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthNew * 100) : 0;
           const monthAttachmentRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
@@ -371,6 +372,7 @@
               <span class="badge" id="set15-month-tagged-words">${getIcon('edit', 13)} 本月有标签记录 ${monthTaggedWords} 字</span>
               <span class="badge" id="set16-month-multi-tag-words">${getIcon('tag', 13)} 本月多标签记录 ${monthMultiTagWords} 字</span>
               <span class="badge" id="set17-month-audio-records">${getIcon('mic', 13)} 本月语音 ${monthAudioRecords} 条</span>
+              <span class="badge" id="set18-month-image-attachment-share">${getIcon('image', 13)} 本月图片附件占比 ${monthImageAttachmentShare}%</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
