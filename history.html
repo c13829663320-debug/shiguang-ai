@@ -311,6 +311,7 @@
         const monthAudioAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
         const monthImageAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(file => file && file.type === 'image').length : 0), 0);
         const monthDocumentAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(file => file && file.type === 'document').length : 0), 0);
+        const monthLinkAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(file => file && file.type === 'link').length : 0), 0);
         const calendarMoodRecordShare = monthTotal ? Math.round(calendarMoodRecords / monthTotal * 100) : 0;
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
@@ -475,6 +476,7 @@
               <span class="muted small" id="hist18-month-audio-attachments">本月语音附件 ${monthAudioAttachments} 份</span>
               <span class="muted small" id="hist19-month-image-attachments">本月图片附件 ${monthImageAttachments} 份</span>
               <span class="muted small" id="hist20-month-document-attachments">本月文档附件 ${monthDocumentAttachments} 份</span>
+              <span class="muted small" id="hist21-month-link-attachments">本月链接附件 ${monthLinkAttachments} 份</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
