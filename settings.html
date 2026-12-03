@@ -242,6 +242,7 @@
           const monthImageAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
           const monthAudioAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
           const monthVideoAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
+          const monthDocumentAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
           const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
           const monthAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           const monthAttachmentAvg = monthNew ? Math.round(monthAttachments / monthNew * 10) / 10 : 0;
@@ -350,6 +351,7 @@
               <span class="badge" id="set3-month-image-attachments">${getIcon('file', 13)} 本月图片附件 ${monthImageAttachments} 份</span>
               <span class="badge" id="set4-month-audio-attachments">${getIcon('file', 13)} 本月语音附件 ${monthAudioAttachments} 份</span>
               <span class="badge" id="set5-month-video-attachments">${getIcon('file', 13)} 本月视频附件 ${monthVideoAttachments} 份</span>
+              <span class="badge" id="set6-month-document-attachments">${getIcon('file', 13)} 本月文档附件 ${monthDocumentAttachments} 份</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
