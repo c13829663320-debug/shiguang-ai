@@ -176,6 +176,7 @@
         const yearAttachmentRecordShare = yearRecords.length ? Math.round(yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length / yearRecords.length * 100) : 0;
         // 年度没有附件的记录条数，补充纯文字记录的规模。
         const yearNoAttachmentCount = Math.max(yearRecords.length - yearAttachmentRecords, 0);
+        const yearNoAttachmentShare = yearRecords.length ? Math.round(yearNoAttachmentCount / yearRecords.length * 100) : 0;
         const yearAvgAttachment = yearRecords.length ? Math.round(yearAttachments / yearRecords.length * 10) / 10 : 0;
         const yearShortest = yearRecords.reduce((min, record) => Math.min(min, String(record.content || '').trim().length), Infinity);
         const yearShortestWords = Number.isFinite(yearShortest) ? yearShortest : 0;
@@ -284,6 +285,7 @@
                   <p class="muted small" id="year-video-records">年度视频记录 ${yearVideoRecords} 条</p>
                   <p class="muted small" id="year-text-words">年度文字记录 ${yearTextWords} 字</p>
                   <p class="muted small" id="year-no-tag-count">年度无标签记录 ${yearNoTagCount} 条</p>
+                  <p class="muted small" id="year-no-attachment-share">年度无附件占比 ${yearNoAttachmentShare}%</p>
                   <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>

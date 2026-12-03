@@ -353,6 +353,7 @@
         const monthUnpinnedAttachments = Math.max(monthAttachments - monthPinnedAttachments, 0);
         // 本月置顶附件占全部附件的比例。
         const monthPinnedAttachmentShare = monthAttachments ? Math.round(monthPinnedAttachments / monthAttachments * 100) : 0;
+        const monthUnpinnedAttachmentShare = monthAttachments ? Math.round(monthUnpinnedAttachments / monthAttachments * 100) : 0;
         const monthAttachmentRecordShare = monthTotal ? Math.round(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length / monthTotal * 100) : 0;
         const monthAttachmentRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.attachments) && r.attachments.length > 0).length;
         const monthAvgAttachments = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
@@ -477,6 +478,7 @@
               <span class="muted small" id="hist19-month-image-attachments">本月图片附件 ${monthImageAttachments} 份</span>
               <span class="muted small" id="hist20-month-document-attachments">本月文档附件 ${monthDocumentAttachments} 份</span>
               <span class="muted small" id="hist21-month-link-attachments">本月链接附件 ${monthLinkAttachments} 份</span>
+              <span class="muted small" id="hist22-month-unpinned-attachment-share">本月非置顶附件占比 ${monthUnpinnedAttachmentShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

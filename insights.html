@@ -466,6 +466,7 @@
         const monthVideoWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'video').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthVideoRecordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'video').length;
         const monthTextWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'text').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const monthImageWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'image').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthAttachmentRecordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
         const monthMaxTagsInsight = allRecords.reduce((max, record) => Number(record.occurredAt) >= monthStartForTags.getTime() ? Math.max(max, Array.isArray(record.tags) ? record.tags.length : 0) : max, 0);
         const nowInsight = new Date();
@@ -571,6 +572,7 @@
                   <p class="muted small" id="ins19-month-video-records">本月视频记录 ${monthVideoRecordsInsight} 条</p>
                   <p class="muted small" id="ins20-month-text-words">本月文字记录 ${monthTextWordsInsight} 字</p>
                   <p class="muted small" id="ins21-month-attachment-records">本月附件记录 ${monthAttachmentRecordsInsight} 条</p>
+                  <p class="muted small" id="ins22-month-image-words">本月图片记录 ${monthImageWordsInsight} 字</p>
                   <p class="muted small" id="month-avg-attachment-insight">本月每条附件 ${monthAttachmentAvgInsight} 份</p>
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>

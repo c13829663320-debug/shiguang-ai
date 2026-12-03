@@ -193,6 +193,7 @@
         const weekImageRecords = records.filter(record => record.type === 'image').length;
         const weekMoodWords = records.filter(r => String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekMoodWordShare = weekWords ? Math.round(weekMoodWords / weekWords * 100) : 0;
+        const weekNoMoodWords = Math.max(weekWords - weekMoodWords, 0);
         const weekTaggedWords = records.filter(r => Array.isArray(r.tags) && r.tags.length > 0).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekMultiTagWords = records.filter(r => Array.isArray(r.tags) && r.tags.length >= 2).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekImageWords = records.filter(r => r.type === 'image').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -306,6 +307,7 @@
                   <div class="muted small" id="rev19-week-audio-words" style="margin-top:8px">本周语音记录 ${weekAudioWords} 字</div>
                   <div class="muted small" id="rev20-week-no-tag-words" style="margin-top:8px">本周无标签记录 ${weekNoTagWords} 字</div>
                   <div class="muted small" id="rev21-week-link-attachments" style="margin-top:8px">本周链接附件 ${weekLinkAttachments} 份</div>
+                  <div class="muted small" id="rev22-week-no-mood-words" style="margin-top:8px">本周无心情记录 ${weekNoMoodWords} 字</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
