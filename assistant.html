@@ -274,6 +274,7 @@
           const monthNoAttachmentRecords = Math.max(monthRecordCount - monthAttachmentRecords, 0);
           const monthAudioRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'audio').length;
           const monthAudioWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'audio').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const monthImageWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'image').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthImageRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'image').length;
           const monthVideoRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'video').length;
           const monthTextWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.type === 'text').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
@@ -363,6 +364,7 @@
                 <div class="small muted" id="asst17-month-no-mood-records">${getIcon('sparkles', 13)} 本月无心情记录 ${monthNoMoodRecords} 条</div>
                 <div class="small muted" id="asst18-month-attachment-words">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentWords} 字</div>
                 <div class="small muted" id="asst19-month-audio-words">${getIcon('mic', 13)} 本月语音记录 ${monthAudioWords} 字</div>
+                <div class="small muted" id="asst20-month-image-words">${getIcon('image', 13)} 本月图片记录 ${monthImageWords} 字</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">

@@ -163,6 +163,7 @@
         const monthMultiTag = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthMultiTagWords = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthNoAttachmentRecords = records.filter(r => Number(r.occurredAt) >= monthStart && (!Array.isArray(r.attachments) || r.attachments.length === 0)).length;
+        const monthNoTagRecords = records.filter(r => Number(r.occurredAt) >= monthStart && (!Array.isArray(r.tags) || r.tags.length === 0)).length;
         const monthMultiTagShare = monthCount ? Math.round(monthMultiTag / monthCount * 100) : 0;
         const monthAttachmentAvg = monthDays ? Math.round(monthAttachments / monthDays * 10) / 10 : 0;
         const monthAttachmentRecords = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.attachments) && r.attachments.length > 0).length;
@@ -294,6 +295,7 @@
                   <div class="muted small" id="idx17-month-attachment-words">本月附件记录 ${monthAttachmentWords} 字</div>
                   <div class="muted small" id="idx18-month-multi-tag-words">本月多标签记录 ${monthMultiTagWords} 字</div>
                   <div class="muted small" id="idx19-month-no-attachment-records">本月无附件记录 ${monthNoAttachmentRecords} 条</div>
+                  <div class="muted small" id="idx20-month-no-tag-records">本月无标签记录 ${monthNoTagRecords} 条</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>
