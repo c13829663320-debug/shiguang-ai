@@ -239,6 +239,7 @@
           const monthPinnedShare = monthNew ? Math.round(monthPinned / monthNew * 100) : 0;
           const monthMultiTag = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
           const monthAttachmentTypes = new Set(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).flatMap(record => Array.isArray(record.attachments) ? record.attachments.map(item => item.type) : [])).size;
+          const monthImageAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
           const monthMultiTagShare = monthNew ? Math.round(monthMultiTag / monthNew * 100) : 0;
           const monthAttachments = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.length : 0), 0);
           const monthAttachmentAvg = monthNew ? Math.round(monthAttachments / monthNew * 10) / 10 : 0;
@@ -344,6 +345,7 @@
               <span class="badge" id="month-word-share-badge">${getIcon('edit', 13)} 本月字数占全部 ${monthWordShare}%</span>
               <span class="badge" id="set-month-peak-weekday-badge">${getIcon('calendar', 13)} 本月最活跃 ${monthPeakDay}（${monthPeakDayCount} 条）</span>
               <span class="badge" id="set2-month-streak-badge">${getIcon('calendar', 13)} 本月最长连续记录 ${monthStreak} 天</span>
+              <span class="badge" id="set3-month-image-attachments">${getIcon('file', 13)} 本月图片附件 ${monthImageAttachments} 份</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">

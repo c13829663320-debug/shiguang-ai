@@ -143,6 +143,7 @@
         const linkFiles = Number(counts.link || 0);
         // 文档类附件的平均体积，用于资料库整体画像。
         const documentAvgSize = documentFiles ? Math.round((sizes.document || 0) / documentFiles) : 0;
+        const audioAvgSize = audioFiles ? Math.round((sizes.audio || 0) / audioFiles) : 0;
         const typePills = [['image', '照片'], ['audio', '语音'], ['video', '视频'], ['document', '文档']];
         // 仅列出有附件的类型，没有任何附件时给出占位提示。
         const sizeSummary = typePills
@@ -234,6 +235,7 @@
                   <div class="small muted" id="video-files-count">视频 ${videoFiles} 份</div>
                   <div class="small muted" id="document-files-count">文档 ${documentFiles} 份</div>
                   <div class="small muted" id="fil2-document-avg-size">文档平均体积 ${documentFiles ? SG.fileSize(documentAvgSize) : '—'}</div>
+                  <div class="small muted" id="fil3-audio-avg-size">语音平均体积 ${audioFiles ? SG.fileSize(audioAvgSize) : '—'}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>
