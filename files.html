@@ -238,6 +238,7 @@
                   <div class="small muted" id="fil2-document-avg-size">文档平均体积 ${documentFiles ? SG.fileSize(documentAvgSize) : '—'}</div>
                   <div class="small muted" id="fil3-audio-avg-size">语音平均体积 ${audioFiles ? SG.fileSize(audioAvgSize) : '—'}</div>
                   <div class="small muted" id="fil4-video-avg-size">视频平均体积 ${videoFiles ? SG.fileSize(videoAvgSize) : '—'}</div>
+                  <div class="small muted" id="fil5-image-total-size">图片总体积 ${SG.fileSize(sizes.image || 0)}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>
