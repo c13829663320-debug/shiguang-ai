@@ -169,6 +169,7 @@
         const yearImageAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
         const yearAudioAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
         const yearVideoAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
+        const yearDocumentAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
         const yearAttachmentRecords = yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
         const yearAttachmentRecordShare = yearRecords.length ? Math.round(yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length / yearRecords.length * 100) : 0;
         const yearAvgAttachment = yearRecords.length ? Math.round(yearAttachments / yearRecords.length * 10) / 10 : 0;
@@ -265,6 +266,7 @@
                   <p class="muted small" id="year-attachment-size">年度附件共 ${SG.fileSize(yearAttachmentSize)}</p>
                   <p class="muted small" id="year-audio-attachment-count">年度语音附件 ${yearAudioAttachments} 份</p>
                   <p class="muted small" id="year-video-attachment-count">年度视频附件 ${yearVideoAttachments} 份</p>
+                  <p class="muted small" id="year-document-attachment-count">年度文档附件 ${yearDocumentAttachments} 份</p>
                   <p class="muted small" id="year-tag-density">标签密度 ${yearTagDensity} 个/条</p>
                   <p class="muted small" id="year-tagged-word-share">有标签字数占比 ${yearTaggedWordShare}%</p>
                   <p class="muted small" id="year-tagged-avg-words">有标签均 ${yearTaggedAvgWords} 字</p>

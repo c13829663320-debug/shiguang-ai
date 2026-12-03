@@ -222,6 +222,8 @@
         const weekActiveDays = daily.filter(day => Number(day.count) > 0).length;
         const weekEmptyDays = Math.max(0, 7 - weekActiveDays);
         const weekEmptyDaysShare = Math.round(weekEmptyDays / 7 * 100);
+        let weekLongestGap = 0; let weekGapRun = 0;
+        daily.forEach(day => { if (Number(day.count) > 0) { weekGapRun = 0; } else { weekGapRun += 1; weekLongestGap = Math.max(weekLongestGap, weekGapRun); } });
         const weekActiveShare = Math.round(weekActiveDays / 7 * 100);
         const weekActiveDayWords = weekActiveDays ? Math.round(weekWords / weekActiveDays) : 0;
         const weekWeekdayCount = records.filter(record => { const day = new Date(Number(record.occurredAt)).getDay(); return day >= 1 && day <= 5; }).length;
@@ -277,6 +279,7 @@
                   <div class="muted small" id="rev3-week-audio-attachments" style="margin-top:8px">本周语音附件 ${weekAudioAttachments} 份</div>
                   <div class="muted small" id="rev4-week-video-attachments" style="margin-top:8px">本周视频附件 ${weekVideoAttachments} 份</div>
                   <div class="muted small" id="rev5-week-document-attachments" style="margin-top:8px">本周文档附件 ${weekDocumentAttachments} 份</div>
+                  <div class="muted small" id="rev6-week-longest-gap" style="margin-top:8px">本周最长空白 ${weekLongestGap} 天</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
