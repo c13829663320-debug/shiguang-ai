@@ -139,6 +139,7 @@
         const imageAvgSize = imageFiles ? Math.round((sizes.image || 0) / imageFiles) : 0;
         const audioFiles = Number(counts.audio || 0);
         const videoFiles = Number(counts.video || 0);
+        const videoAvgSize = videoFiles ? Math.round((sizes.video || 0) / videoFiles) : 0;
         const documentFiles = Number(counts.document || 0);
         const linkFiles = Number(counts.link || 0);
         // 文档类附件的平均体积，用于资料库整体画像。
@@ -236,6 +237,7 @@
                   <div class="small muted" id="document-files-count">文档 ${documentFiles} 份</div>
                   <div class="small muted" id="fil2-document-avg-size">文档平均体积 ${documentFiles ? SG.fileSize(documentAvgSize) : '—'}</div>
                   <div class="small muted" id="fil3-audio-avg-size">语音平均体积 ${audioFiles ? SG.fileSize(audioAvgSize) : '—'}</div>
+                  <div class="small muted" id="fil4-video-avg-size">视频平均体积 ${videoFiles ? SG.fileSize(videoAvgSize) : '—'}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

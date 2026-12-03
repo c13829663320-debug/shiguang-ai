@@ -234,6 +234,7 @@
           const weekWeekdayCount = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
           const weekWeekendCount = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && [0, 6].includes(new Date(Number(record.occurredAt)).getDay())).length;
           const monthBegin = new Date(); monthBegin.setDate(1); monthBegin.setHours(0, 0, 0, 0);
+          const monthImageAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'image').length : 0), 0);
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const monthWeekdayCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
@@ -334,6 +335,7 @@
                 <div class="small muted" id="chat-empty-month-unpinned-words">${getIcon('pin', 13)} 本月非置顶 ${monthUnpinnedWords} 字</div>
                 <div class="small muted" id="chat-empty-month-avg-words">${getIcon('edit', 13)} 本月平均每条 ${monthAvgWords} 字</div>
                 <div class="small muted" id="chat-empty-month-files">${getIcon('file', 13)} 本月附件 ${monthAttachments} 份</div>
+                <div class="small muted" id="asst4-month-image-attachments">${getIcon('file', 13)} 本月图片附件 ${monthImageAttachments} 份</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
