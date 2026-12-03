@@ -131,6 +131,7 @@
         const monthAudioShare = monthFiles ? Math.round(monthAudios / monthFiles * 100) : 0;
         const monthFilesImageShare = monthFiles ? Math.round(monthImages / monthFiles * 100) : 0;
         const monthVideos = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'video').length;
+        const monthImageSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'image').reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthVideoShare = monthFiles ? Math.round(monthVideos / monthFiles * 100) : 0;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
         const orphanFilesShare = counts.total ? Math.round(orphanFiles / counts.total * 100) : 0;
@@ -252,6 +253,7 @@
                   <div class="small muted" id="fil14-month-files-per-record">近 30 天每条记录 ${monthFilesPerRecord} 份附件</div>
                   <div class="small muted" id="fil15-month-small-files">近 30 天小文件 ${monthSmallFiles} 份</div>
                   <div class="small muted" id="fil16-month-document-files">近 30 天文档 ${monthTextFiles} 份</div>
+                  <div class="small muted" id="fil17-month-image-size">近 30 天图片体积 ${SG.fileSize(monthImageSize)}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

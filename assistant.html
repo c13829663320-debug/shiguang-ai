@@ -255,6 +255,7 @@
           const monthTagShare = monthCount ? Math.round(monthTaggedRecords / monthCount * 100) : 0;
           const monthMoods = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const monthMoodRecords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && String(record.mood || '').trim()).length;
+          const monthNoMoodRecords = Math.max(monthCount - monthMoodRecords, 0);
           const monthMoodShare = monthCount ? Math.round(monthMoodRecords / monthCount * 100) : 0;
           const monthMoodWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && String(record.mood || '').trim()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthMoodWordShare = monthWords ? Math.round(monthMoodWords / monthWords * 100) : 0;
@@ -357,6 +358,7 @@
                 <div class="small muted" id="asst14-month-text-words">${getIcon('edit', 13)} 本月文字记录 ${monthTextWords} 字</div>
                 <div class="small muted" id="asst15-month-mood-words">${getIcon('edit', 13)} 本月心情记录 ${monthMoodWords} 字</div>
                 <div class="small muted" id="asst16-week-pinned-words">${getIcon('edit', 13)} 本周置顶记录 ${weekPinnedWords} 字</div>
+                <div class="small muted" id="asst17-month-no-mood-records">${getIcon('sparkles', 13)} 本月无心情记录 ${monthNoMoodRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
