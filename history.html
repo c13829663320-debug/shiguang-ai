@@ -372,6 +372,8 @@
         const monthVideoRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'video').length;
         const monthTextRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'text').length;
         const monthNoAttachmentRecords = Math.max(monthTotal - monthAttachmentRecords, 0);
+        const monthTimestamps = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).map(r => Number(r.occurredAt)).sort((a, b) => a - b);
+        const monthAvgInterval = monthTimestamps.length > 1 ? Math.round((monthTimestamps[monthTimestamps.length - 1] - monthTimestamps[0]) / (monthTimestamps.length - 1) / 86400000 * 10) / 10 : 0;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -448,6 +450,7 @@
               <span class="muted small" id="hist5-month-video-records">本月视频记录 ${monthVideoRecords} 条</span>
               <span class="muted small" id="hist6-month-text-records">本月文字记录 ${monthTextRecords} 条</span>
               <span class="muted small" id="hist7-month-no-attachment-records">本月无附件记录 ${monthNoAttachmentRecords} 条</span>
+              <span class="muted small" id="hist8-month-avg-interval">本月平均间隔 ${monthAvgInterval} 天</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>

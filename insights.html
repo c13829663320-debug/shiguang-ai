@@ -434,6 +434,7 @@
         const monthAudioAttachmentsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
         const monthVideoAttachmentsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
         const monthDocumentAttachmentsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
+        const monthAttachmentAvgSizeInsight = monthAttachmentInsight ? Math.round(monthAttachmentSizeInsight / monthAttachmentInsight) : 0;
         const monthPinnedAttachmentShareInsight = monthAttachmentInsight ? Math.round(monthPinnedAttachmentInsight / monthAttachmentInsight * 100) : 0;
         const monthAttachmentAvgInsight = monthRecordCountInsight ? Math.round(monthAttachmentInsight / monthRecordCountInsight * 10) / 10 : 0;
         const monthAttachmentRecordShareInsight = monthRecordCountInsight ? Math.round(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthRecordCountInsight * 100) : 0;
@@ -542,6 +543,7 @@
                   <p class="muted small" id="ins5-month-audio-attachments">本月语音附件 ${monthAudioAttachmentsInsight} 份</p>
                   <p class="muted small" id="ins6-month-video-attachments">本月视频附件 ${monthVideoAttachmentsInsight} 份</p>
                   <p class="muted small" id="ins7-month-document-attachments">本月文档附件 ${monthDocumentAttachmentsInsight} 份</p>
+                  <p class="muted small" id="ins8-month-attachment-avg-size">本月附件平均 ${SG.fileSize(monthAttachmentAvgSizeInsight)}</p>
                   <p class="muted small" id="month-avg-attachment-insight">本月每条附件 ${monthAttachmentAvgInsight} 份</p>
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>
