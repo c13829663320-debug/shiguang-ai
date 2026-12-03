@@ -307,6 +307,7 @@
         const monthNoTagRecords = Math.max(monthTotal - MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length > 0).length, 0);
         const monthImageWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'image').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthAudioWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'audio').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthVideoWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'video').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const calendarMoodRecordShare = monthTotal ? Math.round(calendarMoodRecords / monthTotal * 100) : 0;
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
@@ -467,6 +468,7 @@
               <span class="muted small" id="hist14-month-image-words">本月图片记录 ${monthImageWords} 字</span>
               <span class="muted small" id="hist15-month-audio-words">本月语音记录 ${monthAudioWords} 字</span>
               <span class="muted small" id="hist16-month-tagged-words">本月有标签记录 ${monthTaggedWords} 字</span>
+              <span class="muted small" id="hist17-month-video-words">本月视频记录 ${monthVideoWords} 字</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
