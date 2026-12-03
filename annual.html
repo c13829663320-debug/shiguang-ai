@@ -187,6 +187,7 @@
         const yearUntaggedCount = Math.max(yearRecords.length - yearTaggedRecords, 0);
         const yearNoMoodCount = Math.max(yearRecords.length - yearMoodRecords, 0);
         const yearAudioWords = yearRecords.filter(record => record.type === 'audio').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearImageWords = yearRecords.filter(record => record.type === 'image').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
         const topMoodShare = data.topMood && data.total ? Math.round(data.topMood.count / data.total * 100) : 0;
         const yearTypeCount = Array.isArray(data.types) ? data.types.length : 0;
@@ -273,6 +274,7 @@
                   <p class="muted small" id="year-mood-avg-words">年度心情记录平均 ${yearMoodAvgWords} 字</p>
                   <p class="muted small" id="year-no-mood-count">全年无心情记录 ${yearNoMoodCount} 条</p>
                   <p class="muted small" id="year-audio-words">年度语音记录 ${yearAudioWords} 字</p>
+                  <p class="muted small" id="year-image-words">年度图片记录 ${yearImageWords} 字</p>
                   <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>
                   <p class="muted small" id="year-pinned-count">年度置顶 ${yearPinned} 条</p>

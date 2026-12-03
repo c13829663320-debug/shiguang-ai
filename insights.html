@@ -463,6 +463,7 @@
         const monthMoodAvgWordsInsight = monthMoodRecordsInsight ? Math.round(monthMoodWordsInsight / monthMoodRecordsInsight) : 0;
         const monthNoMoodWordsInsight = Math.max(monthWordsInsight - monthMoodWordsInsight, 0);
         const monthAudioWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'audio').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const monthVideoWordsInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && record.type === 'video').reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const monthMaxTagsInsight = allRecords.reduce((max, record) => Number(record.occurredAt) >= monthStartForTags.getTime() ? Math.max(max, Array.isArray(record.tags) ? record.tags.length : 0) : max, 0);
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
@@ -560,6 +561,7 @@
                   <p class="muted small" id="ins12-month-pinned-word-share">本月置顶字数占比 ${monthPinnedWordShareInsight}%</p>
                   <p class="muted small" id="ins13-month-no-mood-words">本月无心情记录 ${monthNoMoodWordsInsight} 字</p>
                   <p class="muted small" id="ins14-month-audio-words">本月语音记录 ${monthAudioWordsInsight} 字</p>
+                  <p class="muted small" id="ins15-month-video-words">本月视频记录 ${monthVideoWordsInsight} 字</p>
                   <p class="muted small" id="month-avg-attachment-insight">本月每条附件 ${monthAttachmentAvgInsight} 份</p>
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>
