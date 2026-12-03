@@ -305,6 +305,7 @@
         const monthMoodWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthNoMoodRecords = Math.max(monthTotal - calendarMoodRecords, 0);
         const monthNoTagRecords = Math.max(monthTotal - MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && Array.isArray(r.tags) && r.tags.length > 0).length, 0);
+        const monthImageWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'image').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const calendarMoodRecordShare = monthTotal ? Math.round(calendarMoodRecords / monthTotal * 100) : 0;
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
@@ -462,6 +463,7 @@
               <span class="muted small" id="hist11-month-pinned-attachment-share">本月置顶附件占比 ${monthPinnedAttachmentShare}%</span>
               <span class="muted small" id="hist12-month-no-mood-records">本月无心情记录 ${monthNoMoodRecords} 条</span>
               <span class="muted small" id="hist13-month-no-tag-records">本月无标签记录 ${monthNoTagRecords} 条</span>
+              <span class="muted small" id="hist14-month-image-words">本月图片记录 ${monthImageWords} 字</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
