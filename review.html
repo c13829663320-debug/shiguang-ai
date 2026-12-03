@@ -218,6 +218,7 @@
         const weekAudioAttachmentShare = weekAttachments ? Math.round(weekAudioAttachments / weekAttachments * 100) : 0;
         const weekVideoAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
         const weekDocumentAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
+        const weekDocumentAttachmentShare = weekAttachments ? Math.round(weekDocumentAttachments / weekAttachments * 100) : 0;
         const weekTypeCount = new Set(records.map(record => record.type).filter(Boolean)).size;
         const weekRecordDays = new Set(records.map(record => new Date(Number(record.occurredAt)).toDateString())).size;
         // 本周有记录的日子里平均每天写下的条数，避免空白日拉低均值。
@@ -314,6 +315,7 @@
                   <div class="muted small" id="rev23-week-image-attachment-share" style="margin-top:8px">本周图片附件占比 ${weekImageAttachmentShare}%</div>
                   <div class="muted small" id="rev24-week-link-attachment-share" style="margin-top:8px">本周链接附件占比 ${weekLinkAttachmentShare}%</div>
                   <div class="muted small" id="rev25-week-audio-attachment-share" style="margin-top:8px">本周语音附件占比 ${weekAudioAttachmentShare}%</div>
+                  <div class="muted small" id="rev26-week-document-attachment-share" style="margin-top:8px">本周文档附件占比 ${weekDocumentAttachmentShare}%</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}

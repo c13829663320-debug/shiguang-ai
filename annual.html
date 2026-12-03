@@ -173,6 +173,7 @@
         const yearVideoAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
         const yearDocumentAttachments = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
         const yearImageAttachmentShare = yearAttachments ? Math.round(yearImageAttachments / yearAttachments * 100) : 0;
+        const yearAudioAttachmentShare = yearAttachments ? Math.round(yearAudioAttachments / yearAttachments * 100) : 0;
         const yearTextRecords = yearRecords.filter(record => record.type === 'text').length;
         const yearAttachmentAvgSize = yearAttachments ? Math.round(yearAttachmentSize / yearAttachments) : 0;
         const yearAttachmentRecords = yearRecords.filter(record => Array.isArray(record.attachments) && record.attachments.length > 0).length;
@@ -291,6 +292,7 @@
                   <p class="muted small" id="year-link-attachments">年度链接附件 ${yearLinkAttachments} 份</p>
                   <p class="muted small" id="year-link-attachment-share">年度链接附件占比 ${yearLinkAttachmentShare}%</p>
                   <p class="muted small" id="year-image-attachment-share">年度图片附件占比 ${yearImageAttachmentShare}%</p>
+                  <p class="muted small" id="year-audio-attachment-share">年度语音附件占比 ${yearAudioAttachmentShare}%</p>
                   <p class="muted small" id="year-no-attachment-share">年度无附件占比 ${yearNoAttachmentShare}%</p>
                   <p class="muted small" id="year-mood-record-share">心情记录占比 ${yearMoodRecordShare}%</p>
                   <p class="muted small" id="year-mood-word-share">年度心情字数占比 ${yearMoodWordShare}%</p>
