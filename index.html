@@ -167,6 +167,8 @@
         const weekRecordCount = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000).length;
         // 本周每条记录的平均字数，按记录条数摊平，区别于「记录日平均」。
         const weekAvgWords = weekRecordCount ? Math.round(weekWords / weekRecordCount) : 0;
+        // 本周单条记录的最大字数，空周回退为 0，区别于本月最长口径。
+        const weekMaxWords = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const weekWeekendRecordShare = weekRecordCount ? Math.round(weekWeekend / weekRecordCount * 100) : 0;
         const weekPinnedWords = records.filter(r => r.occurredAt >= weekStart.getTime() && r.occurredAt < weekStart.getTime() + 7 * 86400000 && r.pinned).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekPinnedWordShare = weekWords ? Math.round(weekPinnedWords / weekWords * 100) : 0;
@@ -241,6 +243,7 @@
                   <div class="muted small" id="today-week-tags">本周覆盖 ${weekTags.size} 个标签</div>
                   <div class="muted small" id="today-week-word-total">本周共 ${weekWords} 字</div>
                   <div class="muted small" id="idx-week-avg-words">本周平均每条 ${weekAvgWords} 字</div>
+                  <div class="muted small" id="idx2-week-max-words">本周最长一条 ${weekMaxWords} 字</div>
                   <div class="muted small" id="today-week-weekend-record-share">本周周末记录占比 ${weekWeekendRecordShare}%</div>
                   <div class="muted small" id="today-week-mood-words">本周心情记录 ${weekMoodWords} 字</div>
                   <div class="muted small" id="today-week-mood-word-share">本周心情字数占比 ${weekMoodWordShare}%</div>
