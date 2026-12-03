@@ -135,6 +135,8 @@
         const orphanFilesSize = allFiles().filter(file => !file.recordId).reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const largestFile = allFiles().reduce((max, file) => Math.max(max, Number(file.size) || 0), 0);
         const imageFiles = Number(counts.image || 0);
+        // 图片类附件的平均体积，用于资料库整体画像。
+        const imageAvgSize = imageFiles ? Math.round((sizes.image || 0) / imageFiles) : 0;
         const audioFiles = Number(counts.audio || 0);
         const videoFiles = Number(counts.video || 0);
         const documentFiles = Number(counts.document || 0);
@@ -225,6 +227,7 @@
                   <div class="small muted" id="month-files-video">近 30 天视频 ${monthVideos} 份</div>
                   <div class="small muted" id="month-files-video-share">近 30 天视频占比 ${monthVideoShare}%</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
+                  <div class="small muted" id="fil-image-avg-size">图片平均体积 ${imageFiles ? SG.fileSize(imageAvgSize) : '—'}</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>
                   <div class="small muted" id="video-files-count">视频 ${videoFiles} 份</div>
                   <div class="small muted" id="document-files-count">文档 ${documentFiles} 份</div>

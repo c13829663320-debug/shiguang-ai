@@ -261,6 +261,10 @@
           const monthTaggedWordShare = monthWords ? Math.round(monthTaggedWords / monthWords * 100) : 0;
           const monthTaggedRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.tags) && record.tags.length > 0).length;
           const monthTagRecordShare = monthNew ? Math.round(monthTaggedRecords / monthNew * 100) : 0;
+          const monthWeekdayCounts = [0, 0, 0, 0, 0, 0, 0];
+          MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime()).forEach(record => { monthWeekdayCounts[new Date(Number(record.occurredAt)).getDay()] += 1; });
+          const monthPeakDayCount = Math.max(...monthWeekdayCounts);
+          const monthPeakDay = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][monthWeekdayCounts.indexOf(monthPeakDayCount)];
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -330,6 +334,7 @@
               <span class="badge" id="month-pinned-word-share-badge">${getIcon('pin', 13)} 本月置顶字数占比 ${monthPinnedWordShare}%</span>
               <span class="badge" id="month-multi-tag-share-badge">${getIcon('sparkles', 13)} 本月多标签占比 ${monthMultiTagShare}%</span>
               <span class="badge" id="month-word-share-badge">${getIcon('edit', 13)} 本月字数占全部 ${monthWordShare}%</span>
+              <span class="badge" id="set-month-peak-weekday-badge">${getIcon('calendar', 13)} 本月最活跃 ${monthPeakDay}（${monthPeakDayCount} 条）</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">

@@ -221,6 +221,7 @@
           const weekMultiTagShare = weekCount ? Math.round(weekMultiTag / weekCount * 100) : 0;
           const weekMoods = new Set(records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).map(record => String(record.mood || '').trim()).filter(Boolean)).size;
           const weekWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const weekAvgWords = weekCount ? Math.round(weekWords / weekCount) : 0;
           const weekMoodWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && String(record.mood || '').trim()).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekTaggedWords = records.filter(record => Number(record.occurredAt) >= weekBegin.getTime() && Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const weekTaggedWordShare = weekWords ? Math.round(weekTaggedWords / weekWords * 100) : 0;
@@ -293,6 +294,7 @@
                 <div class="small muted" id="chat-empty-week-multi-tag-share">${getIcon('sparkles', 13)} 本周多标签占比 ${weekMultiTagShare}%</div>
                 <div class="small muted" id="chat-empty-week-moods">${getIcon('sparkles', 13)} 本周心情 ${weekMoods} 种</div>
                 <div class="small muted" id="chat-empty-week-words">${getIcon('edit', 13)} 本周写下 ${weekWords} 字</div>
+                <div class="small muted" id="asst-week-avg-words">${getIcon('edit', 13)} 本周平均每条 ${weekAvgWords} 字</div>
                 <div class="small muted" id="chat-week-mood-words">${getIcon('edit', 13)} 本周心情记录 ${weekMoodWords} 字</div>
                 <div class="small muted" id="chat-week-tagged-words">${getIcon('edit', 13)} 本周有标签 ${weekTaggedWords} 字</div>
                 <div class="small muted" id="chat-week-tagged-word-share">${getIcon('edit', 13)} 有标签字数占比 ${weekTaggedWordShare}%</div>
