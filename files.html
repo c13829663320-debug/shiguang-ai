@@ -85,6 +85,7 @@
           sizes[file.type] = (sizes[file.type] || 0) + (Number(file.size) || 0);
         });
         const totalSize = Object.values(sizes).reduce((sum, size) => sum + size, 0);
+        const allAvgSize = counts.total ? Math.round(totalSize / counts.total) : 0;
         const recentCount = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 7 * 86400000).length;
         const recordCoverage = new Set(allFiles().map(file => file.recordId)).size;
         const filesPerRecord = recordCoverage ? Math.round(counts.total / recordCoverage * 10) / 10 : 0;
@@ -241,6 +242,7 @@
                   <div class="small muted" id="fil5-image-total-size">图片总体积 ${SG.fileSize(sizes.image || 0)}</div>
                   <div class="small muted" id="fil6-video-total-size">视频总体积 ${SG.fileSize(sizes.video || 0)}</div>
                   <div class="small muted" id="fil7-document-total-size">文档总体积 ${SG.fileSize(sizes.document || 0)}</div>
+                  <div class="small muted" id="fil8-all-avg-size">附件平均体积 ${counts.total ? SG.fileSize(allAvgSize) : '—'}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

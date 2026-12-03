@@ -238,6 +238,7 @@
           const monthAudioAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
           const monthVideoAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
           const monthDocumentAttachments = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
+          const monthRecordCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).length;
           const monthDays = new Set(records.filter(record => Number(record.occurredAt) >= monthBegin.getTime()).map(record => new Date(Number(record.occurredAt)).toDateString())).size;
           const monthWeekdayCount = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).length;
@@ -342,6 +343,7 @@
                 <div class="small muted" id="asst5-month-audio-attachments">${getIcon('file', 13)} 本月语音附件 ${monthAudioAttachments} 份</div>
                 <div class="small muted" id="asst6-month-video-attachments">${getIcon('file', 13)} 本月视频附件 ${monthVideoAttachments} 份</div>
                 <div class="small muted" id="asst7-month-document-attachments">${getIcon('file', 13)} 本月文档附件 ${monthDocumentAttachments} 份</div>
+                <div class="small muted" id="asst8-month-record-count">${getIcon('edit', 13)} 本月记录 ${monthRecordCount} 条</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">

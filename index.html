@@ -124,6 +124,7 @@
         const monthDays = new Set(records.filter(r => Number(r.occurredAt) >= monthStart).map(r => new Date(r.occurredAt).toDateString())).size;
         const monthDayShare = Math.round(monthDays / new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() * 100);
         const monthCount = records.filter(r => Number(r.occurredAt) >= monthStart).length;
+        const monthActiveDailyCount = monthDays ? Math.round(monthCount / monthDays * 10) / 10 : 0;
         const monthWeekdayCount = records.filter(r => Number(r.occurredAt) >= monthStart && [1, 2, 3, 4, 5].includes(new Date(Number(r.occurredAt)).getDay())).length;
         const monthWeekdayWords = records.filter(r => Number(r.occurredAt) >= monthStart && [1, 2, 3, 4, 5].includes(new Date(Number(r.occurredAt)).getDay())).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthWeekdayAvgWords = monthWeekdayCount ? Math.round(monthWeekdayWords / monthWeekdayCount) : 0;
@@ -273,6 +274,7 @@
                   <div class="muted small" id="idx5-month-video-records">本月视频记录 ${monthVideoRecords} 条</div>
                   <div class="muted small" id="idx6-month-image-records">本月图片记录 ${monthImageRecords} 条</div>
                   <div class="muted small" id="idx7-month-text-records">本月文字记录 ${monthTextRecords} 条</div>
+                  <div class="muted small" id="idx8-month-active-daily-count">本月活跃日均 ${monthActiveDailyCount} 条</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>
