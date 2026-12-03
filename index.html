@@ -133,6 +133,8 @@
         const monthWeekendCount = Math.max(monthCount - monthWeekdayCount, 0);
         const monthWeekendShare = monthCount ? Math.round(monthWeekendCount / monthCount * 100) : 0;
         const monthWeekendWords = records.filter(r => Number(r.occurredAt) >= monthStart && [0, 6].includes(new Date(Number(r.occurredAt)).getDay())).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        // 本月周末记录的平均字数，用于对比工作日的表达密度。
+        const monthWeekendAvgWords = monthWeekendCount ? Math.round(monthWeekendWords / monthWeekendCount) : 0;
         const monthPinned = records.filter(r => Number(r.occurredAt) >= monthStart && r.pinned).length;
         const monthUnpinned = Math.max(monthCount - monthPinned, 0);
         const monthWords = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
@@ -298,6 +300,7 @@
                   <div class="muted small" id="idx19-month-no-attachment-records">本月无附件记录 ${monthNoAttachmentRecords} 条</div>
                   <div class="muted small" id="idx20-month-no-tag-records">本月无标签记录 ${monthNoTagRecords} 条</div>
                   <div class="muted small" id="idx21-month-weekday-word-share">本月工作日字数占比 ${monthWeekdayWordShare}%</div>
+                  <div class="muted small" id="idx22-month-weekend-avg-words">本月周末平均 ${monthWeekendAvgWords} 字</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>

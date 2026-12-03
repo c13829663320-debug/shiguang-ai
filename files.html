@@ -123,6 +123,8 @@
         const monthSmallShare = monthFiles ? Math.round(monthSmallFiles / monthFiles * 100) : 0;
         const monthLinks = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'link').length;
         const monthLinkSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'link').reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+        // 近 30 天链接类附件的平均体积，补齐各类型的体积画像。
+        const monthLinkAvgSize = monthLinks ? Math.round(monthLinkSize / monthLinks) : 0;
         const monthLinkShare = monthFiles ? Math.round(monthLinks / monthFiles * 100) : 0;
         const monthTypeCount = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.type)).size;
         const monthTypeAverage = monthFiles ? Math.round(monthFiles / Math.max(monthTypeCount, 1) * 10) / 10 : 0;
@@ -262,6 +264,7 @@
                   <div class="small muted" id="fil19-month-video-size">近 30 天视频体积 ${SG.fileSize(monthVideoSize)}</div>
                   <div class="small muted" id="fil20-month-document-size">近 30 天文档体积 ${SG.fileSize(monthDocumentSize)}</div>
                   <div class="small muted" id="fil21-month-audio-size">近 30 天语音体积 ${SG.fileSize(monthAudioSize)}</div>
+                  <div class="small muted" id="fil22-month-link-avg-size">近 30 天链接平均体积 ${SG.fileSize(monthLinkAvgSize)}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

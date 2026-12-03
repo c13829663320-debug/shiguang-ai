@@ -231,6 +231,7 @@
           const monthBlankDays = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate() - monthActiveDays;
           const monthWeekend = MemoryStore.listRecords().filter(record => { const d = new Date(Number(record.occurredAt)); const day = d.getDay(); return Number(record.occurredAt) >= monthStart.getTime() && (day === 0 || day === 6); }).length;
           const monthWeekendWords = MemoryStore.listRecords().filter(record => { const d = new Date(Number(record.occurredAt)); const day = d.getDay(); return Number(record.occurredAt) >= monthStart.getTime() && (day === 0 || day === 6); }).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+          const monthWeekendWordShare = monthWords ? Math.round(monthWeekendWords / monthWords * 100) : 0;
           const monthWeekday = Math.max(monthNew - monthWeekend, 0);
           const monthWeekdayWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && [1, 2, 3, 4, 5].includes(new Date(Number(record.occurredAt)).getDay())).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthWeekdayAvgWords = monthWeekday ? Math.round(monthWeekdayWords / monthWeekday) : 0;
@@ -378,6 +379,7 @@
               <span class="badge" id="set19-month-document-attachment-share">${getIcon('file', 13)} 本月文档附件占比 ${monthDocumentAttachmentShare}%</span>
               <span class="badge" id="set20-month-audio-attachments">${getIcon('mic', 13)} 本月语音附件 ${monthAudioAttachments} 份</span>
               <span class="badge" id="set21-month-video-attachment-share">${getIcon('video', 13)} 本月视频附件占比 ${monthVideoAttachmentShare}%</span>
+              <span class="badge" id="set22-month-weekend-word-share">${getIcon('calendar', 13)} 本月周末字数占比 ${monthWeekendWordShare}%</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
