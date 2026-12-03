@@ -164,6 +164,7 @@
         const monthPinnedWordShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthAudioAttachments = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(f => f && f.type === 'audio').length : 0), 0);
         const monthMultiTag = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).length;
         const monthMultiTagWords = records.filter(r => Number(r.occurredAt) >= monthStart && Array.isArray(r.tags) && r.tags.length >= 2).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const monthNoAttachmentRecords = records.filter(r => Number(r.occurredAt) >= monthStart && (!Array.isArray(r.attachments) || r.attachments.length === 0)).length;
@@ -305,6 +306,7 @@
                   <div class="muted small" id="idx22-month-weekend-avg-words">本月周末平均 ${monthWeekendAvgWords} 字</div>
                   <div class="muted small" id="idx23-month-no-mood-words">本月无心情记录 ${monthNoMoodWords} 字</div>
                   <div class="muted small" id="idx24-month-no-attachment-words">本月无附件记录 ${monthNoAttachmentWords} 字</div>
+                  <div class="muted small" id="idx25-month-audio-attachments">本月语音附件 ${monthAudioAttachments} 份</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>
