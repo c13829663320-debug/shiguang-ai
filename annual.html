@@ -184,6 +184,7 @@
         const yearRecordDays = new Set(yearRecords.map(record => new Date(Number(record.occurredAt)).toDateString())).size;
         const yearTagTotal = yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0);
         const yearTaggedRecords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length > 0).length;
+        const yearUntaggedCount = Math.max(yearRecords.length - yearTaggedRecords, 0);
         const yearTagDensity = yearRecords.length ? Math.round(yearRecords.reduce((sum, record) => sum + (Array.isArray(record.tags) ? record.tags.length : 0), 0) / yearRecords.length * 10) / 10 : 0;
         const topMoodShare = data.topMood && data.total ? Math.round(data.topMood.count / data.total * 100) : 0;
         const yearTypeCount = Array.isArray(data.types) ? data.types.length : 0;
@@ -260,6 +261,7 @@
                   <p class="muted small" id="year-tag-coverage">年度覆盖 ${tagCoverage} 个标签</p>
                   <p class="muted small" id="year-tag-total">全年标签总数 ${yearTagTotal} 个</p>
                   <p class="muted small" id="year-tagged-records">全年有标签 ${yearTaggedRecords} 条</p>
+                  <p class="muted small" id="year-untagged-count">全年无标签 ${yearUntaggedCount} 条</p>
                   <p class="muted small" id="year-shortest-words">全年最短 ${yearShortestWords} 字</p>
                   <p class="muted small" id="ann-longest-words">全年最长一条记录 ${yearLongestWords} 字</p>
                   <p class="muted small" id="year-record-days">全年记录 ${yearRecordDays} 天</p>

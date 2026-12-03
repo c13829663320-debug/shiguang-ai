@@ -303,6 +303,7 @@
         const calendarMoodRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && String(r.mood || '').trim()).length;
         // 本月带心情的记录共写下的字数，用于衡量心情记录的分量。
         const monthMoodWords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthNoMoodRecords = Math.max(monthTotal - calendarMoodRecords, 0);
         const calendarMoodRecordShare = monthTotal ? Math.round(calendarMoodRecords / monthTotal * 100) : 0;
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
@@ -458,6 +459,7 @@
               <span class="muted small" id="hist9-month-mood-records">本月心情记录 ${calendarMoodRecords} 条</span>
               <span class="muted small" id="hist10-month-mood-words">本月心情记录 ${monthMoodWords} 字</span>
               <span class="muted small" id="hist11-month-pinned-attachment-share">本月置顶附件占比 ${monthPinnedAttachmentShare}%</span>
+              <span class="muted small" id="hist12-month-no-mood-records">本月无心情记录 ${monthNoMoodRecords} 条</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
