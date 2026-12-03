@@ -438,6 +438,8 @@
         const monthPinnedAttachmentShareInsight = monthAttachmentInsight ? Math.round(monthPinnedAttachmentInsight / monthAttachmentInsight * 100) : 0;
         const monthAttachmentAvgInsight = monthRecordCountInsight ? Math.round(monthAttachmentInsight / monthRecordCountInsight * 10) / 10 : 0;
         const monthAttachmentRecordShareInsight = monthRecordCountInsight ? Math.round(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthRecordCountInsight * 100) : 0;
+        // 本月没有附件的记录条数，用于观察纯文字记录的比例。
+        const monthNoAttachmentCountInsight = Math.max(monthRecordCountInsight - allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length, 0);
         const monthMultiTagInsight = allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
         const monthMultiTagShareInsight = monthRecordCountInsight ? Math.round(monthMultiTagInsight / monthRecordCountInsight * 100) : 0;
         const monthMultiTagWordShareInsight = monthWordsInsight ? Math.round(allRecords.filter(record => Number(record.occurredAt) >= monthStartForTags.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).reduce((sum, record) => sum + String(record.content || '').trim().length, 0) / monthWordsInsight * 100) : 0;
@@ -544,6 +546,7 @@
                   <p class="muted small" id="ins6-month-video-attachments">本月视频附件 ${monthVideoAttachmentsInsight} 份</p>
                   <p class="muted small" id="ins7-month-document-attachments">本月文档附件 ${monthDocumentAttachmentsInsight} 份</p>
                   <p class="muted small" id="ins8-month-attachment-avg-size">本月附件平均 ${SG.fileSize(monthAttachmentAvgSizeInsight)}</p>
+                  <p class="muted small" id="ins9-month-no-attachment-records">本月无附件 ${monthNoAttachmentCountInsight} 条</p>
                   <p class="muted small" id="month-avg-attachment-insight">本月每条附件 ${monthAttachmentAvgInsight} 份</p>
                   <p class="muted small" id="month-attachment-record-share-insight">本月附件记录占比 ${monthAttachmentRecordShareInsight}%</p>
                   <p class="muted small" id="month-multi-tag-insight">本月多标签 ${monthMultiTagInsight} 条</p>
