@@ -249,6 +249,7 @@
           const monthAttachmentRecordShare = monthNew ? Math.round(MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length / monthNew * 100) : 0;
           const monthAttachmentRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && Array.isArray(record.attachments) && record.attachments.length > 0).length;
           const monthNoAttachmentRecords = Math.max(monthNew - monthAttachmentRecords, 0);
+          const monthTextRecords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.type === 'text').length;
           const monthPinnedWords = MemoryStore.listRecords().filter(record => Number(record.occurredAt) >= monthStart.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
@@ -360,6 +361,7 @@
               <span class="badge" id="set9-month-weekend-records">${getIcon('calendar', 13)} 本月周末 ${monthWeekend} 条</span>
               <span class="badge" id="set10-month-tagged-records">${getIcon('tag', 13)} 本月有标签 ${monthTaggedRecords} 条</span>
               <span class="badge" id="set11-month-no-attachment-records">${getIcon('file', 13)} 本月无附件 ${monthNoAttachmentRecords} 条</span>
+              <span class="badge" id="set12-month-text-records">${getIcon('edit', 13)} 本月文字 ${monthTextRecords} 条</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">
