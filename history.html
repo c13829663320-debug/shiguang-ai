@@ -348,6 +348,7 @@
         const monthPinnedWordsShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
         const monthPinnedAvgWords = monthPinned ? Math.round(monthPinnedWords / monthPinned) : 0;
         const monthAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const monthDocumentAttachmentShare = monthAttachments ? Math.round(monthDocumentAttachments / monthAttachments * 100) : 0;
         const monthAudioAttachmentShare = monthAttachments ? Math.round(monthAudioAttachments / monthAttachments * 100) : 0;
         const monthAvgAttachment = monthTotal ? Math.round(monthAttachments / monthTotal * 10) / 10 : 0;
         const monthPinnedAttachments = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.pinned).reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
@@ -481,6 +482,7 @@
               <span class="muted small" id="hist21-month-link-attachments">本月链接附件 ${monthLinkAttachments} 份</span>
               <span class="muted small" id="hist22-month-unpinned-attachment-share">本月非置顶附件占比 ${monthUnpinnedAttachmentShare}%</span>
               <span class="muted small" id="hist23-month-audio-attachment-share">本月语音附件占比 ${monthAudioAttachmentShare}%</span>
+              <span class="muted small" id="hist24-month-document-attachment-share">本月文档附件占比 ${monthDocumentAttachmentShare}%</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
