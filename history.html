@@ -300,6 +300,8 @@
         const monthPeakShare = monthTotal ? Math.round(peakCount / monthTotal * 100) : 0;
         const monthDailyAverage = Math.round(monthTotal / data.daysInMonth * 10) / 10;
         const monthMoods = new Set(MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs).map(r => String(r.mood || '').trim()).filter(Boolean));
+        const calendarMoodRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && String(r.mood || '').trim()).length;
+        const calendarMoodRecordShare = monthTotal ? Math.round(calendarMoodRecords / monthTotal * 100) : 0;
         const monthPinnedShare = monthTotal ? Math.round(monthPinned / monthTotal * 100) : 0;
         const monthUnpinnedShare = monthTotal ? Math.round((monthTotal - monthPinned) / monthTotal * 100) : 0;
         const monthWeekend = MemoryStore.listRecords().filter(r => { const d = new Date(Number(r.occurredAt)); const day = d.getDay(); return Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && (day === 0 || day === 6); }).length;
@@ -379,6 +381,7 @@
               <span class="muted small" id="calendar-shortest-words">最短 ${monthShortestWords} 字</span>
               <span class="muted small" id="calendar-daily-average">日均 ${monthDailyAverage} 条</span>
               <span class="muted small" id="calendar-mood-count">心情 ${monthMoods.size} 种</span>
+              <span class="muted small" id="calendar-mood-record-share">有心情记录占比 ${calendarMoodRecordShare}%</span>
               <span class="muted small" id="calendar-pinned-share">置顶占比 ${monthPinnedShare}%</span>
               <span class="muted small" id="calendar-weekend-count">周末 ${monthWeekend} 条</span>
               <span class="muted small" id="calendar-weekend-words">周末 ${monthWeekendWords} 字</span>

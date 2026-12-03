@@ -184,6 +184,8 @@
         const yearMoodWordShare = yearWordTotal ? Math.round(yearMoodWords / yearWordTotal * 100) : 0;
         const yearTaggedWords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length > 0).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
         const yearTaggedWordShare = yearWordTotal ? Math.round(yearTaggedWords / yearWordTotal * 100) : 0;
+        const yearMultiTagWords = yearRecords.filter(record => Array.isArray(record.tags) && record.tags.length >= 2).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
+        const yearMultiTagWordShare = yearWordTotal ? Math.round(yearMultiTagWords / yearWordTotal * 100) : 0;
         const yearTaggedAvgWords = yearTaggedRecords ? Math.round(yearTaggedWords / yearTaggedRecords) : 0;
         const yearUnpinnedWords = Math.max(yearRecords.reduce((sum, record) => sum + String(record.content || '').trim().length, 0) - yearPinnedWords, 0);
         const yearUnpinnedAvgWords = yearUnpinned ? Math.round(yearUnpinnedWords / yearUnpinned) : 0;
@@ -258,6 +260,7 @@
                   <p class="muted small" id="year-type-count">覆盖 ${yearTypeCount} 种记录载体</p>
                   <p class="muted small" id="year-multi-tag-count">年度多标签 ${yearMultiTag} 条</p>
                   <p class="muted small" id="year-multi-tag-share">多标签占比 ${yearMultiTagShare}%</p>
+                  <p class="muted small" id="year-multi-tag-word-share">年度多标签字数占比 ${yearMultiTagWordShare}%</p>
                   <p class="muted small" id="year-avg-attachment">平均每条 ${yearAvgAttachment} 份附件</p>
                   <p class="muted small" id="year-attachment-record-share">附件记录占比 ${yearAttachmentRecordShare}%</p>
                   <p class="muted small" id="year-attachment-record-count">年度附件记录 ${yearAttachmentRecords} 条</p>
