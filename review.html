@@ -197,6 +197,7 @@
         const weekMultiTagWords = records.filter(r => Array.isArray(r.tags) && r.tags.length >= 2).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekImageWords = records.filter(r => r.type === 'image').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekAudioWords = records.filter(r => r.type === 'audio').reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const weekNoTagWords = records.filter(r => !Array.isArray(r.tags) || r.tags.length === 0).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
         const weekTaggedWordShare = weekWords ? Math.round(weekTaggedWords / weekWords * 100) : 0;
         const weekTaggedAvgWords = weekTaggedRecords ? Math.round(weekTaggedWords / weekTaggedRecords) : 0;
         const weekMoodShare = records.length ? Math.round(weekMoodRecords / records.length * 100) : 0;
@@ -302,6 +303,7 @@
                   <div class="muted small" id="rev17-week-multi-tag-words" style="margin-top:8px">本周多标签记录 ${weekMultiTagWords} 字</div>
                   <div class="muted small" id="rev18-week-image-words" style="margin-top:8px">本周图片记录 ${weekImageWords} 字</div>
                   <div class="muted small" id="rev19-week-audio-words" style="margin-top:8px">本周语音记录 ${weekAudioWords} 字</div>
+                  <div class="muted small" id="rev20-week-no-tag-words" style="margin-top:8px">本周无标签记录 ${weekNoTagWords} 字</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
