@@ -450,6 +450,18 @@
         const nowInsight = new Date();
         const monthEmptyDaysInsight = Math.max(new Date(nowInsight.getFullYear(), nowInsight.getMonth() + 1, 0).getDate() - monthActiveDayCount, 0);
         const monthEmptyDaysShareInsight = monthDaysInInsight ? Math.round(monthEmptyDaysInsight / monthDaysInInsight * 100) : 0;
+        // 本月最活跃星期：按周一至周日统计本月各星期记录条数，取最多的星期
+        const monthWeekdayCountsInsight = [0, 0, 0, 0, 0, 0, 0];
+        allRecords.forEach(record => {
+          if (Number(record.occurredAt) >= monthStartForTags.getTime()) {
+            monthWeekdayCountsInsight[(new Date(Number(record.occurredAt)).getDay() + 6) % 7] += 1;
+          }
+        });
+        const monthBusiestIndexInsight = monthWeekdayCountsInsight.indexOf(Math.max(...monthWeekdayCountsInsight));
+        const monthBusiestCountInsight = monthWeekdayCountsInsight[monthBusiestIndexInsight];
+        const monthBusiestWeekdayTextInsight = monthRecordCountInsight
+          ? `周${WEEKDAYS[monthBusiestIndexInsight]}（${monthBusiestCountInsight} 条）`
+          : '暂无';
 
         app.innerHTML = `
           ${renderSidebar('insights')}
@@ -527,6 +539,7 @@
                   <p class="muted small" id="month-tag-density-insight">本月标签密度 ${monthTagDensity} 个/条</p>
                   <p class="muted small" id="month-tagged-share-insight">本月有标签记录占比 ${monthTaggedShareInsight}%</p>
                   <p class="muted small" id="month-tagged-word-share-insight">有标签字数占比 ${monthTaggedWordShareInsight}%</p>
+                  <p class="muted small" id="ins-month-busiest-weekday">本月最活跃星期：${monthBusiestWeekdayTextInsight}</p>
                 </section>
 
                 <section class="card insight-card section">
