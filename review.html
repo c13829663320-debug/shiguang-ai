@@ -205,6 +205,7 @@
         const weekAudioAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'audio').length : 0), 0);
         const weekVideoAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'video').length : 0), 0);
         const weekDocumentAttachments = records.reduce((sum, record) => sum + (Array.isArray(record.attachments) ? record.attachments.filter(file => file && file.type === 'document').length : 0), 0);
+        const weekTypeCount = new Set(records.map(record => record.type).filter(Boolean)).size;
         const weekRecordDays = new Set(records.map(record => new Date(Number(record.occurredAt)).toDateString())).size;
         // 本周有记录的日子里平均每天写下的条数，避免空白日拉低均值。
         const weekAvgRecordsPerDay = weekRecordDays ? Math.round(records.length / weekRecordDays * 10) / 10 : 0;
@@ -280,6 +281,7 @@
                   <div class="muted small" id="rev4-week-video-attachments" style="margin-top:8px">本周视频附件 ${weekVideoAttachments} 份</div>
                   <div class="muted small" id="rev5-week-document-attachments" style="margin-top:8px">本周文档附件 ${weekDocumentAttachments} 份</div>
                   <div class="muted small" id="rev6-week-longest-gap" style="margin-top:8px">本周最长空白 ${weekLongestGap} 天</div>
+                  <div class="muted small" id="rev7-week-type-count" style="margin-top:8px">本周覆盖 ${weekTypeCount} 种记录类型</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
