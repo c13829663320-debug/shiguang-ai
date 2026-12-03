@@ -150,6 +150,7 @@
         const monthMoodRecords = records.filter(r => Number(r.occurredAt) >= monthStart && String(r.mood || '').trim()).length;
         const monthMoodShare = monthCount ? Math.round(monthMoodRecords / monthCount * 100) : 0;
         const monthMoodWords = records.filter(r => Number(r.occurredAt) >= monthStart && String(r.mood || '').trim()).reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const monthNoMoodWords = Math.max(monthWords - monthMoodWords, 0);
         const monthLongest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((max, r) => Math.max(max, String(r.content || '').trim().length), 0);
         const monthShortest = records.filter(r => Number(r.occurredAt) >= monthStart).reduce((min, r) => Math.min(min, String(r.content || '').trim().length), Infinity);
         const monthShortestWords = Number.isFinite(monthShortest) ? monthShortest : 0;
@@ -301,6 +302,7 @@
                   <div class="muted small" id="idx20-month-no-tag-records">本月无标签记录 ${monthNoTagRecords} 条</div>
                   <div class="muted small" id="idx21-month-weekday-word-share">本月工作日字数占比 ${monthWeekdayWordShare}%</div>
                   <div class="muted small" id="idx22-month-weekend-avg-words">本月周末平均 ${monthWeekendAvgWords} 字</div>
+                  <div class="muted small" id="idx23-month-no-mood-words">本月无心情记录 ${monthNoMoodWords} 字</div>
                   <div class="muted small" id="today-month-tag-share">本月有标签记录占比 ${monthTaggedShare}%</div>
                   <div class="muted small" id="today-month-weekend-word-total">本月周末共 ${monthWeekendWords} 字</div>
                   <div class="muted small" id="today-month-weekend-word-share">周末字数占比 ${monthWeekendWordShare}%</div>

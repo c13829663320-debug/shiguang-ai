@@ -115,6 +115,7 @@
         const monthOrphans = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).length;
         const monthOrphanSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && !file.recordId).reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthOrphanShare = monthFiles ? Math.round(monthOrphans / monthFiles * 100) : 0;
+        const monthOrphanAvgSize = monthOrphans ? Math.round(monthOrphanSize / monthOrphans) : 0;
         const monthOrphanRecords = new Set(allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000).map(file => file.recordTitle)).size;
         const monthFilesPerRecord = monthOrphanRecords ? Math.round(monthFiles / monthOrphanRecords * 10) / 10 : 0;
         const monthLinked = monthFiles - monthOrphans;
@@ -265,6 +266,7 @@
                   <div class="small muted" id="fil20-month-document-size">近 30 天文档体积 ${SG.fileSize(monthDocumentSize)}</div>
                   <div class="small muted" id="fil21-month-audio-size">近 30 天语音体积 ${SG.fileSize(monthAudioSize)}</div>
                   <div class="small muted" id="fil22-month-link-avg-size">近 30 天链接平均体积 ${SG.fileSize(monthLinkAvgSize)}</div>
+                  <div class="small muted" id="fil23-month-orphan-avg-size">近 30 天未关联平均体积 ${SG.fileSize(monthOrphanAvgSize)}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>

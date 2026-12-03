@@ -264,6 +264,7 @@
           const monthPinned = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.pinned).length;
           const monthUnpinned = Math.max(monthCount - monthPinned, 0);
           const monthMultiTag = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).length;
+          const monthMultiTagWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && Array.isArray(record.tags) && record.tags.length >= 2).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthPinnedWords = records.filter(record => Number(record.occurredAt) >= monthBegin.getTime() && record.pinned).reduce((sum, record) => sum + String(record.content || '').trim().length, 0);
           const monthPinnedWordShare = monthWords ? Math.round(monthPinnedWords / monthWords * 100) : 0;
           const monthUnpinnedWords = Math.max(monthWords - monthPinnedWords, 0);
@@ -369,6 +370,7 @@
                 <div class="small muted" id="asst20-month-image-words">${getIcon('image', 13)} 本月图片记录 ${monthImageWords} 字</div>
                 <div class="small muted" id="asst21-month-text-records">${getIcon('edit', 13)} 本月文字记录 ${monthTextRecords} 条</div>
                 <div class="small muted" id="asst22-month-video-words">${getIcon('video', 13)} 本月视频记录 ${monthVideoWords} 字</div>
+                <div class="small muted" id="asst23-month-multi-tag-words">${getIcon('tag', 13)} 本月多标签记录 ${monthMultiTagWords} 字</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">
