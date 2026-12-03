@@ -140,6 +140,7 @@
         const monthAudioAvgSize = monthAudios ? Math.round(monthAudioSize / monthAudios) : 0;
         const monthDocumentSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'document').reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthDocumentAvgSize = monthDocuments ? Math.round(monthDocumentSize / monthDocuments) : 0;
+        const monthVideoAvgSize = monthVideos ? Math.round(monthVideoSize / monthVideos) : 0;
         const monthImageSize = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000 && file.type === 'image').reduce((sum, file) => sum + (Number(file.size) || 0), 0);
         const monthVideoShare = monthFiles ? Math.round(monthVideos / monthFiles * 100) : 0;
         const orphanFiles = allFiles().filter(file => !file.recordId).length;
@@ -271,6 +272,7 @@
                   <div class="small muted" id="fil23-month-orphan-avg-size">近 30 天未关联平均体积 ${SG.fileSize(monthOrphanAvgSize)}</div>
                   <div class="small muted" id="fil24-month-audio-avg-size">近 30 天语音平均体积 ${SG.fileSize(monthAudioAvgSize)}</div>
                   <div class="small muted" id="fil25-month-document-avg-size">近 30 天文档平均体积 ${SG.fileSize(monthDocumentAvgSize)}</div>
+                  <div class="small muted" id="fil26-month-video-avg-size">近 30 天视频平均体积 ${SG.fileSize(monthVideoAvgSize)}</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>
