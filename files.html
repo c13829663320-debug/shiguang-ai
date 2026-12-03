@@ -245,6 +245,7 @@
                   <div class="small muted" id="fil8-all-avg-size">附件平均体积 ${counts.total ? SG.fileSize(allAvgSize) : '—'}</div>
                   <div class="small muted" id="fil9-largest-file-size">最大附件体积 ${counts.total ? SG.fileSize(largestFile) : '—'}</div>
                   <div class="small muted" id="fil10-orphan-files">未关联附件 ${orphanFiles} 份 · 占 ${orphanFilesShare}%</div>
+                  <div class="small muted" id="fil11-recent-share">近 7 天上传占全部 ${counts.total ? Math.round(recentCount / counts.total * 100) : 0}%</div>
                   <div class="small muted" id="link-files-count">链接 ${linkFiles} 份</div>
                   <div class="small muted" id="largest-file-size">最大单份 ${largestFile ? SG.fileSize(largestFile) : '—'}</div>
                 </div>
