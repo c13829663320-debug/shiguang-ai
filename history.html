@@ -369,6 +369,7 @@
         const monthNightShare = monthTotal ? Math.round(monthNightRecords / monthTotal * 100) : 0;
         const monthImageRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'image').length;
         const monthAudioRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'audio').length;
+        const monthVideoRecords = MemoryStore.listRecords().filter(r => Number(r.occurredAt) >= monthStartTs && Number(r.occurredAt) < monthEndTs && r.type === 'video').length;
         const today = new Date();
         const isCurrent = cal.year === today.getFullYear() && cal.month === today.getMonth();
         const level = count => count === 0 ? 0 : count >= 5 ? 4 : count >= 3 ? 3 : count === 2 ? 2 : 1;
@@ -442,6 +443,7 @@
               <span class="muted small" id="hist-night-records">本月深夜记录 ${monthNightRecords} 条 · 占 ${monthNightShare}%</span>
               <span class="muted small" id="hist3-month-image-records">本月图片记录 ${monthImageRecords} 条</span>
               <span class="muted small" id="hist4-month-audio-records">本月语音记录 ${monthAudioRecords} 条</span>
+              <span class="muted small" id="hist5-month-video-records">本月视频记录 ${monthVideoRecords} 条</span>
               <div class="row calendar-nav">
                 <button class="btn btn-ghost btn-icon btn-sm" data-cal="prev" aria-label="上个月">${getIcon('left', 15)}</button>
                 <strong class="calendar-month">${cal.year} 年 ${cal.month + 1} 月</strong>
