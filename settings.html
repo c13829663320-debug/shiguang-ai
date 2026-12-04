@@ -349,6 +349,41 @@
           const sgx245MoodAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMood), sgxCountAttachments(sgxMood));
           const sgx247UntaggedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxUntagged), sgxCountAttachments(sgxUntagged));
           const sgx249MultiTagAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMultiTag), sgxCountAttachments(sgxMultiTag));
+          const sgx251MorningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length;
+          const sgx253MorningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+          const sgx255MorningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+          const sgx257AfternoonRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length;
+          const sgx259AfternoonWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+          const sgx261AfternoonAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+          const sgx263EveningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length;
+          const sgx265EveningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+          const sgx267EveningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+          const sgx269NightRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length;
+          const sgx271NightWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+          const sgx273NightAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+          const sgx275MorningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length, sgxRecords.length);
+          const sgx277AfternoonRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length, sgxRecords.length);
+          const sgx279EveningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length, sgxRecords.length);
+          const sgx281NightRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length, sgxRecords.length);
+          const sgx283PlainRecords = sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length;
+          const sgx285PlainRecordShare = sgxShare(sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length, sgxRecords.length);
+          const sgx287AttachedRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length;
+          const sgx289AttachedRecordShare = sgxShare(sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length, sgxRecords.length);
+          const sgx291SingleAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length === 1).length;
+          const sgx293HeavyAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length >= 4).length;
+          const sgx295ShortRecords = sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length;
+          const sgx297ShortRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length, sgxRecords.length);
+          const sgx299LongRecords = sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length;
+          const sgx301LongRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length, sgxRecords.length);
+          const sgx303AvgWordsPerRecord = sgxAvg(sgxWords, sgxRecords.length);
+          const sgx305AvgAttachmentsPerRecord = sgxAvg(sgxAttachments, sgxRecords.length);
+          const sgx307AvgTagsPerRecord = sgxAvg(sgxRecords.reduce((sum, r) => sum + (Array.isArray(r.tags) ? r.tags.length : 0), 0), sgxRecords.length);
+          const sgx309AvgRecordsPerDay = sgxAvg(sgxRecords.length, new Set(sgxRecords.map(r => new Date(Number(r.occurredAt)).toDateString())).size);
+          const sgx311ImageBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'image')).length;
+          const sgx313AudioBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'audio')).length;
+          const sgx315VideoBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'video')).length;
+          const sgx317DocumentBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'document')).length;
+          const sgx319LinkBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'link')).length;
           return `
           <div class="card settings-section">
             <h2 class="settings-title">数据管理</h2>
@@ -479,6 +514,41 @@
               <span class="badge" id="set59-month-mood-attachment-avg-size">${getIcon('sparkles', 13)} 本月有心情附件平均体积 ${SG.fileSize(sgx245MoodAttachmentAvgSize)}</span>
               <span class="badge" id="set60-month-untagged-attachment-avg-size">${getIcon('tag', 13)} 本月无标签附件平均体积 ${SG.fileSize(sgx247UntaggedAttachmentAvgSize)}</span>
               <span class="badge" id="set61-month-multi-tag-attachment-avg-size">${getIcon('tag', 13)} 本月多标签附件平均体积 ${SG.fileSize(sgx249MultiTagAttachmentAvgSize)}</span>
+              <span class="badge" id="set62-month-morning-records">${getIcon('calendar', 13)} 本月上午记录 ${sgx251MorningRecords}</span>
+              <span class="badge" id="set63-month-morning-words">${getIcon('edit', 13)} 本月上午字数 ${sgx253MorningWords} 字</span>
+              <span class="badge" id="set64-month-morning-attachments">${getIcon('image', 13)} 本月上午附件 ${sgx255MorningAttachments} 份</span>
+              <span class="badge" id="set65-month-afternoon-records">${getIcon('calendar', 13)} 本月下午记录 ${sgx257AfternoonRecords}</span>
+              <span class="badge" id="set66-month-afternoon-words">${getIcon('edit', 13)} 本月下午字数 ${sgx259AfternoonWords} 字</span>
+              <span class="badge" id="set67-month-afternoon-attachments">${getIcon('image', 13)} 本月下午附件 ${sgx261AfternoonAttachments} 份</span>
+              <span class="badge" id="set68-month-evening-records">${getIcon('calendar', 13)} 本月晚间记录 ${sgx263EveningRecords}</span>
+              <span class="badge" id="set69-month-evening-words">${getIcon('edit', 13)} 本月晚间字数 ${sgx265EveningWords} 字</span>
+              <span class="badge" id="set70-month-evening-attachments">${getIcon('image', 13)} 本月晚间附件 ${sgx267EveningAttachments} 份</span>
+              <span class="badge" id="set71-month-night-records">${getIcon('calendar', 13)} 本月凌晨记录 ${sgx269NightRecords}</span>
+              <span class="badge" id="set72-month-night-words">${getIcon('edit', 13)} 本月凌晨字数 ${sgx271NightWords} 字</span>
+              <span class="badge" id="set73-month-night-attachments">${getIcon('image', 13)} 本月凌晨附件 ${sgx273NightAttachments} 份</span>
+              <span class="badge" id="set74-month-morning-record-share">${getIcon('calendar', 13)} 本月上午记录占比 ${sgx275MorningRecordShare}%</span>
+              <span class="badge" id="set75-month-afternoon-record-share">${getIcon('calendar', 13)} 本月下午记录占比 ${sgx277AfternoonRecordShare}%</span>
+              <span class="badge" id="set76-month-evening-record-share">${getIcon('calendar', 13)} 本月晚间记录占比 ${sgx279EveningRecordShare}%</span>
+              <span class="badge" id="set77-month-night-record-share">${getIcon('calendar', 13)} 本月凌晨记录占比 ${sgx281NightRecordShare}%</span>
+              <span class="badge" id="set78-month-plain-records">${getIcon('edit', 13)} 本月纯文字记录 ${sgx283PlainRecords}</span>
+              <span class="badge" id="set79-month-plain-record-share">${getIcon('edit', 13)} 本月纯文字记录占比 ${sgx285PlainRecordShare}%</span>
+              <span class="badge" id="set80-month-attached-records">${getIcon('file', 13)} 本月带附件记录 ${sgx287AttachedRecords}</span>
+              <span class="badge" id="set81-month-attached-record-share">${getIcon('file', 13)} 本月带附件记录占比 ${sgx289AttachedRecordShare}%</span>
+              <span class="badge" id="set82-month-single-attachment-records">${getIcon('file', 13)} 本月单附件记录 ${sgx291SingleAttachmentRecords}</span>
+              <span class="badge" id="set83-month-heavy-attachment-records">${getIcon('folder', 13)} 本月多附件记录 ${sgx293HeavyAttachmentRecords}</span>
+              <span class="badge" id="set84-month-short-records">${getIcon('edit', 13)} 本月短记录数 ${sgx295ShortRecords}</span>
+              <span class="badge" id="set85-month-short-record-share">${getIcon('edit', 13)} 本月短记录占比 ${sgx297ShortRecordShare}%</span>
+              <span class="badge" id="set86-month-long-records">${getIcon('edit', 13)} 本月长记录数 ${sgx299LongRecords}</span>
+              <span class="badge" id="set87-month-long-record-share">${getIcon('edit', 13)} 本月长记录占比 ${sgx301LongRecordShare}%</span>
+              <span class="badge" id="set88-month-avg-words-per-record">${getIcon('edit', 13)} 本月每条平均字数 ${sgx303AvgWordsPerRecord} 字</span>
+              <span class="badge" id="set89-month-avg-attachments-per-record">${getIcon('file', 13)} 本月每条平均附件 ${sgx305AvgAttachmentsPerRecord}</span>
+              <span class="badge" id="set90-month-avg-tags-per-record">${getIcon('tag', 13)} 本月每条平均标签 ${sgx307AvgTagsPerRecord}</span>
+              <span class="badge" id="set91-month-avg-records-per-day">${getIcon('calendar', 13)} 本月每日平均记录 ${sgx309AvgRecordsPerDay}</span>
+              <span class="badge" id="set92-month-image-bearing-records">${getIcon('image', 13)} 本月含图片记录 ${sgx311ImageBearingRecords}</span>
+              <span class="badge" id="set93-month-audio-bearing-records">${getIcon('mic', 13)} 本月含语音记录 ${sgx313AudioBearingRecords}</span>
+              <span class="badge" id="set94-month-video-bearing-records">${getIcon('video', 13)} 本月含视频记录 ${sgx315VideoBearingRecords}</span>
+              <span class="badge" id="set95-month-document-bearing-records">${getIcon('file', 13)} 本月含文档记录 ${sgx317DocumentBearingRecords}</span>
+              <span class="badge" id="set96-month-link-bearing-records">${getIcon('link', 13)} 本月含链接记录 ${sgx319LinkBearingRecords}</span>
               <button class="btn btn-ghost btn-sm" id="copy-data-summary" type="button">${getIcon('copy', 13)} 复制数据摘要</button>
             </div>
             <div class="row wrap" style="margin:0 0 4px">

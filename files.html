@@ -212,6 +212,41 @@
         const sgx245WeekendImageSize = sgxFileSizeOf(sgxFileType(sgxFileWeekend, 'image'));
         const sgx247WeekdayAudioSize = sgxFileSizeOf(sgxFileType(sgxFileWeekday, 'audio'));
         const sgx249WeekendAudioSize = sgxFileSizeOf(sgxFileType(sgxFileWeekend, 'audio'));
+        const sgx251TodayFiles = sgxFiles.filter(file => new Date(Number(file.uploadedAt)).toDateString() === new Date().toDateString()).length;
+        const sgx253TodayFileSize = sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).toDateString() === new Date().toDateString()));
+        const sgx255TodaySizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).toDateString() === new Date().toDateString())), sgxFileSize);
+        const sgx257Last7Files = sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 7 * 86400000).length;
+        const sgx259Last7FileSize = sgxFileSizeOf(sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 7 * 86400000));
+        const sgx261Last7SizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 7 * 86400000)), sgxFileSize);
+        const sgx263MidweekFiles = sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 14 * 86400000 && (Number(file.uploadedAt) || 0) < Date.now() - 7 * 86400000).length;
+        const sgx265MidweekFileSize = sgxFileSizeOf(sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 14 * 86400000 && (Number(file.uploadedAt) || 0) < Date.now() - 7 * 86400000));
+        const sgx267MidweekSizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 14 * 86400000 && (Number(file.uploadedAt) || 0) < Date.now() - 7 * 86400000)), sgxFileSize);
+        const sgx269MorningUploads = sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() < 12).length;
+        const sgx271MorningUploadSize = sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() < 12));
+        const sgx273AfternoonUploads = sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() >= 12 && new Date(Number(file.uploadedAt)).getHours() < 18).length;
+        const sgx275AfternoonUploadSize = sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() >= 12 && new Date(Number(file.uploadedAt)).getHours() < 18));
+        const sgx277EveningUploads = sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() >= 18).length;
+        const sgx279EveningUploadSize = sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() >= 18));
+        const sgx281NightUploads = sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() < 6).length;
+        const sgx283NightUploadSize = sgxFileSizeOf(sgxFiles.filter(file => new Date(Number(file.uploadedAt)).getHours() < 6));
+        const sgx285ImageFileCount = sgxFileType(sgxFiles, 'image').length;
+        const sgx287AudioFileCount = sgxFileType(sgxFiles, 'audio').length;
+        const sgx289VideoFileCount = sgxFileType(sgxFiles, 'video').length;
+        const sgx291DocumentFileCount = sgxFileType(sgxFiles, 'document').length;
+        const sgx293LinkFileCount = sgxFileType(sgxFiles, 'link').length;
+        const sgx295ImageFileCountShare = sgxFileShare(sgxFileType(sgxFiles, 'image').length, sgxFileCount);
+        const sgx297AudioFileCountShare = sgxFileShare(sgxFileType(sgxFiles, 'audio').length, sgxFileCount);
+        const sgx299VideoFileCountShare = sgxFileShare(sgxFileType(sgxFiles, 'video').length, sgxFileCount);
+        const sgx301DocumentFileCountShare = sgxFileShare(sgxFileType(sgxFiles, 'document').length, sgxFileCount);
+        const sgx303LinkFileCountShare = sgxFileShare(sgxFileType(sgxFiles, 'link').length, sgxFileCount);
+        const sgx305AvgFilesPerUploadDay = sgxFileAvg(sgxFileCount, new Set(sgxFiles.map(file => new Date(Number(file.uploadedAt)).toDateString())).size);
+        const sgx307AvgSizePerFile = sgxFileAvg(sgxFileSize, sgxFileCount);
+        const sgx309LinkedFileCount = sgxFiles.filter(file => file.recordId).length;
+        const sgx311LinkedFileShare = sgxFileShare(sgxFiles.filter(file => file.recordId).length, sgxFileCount);
+        const sgx313OrphanFileCount = sgxFileOrphan.length;
+        const sgx315OrphanFileShare = sgxFileShare(sgxFileOrphan.length, sgxFileCount);
+        const sgx317UniqueRecordCount = new Set(sgxFiles.filter(file => file.recordId).map(file => file.recordId)).size;
+        const sgx319LargeFileCount = sgxFiles.filter(file => (Number(file.size) || 0) >= 1048576).length;
         app.innerHTML = `
           ${renderSidebar('files')}
           <main class="app-main">
@@ -324,6 +359,41 @@
                   <div class="small muted" id="month-files-weekend-image-size">近 30 天周末图片体积 ${SG.fileSize(sgx245WeekendImageSize)}</div>
                   <div class="small muted" id="month-files-weekday-audio-size">近 30 天工作日语音体积 ${SG.fileSize(sgx247WeekdayAudioSize)}</div>
                   <div class="small muted" id="month-files-weekend-audio-size">近 30 天周末语音体积 ${SG.fileSize(sgx249WeekendAudioSize)}</div>
+                  <div class="small muted" id="month-files-today-files">今天文件 ${sgx251TodayFiles}</div>
+                  <div class="small muted" id="month-files-today-file-size">今天体积 ${SG.fileSize(sgx253TodayFileSize)}</div>
+                  <div class="small muted" id="month-files-today-size-share">今天体积占比 ${sgx255TodaySizeShare}%</div>
+                  <div class="small muted" id="month-files-last7-files">近7天文件 ${sgx257Last7Files}</div>
+                  <div class="small muted" id="month-files-last7-file-size">近7天体积 ${SG.fileSize(sgx259Last7FileSize)}</div>
+                  <div class="small muted" id="month-files-last7-size-share">近7天体积占比 ${sgx261Last7SizeShare}%</div>
+                  <div class="small muted" id="month-files-midweek-files">7-14天文件 ${sgx263MidweekFiles}</div>
+                  <div class="small muted" id="month-files-midweek-file-size">7-14天体积 ${SG.fileSize(sgx265MidweekFileSize)}</div>
+                  <div class="small muted" id="month-files-midweek-size-share">7-14天体积占比 ${sgx267MidweekSizeShare}%</div>
+                  <div class="small muted" id="month-files-morning-uploads">上午上传 ${sgx269MorningUploads}</div>
+                  <div class="small muted" id="month-files-morning-upload-size">上午上传体积 ${SG.fileSize(sgx271MorningUploadSize)}</div>
+                  <div class="small muted" id="month-files-afternoon-uploads">下午上传 ${sgx273AfternoonUploads}</div>
+                  <div class="small muted" id="month-files-afternoon-upload-size">下午上传体积 ${SG.fileSize(sgx275AfternoonUploadSize)}</div>
+                  <div class="small muted" id="month-files-evening-uploads">晚间上传 ${sgx277EveningUploads}</div>
+                  <div class="small muted" id="month-files-evening-upload-size">晚间上传体积 ${SG.fileSize(sgx279EveningUploadSize)}</div>
+                  <div class="small muted" id="month-files-night-uploads">凌晨上传 ${sgx281NightUploads}</div>
+                  <div class="small muted" id="month-files-night-upload-size">凌晨上传体积 ${SG.fileSize(sgx283NightUploadSize)}</div>
+                  <div class="small muted" id="month-files-image-file-count">图片文件数 ${sgx285ImageFileCount}</div>
+                  <div class="small muted" id="month-files-audio-file-count">语音文件数 ${sgx287AudioFileCount}</div>
+                  <div class="small muted" id="month-files-video-file-count">视频文件数 ${sgx289VideoFileCount}</div>
+                  <div class="small muted" id="month-files-document-file-count">文档文件数 ${sgx291DocumentFileCount}</div>
+                  <div class="small muted" id="month-files-link-file-count">链接文件数 ${sgx293LinkFileCount}</div>
+                  <div class="small muted" id="month-files-image-file-count-share">图片文件占比 ${sgx295ImageFileCountShare}%</div>
+                  <div class="small muted" id="month-files-audio-file-count-share">语音文件占比 ${sgx297AudioFileCountShare}%</div>
+                  <div class="small muted" id="month-files-video-file-count-share">视频文件占比 ${sgx299VideoFileCountShare}%</div>
+                  <div class="small muted" id="month-files-document-file-count-share">文档文件占比 ${sgx301DocumentFileCountShare}%</div>
+                  <div class="small muted" id="month-files-link-file-count-share">链接文件占比 ${sgx303LinkFileCountShare}%</div>
+                  <div class="small muted" id="month-files-avg-files-per-upload-day">每个上传日均文件 ${sgx305AvgFilesPerUploadDay}</div>
+                  <div class="small muted" id="month-files-avg-size-per-file">每个文件平均体积 ${SG.fileSize(sgx307AvgSizePerFile)}</div>
+                  <div class="small muted" id="month-files-linked-file-count">关联文件数 ${sgx309LinkedFileCount}</div>
+                  <div class="small muted" id="month-files-linked-file-share">关联文件占比 ${sgx311LinkedFileShare}%</div>
+                  <div class="small muted" id="month-files-orphan-file-count">未关联文件数 ${sgx313OrphanFileCount}</div>
+                  <div class="small muted" id="month-files-orphan-file-share">未关联文件占比 ${sgx315OrphanFileShare}%</div>
+                  <div class="small muted" id="month-files-unique-record-count">关联记录数 ${sgx317UniqueRecordCount}</div>
+                  <div class="small muted" id="month-files-large-file-count">大文件数 ${sgx319LargeFileCount}</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="fil-image-avg-size">图片平均体积 ${imageFiles ? SG.fileSize(imageAvgSize) : '—'}</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>

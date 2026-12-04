@@ -323,6 +323,41 @@
         const sgx246PinnedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxPinned), sgxCountAttachments(sgxPinned));
         const sgx248TaggedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxTagged), sgxCountAttachments(sgxTagged));
         const sgx250MoodAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMood), sgxCountAttachments(sgxMood));
+        const sgx252MorningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length;
+        const sgx254MorningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+        const sgx256MorningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+        const sgx258AfternoonRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length;
+        const sgx260AfternoonWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+        const sgx262AfternoonAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+        const sgx264EveningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length;
+        const sgx266EveningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+        const sgx268EveningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+        const sgx270NightRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length;
+        const sgx272NightWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+        const sgx274NightAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+        const sgx276MorningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length, sgxRecords.length);
+        const sgx278AfternoonRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length, sgxRecords.length);
+        const sgx280EveningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length, sgxRecords.length);
+        const sgx282NightRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length, sgxRecords.length);
+        const sgx284PlainRecords = sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length;
+        const sgx286PlainRecordShare = sgxShare(sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length, sgxRecords.length);
+        const sgx288AttachedRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length;
+        const sgx290AttachedRecordShare = sgxShare(sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length, sgxRecords.length);
+        const sgx292SingleAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length === 1).length;
+        const sgx294HeavyAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length >= 4).length;
+        const sgx296ShortRecords = sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length;
+        const sgx298ShortRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length, sgxRecords.length);
+        const sgx300LongRecords = sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length;
+        const sgx302LongRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length, sgxRecords.length);
+        const sgx304AvgWordsPerRecord = sgxAvg(sgxWords, sgxRecords.length);
+        const sgx306AvgAttachmentsPerRecord = sgxAvg(sgxAttachments, sgxRecords.length);
+        const sgx308AvgTagsPerRecord = sgxAvg(sgxRecords.reduce((sum, r) => sum + (Array.isArray(r.tags) ? r.tags.length : 0), 0), sgxRecords.length);
+        const sgx310ImageBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'image')).length;
+        const sgx312AudioBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'audio')).length;
+        const sgx314VideoBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'video')).length;
+        const sgx316DocumentBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'document')).length;
+        const sgx318LinkBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'link')).length;
+        const sgx320LongestRecordWords = (sgxRecords.length ? Math.max(...sgxRecords.map(r => String(r.content || '').trim().length)) : 0);
         app.innerHTML = `
           ${renderSidebar('review')}
           <main class="app-main">
@@ -407,6 +442,41 @@
                   <div class="muted small" id="rev60-week-pinned-attachment-avg-size" style="margin-top:8px">本周置顶附件平均体积 ${SG.fileSize(sgx246PinnedAttachmentAvgSize)}</div>
                   <div class="muted small" id="rev61-week-tagged-attachment-avg-size" style="margin-top:8px">本周有标签附件平均体积 ${SG.fileSize(sgx248TaggedAttachmentAvgSize)}</div>
                   <div class="muted small" id="rev62-week-mood-attachment-avg-size" style="margin-top:8px">本周有心情附件平均体积 ${SG.fileSize(sgx250MoodAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev63-week-morning-records" style="margin-top:8px">本周上午记录 ${sgx252MorningRecords}</div>
+                  <div class="muted small" id="rev64-week-morning-words" style="margin-top:8px">本周上午字数 ${sgx254MorningWords} 字</div>
+                  <div class="muted small" id="rev65-week-morning-attachments" style="margin-top:8px">本周上午附件 ${sgx256MorningAttachments} 份</div>
+                  <div class="muted small" id="rev66-week-afternoon-records" style="margin-top:8px">本周下午记录 ${sgx258AfternoonRecords}</div>
+                  <div class="muted small" id="rev67-week-afternoon-words" style="margin-top:8px">本周下午字数 ${sgx260AfternoonWords} 字</div>
+                  <div class="muted small" id="rev68-week-afternoon-attachments" style="margin-top:8px">本周下午附件 ${sgx262AfternoonAttachments} 份</div>
+                  <div class="muted small" id="rev69-week-evening-records" style="margin-top:8px">本周晚间记录 ${sgx264EveningRecords}</div>
+                  <div class="muted small" id="rev70-week-evening-words" style="margin-top:8px">本周晚间字数 ${sgx266EveningWords} 字</div>
+                  <div class="muted small" id="rev71-week-evening-attachments" style="margin-top:8px">本周晚间附件 ${sgx268EveningAttachments} 份</div>
+                  <div class="muted small" id="rev72-week-night-records" style="margin-top:8px">本周凌晨记录 ${sgx270NightRecords}</div>
+                  <div class="muted small" id="rev73-week-night-words" style="margin-top:8px">本周凌晨字数 ${sgx272NightWords} 字</div>
+                  <div class="muted small" id="rev74-week-night-attachments" style="margin-top:8px">本周凌晨附件 ${sgx274NightAttachments} 份</div>
+                  <div class="muted small" id="rev75-week-morning-record-share" style="margin-top:8px">本周上午记录占比 ${sgx276MorningRecordShare}%</div>
+                  <div class="muted small" id="rev76-week-afternoon-record-share" style="margin-top:8px">本周下午记录占比 ${sgx278AfternoonRecordShare}%</div>
+                  <div class="muted small" id="rev77-week-evening-record-share" style="margin-top:8px">本周晚间记录占比 ${sgx280EveningRecordShare}%</div>
+                  <div class="muted small" id="rev78-week-night-record-share" style="margin-top:8px">本周凌晨记录占比 ${sgx282NightRecordShare}%</div>
+                  <div class="muted small" id="rev79-week-plain-records" style="margin-top:8px">本周纯文字记录 ${sgx284PlainRecords}</div>
+                  <div class="muted small" id="rev80-week-plain-record-share" style="margin-top:8px">本周纯文字记录占比 ${sgx286PlainRecordShare}%</div>
+                  <div class="muted small" id="rev81-week-attached-records" style="margin-top:8px">本周带附件记录 ${sgx288AttachedRecords}</div>
+                  <div class="muted small" id="rev82-week-attached-record-share" style="margin-top:8px">本周带附件记录占比 ${sgx290AttachedRecordShare}%</div>
+                  <div class="muted small" id="rev83-week-single-attachment-records" style="margin-top:8px">本周单附件记录 ${sgx292SingleAttachmentRecords}</div>
+                  <div class="muted small" id="rev84-week-heavy-attachment-records" style="margin-top:8px">本周多附件记录 ${sgx294HeavyAttachmentRecords}</div>
+                  <div class="muted small" id="rev85-week-short-records" style="margin-top:8px">本周短记录数 ${sgx296ShortRecords}</div>
+                  <div class="muted small" id="rev86-week-short-record-share" style="margin-top:8px">本周短记录占比 ${sgx298ShortRecordShare}%</div>
+                  <div class="muted small" id="rev87-week-long-records" style="margin-top:8px">本周长记录数 ${sgx300LongRecords}</div>
+                  <div class="muted small" id="rev88-week-long-record-share" style="margin-top:8px">本周长记录占比 ${sgx302LongRecordShare}%</div>
+                  <div class="muted small" id="rev89-week-avg-words-per-record" style="margin-top:8px">本周每条平均字数 ${sgx304AvgWordsPerRecord} 字</div>
+                  <div class="muted small" id="rev90-week-avg-attachments-per-record" style="margin-top:8px">本周每条平均附件 ${sgx306AvgAttachmentsPerRecord}</div>
+                  <div class="muted small" id="rev91-week-avg-tags-per-record" style="margin-top:8px">本周每条平均标签 ${sgx308AvgTagsPerRecord}</div>
+                  <div class="muted small" id="rev92-week-image-bearing-records" style="margin-top:8px">本周含图片记录 ${sgx310ImageBearingRecords}</div>
+                  <div class="muted small" id="rev93-week-audio-bearing-records" style="margin-top:8px">本周含语音记录 ${sgx312AudioBearingRecords}</div>
+                  <div class="muted small" id="rev94-week-video-bearing-records" style="margin-top:8px">本周含视频记录 ${sgx314VideoBearingRecords}</div>
+                  <div class="muted small" id="rev95-week-document-bearing-records" style="margin-top:8px">本周含文档记录 ${sgx316DocumentBearingRecords}</div>
+                  <div class="muted small" id="rev96-week-link-bearing-records" style="margin-top:8px">本周含链接记录 ${sgx318LinkBearingRecords}</div>
+                  <div class="muted small" id="rev97-week-longest-record-words" style="margin-top:8px">本周最长记录字数 ${sgx320LongestRecordWords} 字</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}

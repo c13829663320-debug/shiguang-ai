@@ -544,6 +544,41 @@
         const sgx246PinnedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxPinned), sgxCountAttachments(sgxPinned));
         const sgx248TaggedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxTagged), sgxCountAttachments(sgxTagged));
         const sgx250MoodAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMood), sgxCountAttachments(sgxMood));
+        const sgx252MorningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length;
+        const sgx254MorningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+        const sgx256MorningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12));
+        const sgx258AfternoonRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length;
+        const sgx260AfternoonWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+        const sgx262AfternoonAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18));
+        const sgx264EveningRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length;
+        const sgx266EveningWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+        const sgx268EveningAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18));
+        const sgx270NightRecords = sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length;
+        const sgx272NightWords = sgxSumWords(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+        const sgx274NightAttachments = sgxCountAttachments(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6));
+        const sgx276MorningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 6 && new Date(Number(r.occurredAt)).getHours() < 12).length, sgxRecords.length);
+        const sgx278AfternoonRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 12 && new Date(Number(r.occurredAt)).getHours() < 18).length, sgxRecords.length);
+        const sgx280EveningRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() >= 18).length, sgxRecords.length);
+        const sgx282NightRecordShare = sgxShare(sgxRecords.filter(r => new Date(Number(r.occurredAt)).getHours() < 6).length, sgxRecords.length);
+        const sgx284PlainRecords = sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length;
+        const sgx286PlainRecordShare = sgxShare(sgxRecords.filter(r => !Array.isArray(r.attachments) || r.attachments.length === 0).length, sgxRecords.length);
+        const sgx288AttachedRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length;
+        const sgx290AttachedRecordShare = sgxShare(sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length, sgxRecords.length);
+        const sgx292SingleAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length === 1).length;
+        const sgx294HeavyAttachmentRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length >= 4).length;
+        const sgx296ShortRecords = sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length;
+        const sgx298ShortRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length <= 20).length, sgxRecords.length);
+        const sgx300LongRecords = sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length;
+        const sgx302LongRecordShare = sgxShare(sgxRecords.filter(r => String(r.content || '').trim().length >= 200).length, sgxRecords.length);
+        const sgx304AvgWordsPerRecord = sgxAvg(sgxWords, sgxRecords.length);
+        const sgx306AvgAttachmentsPerRecord = sgxAvg(sgxAttachments, sgxRecords.length);
+        const sgx308AvgTagsPerRecord = sgxAvg(sgxRecords.reduce((sum, r) => sum + (Array.isArray(r.tags) ? r.tags.length : 0), 0), sgxRecords.length);
+        const sgx310AvgRecordsPerDay = sgxAvg(sgxRecords.length, new Set(sgxRecords.map(r => new Date(Number(r.occurredAt)).toDateString())).size);
+        const sgx312ImageBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'image')).length;
+        const sgx314AudioBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'audio')).length;
+        const sgx316VideoBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'video')).length;
+        const sgx318DocumentBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'document')).length;
+        const sgx320LinkBearingRecords = sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.some(f => f && f.type === 'link')).length;
         app.innerHTML = `
           ${renderSidebar('insights')}
           <main class="app-main">
@@ -682,6 +717,41 @@
                   <p class="muted small" id="ins60-month-pinned-attachment-avg-size">本月置顶附件平均体积 ${SG.fileSize(sgx246PinnedAttachmentAvgSize)}</p>
                   <p class="muted small" id="ins61-month-tagged-attachment-avg-size">本月有标签附件平均体积 ${SG.fileSize(sgx248TaggedAttachmentAvgSize)}</p>
                   <p class="muted small" id="ins62-month-mood-attachment-avg-size">本月有心情附件平均体积 ${SG.fileSize(sgx250MoodAttachmentAvgSize)}</p>
+                  <p class="muted small" id="ins63-month-morning-records">本月上午记录 ${sgx252MorningRecords}</p>
+                  <p class="muted small" id="ins64-month-morning-words">本月上午字数 ${sgx254MorningWords} 字</p>
+                  <p class="muted small" id="ins65-month-morning-attachments">本月上午附件 ${sgx256MorningAttachments} 份</p>
+                  <p class="muted small" id="ins66-month-afternoon-records">本月下午记录 ${sgx258AfternoonRecords}</p>
+                  <p class="muted small" id="ins67-month-afternoon-words">本月下午字数 ${sgx260AfternoonWords} 字</p>
+                  <p class="muted small" id="ins68-month-afternoon-attachments">本月下午附件 ${sgx262AfternoonAttachments} 份</p>
+                  <p class="muted small" id="ins69-month-evening-records">本月晚间记录 ${sgx264EveningRecords}</p>
+                  <p class="muted small" id="ins70-month-evening-words">本月晚间字数 ${sgx266EveningWords} 字</p>
+                  <p class="muted small" id="ins71-month-evening-attachments">本月晚间附件 ${sgx268EveningAttachments} 份</p>
+                  <p class="muted small" id="ins72-month-night-records">本月凌晨记录 ${sgx270NightRecords}</p>
+                  <p class="muted small" id="ins73-month-night-words">本月凌晨字数 ${sgx272NightWords} 字</p>
+                  <p class="muted small" id="ins74-month-night-attachments">本月凌晨附件 ${sgx274NightAttachments} 份</p>
+                  <p class="muted small" id="ins75-month-morning-record-share">本月上午记录占比 ${sgx276MorningRecordShare}%</p>
+                  <p class="muted small" id="ins76-month-afternoon-record-share">本月下午记录占比 ${sgx278AfternoonRecordShare}%</p>
+                  <p class="muted small" id="ins77-month-evening-record-share">本月晚间记录占比 ${sgx280EveningRecordShare}%</p>
+                  <p class="muted small" id="ins78-month-night-record-share">本月凌晨记录占比 ${sgx282NightRecordShare}%</p>
+                  <p class="muted small" id="ins79-month-plain-records">本月纯文字记录 ${sgx284PlainRecords}</p>
+                  <p class="muted small" id="ins80-month-plain-record-share">本月纯文字记录占比 ${sgx286PlainRecordShare}%</p>
+                  <p class="muted small" id="ins81-month-attached-records">本月带附件记录 ${sgx288AttachedRecords}</p>
+                  <p class="muted small" id="ins82-month-attached-record-share">本月带附件记录占比 ${sgx290AttachedRecordShare}%</p>
+                  <p class="muted small" id="ins83-month-single-attachment-records">本月单附件记录 ${sgx292SingleAttachmentRecords}</p>
+                  <p class="muted small" id="ins84-month-heavy-attachment-records">本月多附件记录 ${sgx294HeavyAttachmentRecords}</p>
+                  <p class="muted small" id="ins85-month-short-records">本月短记录数 ${sgx296ShortRecords}</p>
+                  <p class="muted small" id="ins86-month-short-record-share">本月短记录占比 ${sgx298ShortRecordShare}%</p>
+                  <p class="muted small" id="ins87-month-long-records">本月长记录数 ${sgx300LongRecords}</p>
+                  <p class="muted small" id="ins88-month-long-record-share">本月长记录占比 ${sgx302LongRecordShare}%</p>
+                  <p class="muted small" id="ins89-month-avg-words-per-record">本月每条平均字数 ${sgx304AvgWordsPerRecord} 字</p>
+                  <p class="muted small" id="ins90-month-avg-attachments-per-record">本月每条平均附件 ${sgx306AvgAttachmentsPerRecord}</p>
+                  <p class="muted small" id="ins91-month-avg-tags-per-record">本月每条平均标签 ${sgx308AvgTagsPerRecord}</p>
+                  <p class="muted small" id="ins92-month-avg-records-per-day">本月每日平均记录 ${sgx310AvgRecordsPerDay}</p>
+                  <p class="muted small" id="ins93-month-image-bearing-records">本月含图片记录 ${sgx312ImageBearingRecords}</p>
+                  <p class="muted small" id="ins94-month-audio-bearing-records">本月含语音记录 ${sgx314AudioBearingRecords}</p>
+                  <p class="muted small" id="ins95-month-video-bearing-records">本月含视频记录 ${sgx316VideoBearingRecords}</p>
+                  <p class="muted small" id="ins96-month-document-bearing-records">本月含文档记录 ${sgx318DocumentBearingRecords}</p>
+                  <p class="muted small" id="ins97-month-link-bearing-records">本月含链接记录 ${sgx320LinkBearingRecords}</p>
                 </section>
 
                 <section class="card insight-card section">
