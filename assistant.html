@@ -296,6 +296,60 @@
             if (name) tags.add(name);
           }));
           const topTags = MemoryStore.tags().slice(0, 4);
+          // 扩展统计辅助：按当前页面口径汇总记录，后续指标直接复用。
+          const sgxRecords = records.filter(r => Number(r.occurredAt) >= monthBegin.getTime());
+          const sgxAttachments = sgxRecords.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+          const sgxWords = sgxRecords.reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+          const sgxWeekday = sgxRecords.filter(r => [1, 2, 3, 4, 5].includes(new Date(Number(r.occurredAt)).getDay()));
+          const sgxWeekend = sgxRecords.filter(r => [0, 6].includes(new Date(Number(r.occurredAt)).getDay()));
+          const sgxPinned = sgxRecords.filter(r => r.pinned);
+          const sgxUnpinned = sgxRecords.filter(r => !r.pinned);
+          const sgxTagged = sgxRecords.filter(r => Array.isArray(r.tags) && r.tags.length > 0);
+          const sgxUntagged = sgxRecords.filter(r => !Array.isArray(r.tags) || r.tags.length === 0);
+          const sgxMood = sgxRecords.filter(r => String(r.mood || '').trim());
+          const sgxMultiTag = sgxRecords.filter(r => Array.isArray(r.tags) && r.tags.length >= 2);
+          const sgxCountAttachments = list => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+          const sgxSumWords = list => list.reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+          const sgxCountType = (list, type) => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(f => f && f.type === type).length : 0), 0);
+          const sgxSumTypeSize = (list, type) => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(f => f && f.type === type).reduce((inner, f) => inner + (Number(f.size) || 0), 0) : 0), 0);
+          const sgxSumSize = list => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.reduce((inner, f) => inner + (Number(f.size) || 0), 0) : 0), 0);
+          const sgxShare = (part, total) => total ? Math.round(part / total * 100) : 0;
+          const sgxAvg = (total, count) => count ? Math.round(total / count) : 0;
+          const sgx181WeekdayAttachments = sgxCountAttachments(sgxWeekday);
+          const sgx183WeekdayAttachmentShare = sgxShare(sgxCountAttachments(sgxWeekday), sgxAttachments);
+          const sgx185WeekendAttachments = sgxCountAttachments(sgxWeekend);
+          const sgx187WeekendAttachmentShare = sgxShare(sgxCountAttachments(sgxWeekend), sgxAttachments);
+          const sgx189WeekendAvgWords = sgxAvg(sgxSumWords(sgxWeekend), sgxWeekend.length);
+          const sgx191UnpinnedAttachments = sgxCountAttachments(sgxUnpinned);
+          const sgx193UnpinnedAttachmentShare = sgxShare(sgxCountAttachments(sgxUnpinned), sgxAttachments);
+          const sgx195TaggedAttachments = sgxCountAttachments(sgxTagged);
+          const sgx197TaggedAttachmentShare = sgxShare(sgxCountAttachments(sgxTagged), sgxAttachments);
+          const sgx199UntaggedAttachments = sgxCountAttachments(sgxUntagged);
+          const sgx201UntaggedAttachmentShare = sgxShare(sgxCountAttachments(sgxUntagged), sgxAttachments);
+          const sgx203MoodAttachments = sgxCountAttachments(sgxMood);
+          const sgx205MoodAttachmentShare = sgxShare(sgxCountAttachments(sgxMood), sgxAttachments);
+          const sgx207MultiTagAttachments = sgxCountAttachments(sgxMultiTag);
+          const sgx209MultiTagAttachmentShare = sgxShare(sgxCountAttachments(sgxMultiTag), sgxAttachments);
+          const sgx211ImageAttachmentSize = sgxSumTypeSize(sgxRecords, 'image');
+          const sgx213AudioAttachmentSize = sgxSumTypeSize(sgxRecords, 'audio');
+          const sgx215VideoAttachmentSize = sgxSumTypeSize(sgxRecords, 'video');
+          const sgx217DocumentAttachmentSize = sgxSumTypeSize(sgxRecords, 'document');
+          const sgx219LinkAttachmentSize = sgxSumTypeSize(sgxRecords, 'link');
+          const sgx221ImageAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'image'), sgxCountType(sgxRecords, 'image'));
+          const sgx223AudioAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'audio'), sgxCountType(sgxRecords, 'audio'));
+          const sgx225VideoAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'video'), sgxCountType(sgxRecords, 'video'));
+          const sgx227DocumentAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'document'), sgxCountType(sgxRecords, 'document'));
+          const sgx229LinkAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'link'), sgxCountType(sgxRecords, 'link'));
+          const sgx231ImageRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'image')), sgxRecords.filter(r => r.type === 'image').length);
+          const sgx233AudioRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'audio')), sgxRecords.filter(r => r.type === 'audio').length);
+          const sgx235VideoRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'video')), sgxRecords.filter(r => r.type === 'video').length);
+          const sgx237TextRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'text')), sgxRecords.filter(r => r.type === 'text').length);
+          const sgx239AttachmentRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0)), sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length);
+          const sgx241WeekdayAttachmentAvgSize = sgxAvg(sgxSumSize(sgxWeekday), sgxCountAttachments(sgxWeekday));
+          const sgx243WeekendAttachmentAvgSize = sgxAvg(sgxSumSize(sgxWeekend), sgxCountAttachments(sgxWeekend));
+          const sgx245PinnedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxPinned), sgxCountAttachments(sgxPinned));
+          const sgx247TaggedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxTagged), sgxCountAttachments(sgxTagged));
+          const sgx249MoodAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMood), sgxCountAttachments(sgxMood));
           box.innerHTML = `<div class="chat-empty">
             <div class="stack" style="gap:14px; align-items:center; max-width:440px">
               <div>从右侧挑一个问题，或直接输入开始。<br>回答只会来自你保存过的记录。</div>
@@ -377,6 +431,41 @@
                 <div class="small muted" id="asst24-month-no-attachment-words">${getIcon('file', 13)} 本月无附件记录 ${monthNoAttachmentWords} 字</div>
                 <div class="small muted" id="asst25-month-link-attachments">${getIcon('link', 13)} 本月链接附件 ${monthLinkAttachments} 份</div>
                 <div class="small muted" id="asst26-month-pinned-attachments">${getIcon('pin', 13)} 本月置顶附件 ${monthPinnedAttachments} 份</div>
+                <div class="small muted" id="asst27-month-weekday-attachments">${getIcon('calendar', 13)} 本月工作日附件 ${sgx181WeekdayAttachments} 份</div>
+                <div class="small muted" id="asst28-month-weekday-attachment-share">${getIcon('calendar', 13)} 本月工作日附件占比 ${sgx183WeekdayAttachmentShare}%</div>
+                <div class="small muted" id="asst29-month-weekend-attachments">${getIcon('calendar', 13)} 本月周末附件 ${sgx185WeekendAttachments} 份</div>
+                <div class="small muted" id="asst30-month-weekend-attachment-share">${getIcon('calendar', 13)} 本月周末附件占比 ${sgx187WeekendAttachmentShare}%</div>
+                <div class="small muted" id="asst31-month-weekend-avg-words">${getIcon('edit', 13)} 本月周末平均 ${sgx189WeekendAvgWords} 字</div>
+                <div class="small muted" id="asst32-month-unpinned-attachments">${getIcon('pin', 13)} 本月非置顶附件 ${sgx191UnpinnedAttachments} 份</div>
+                <div class="small muted" id="asst33-month-unpinned-attachment-share">${getIcon('pin', 13)} 本月非置顶附件占比 ${sgx193UnpinnedAttachmentShare}%</div>
+                <div class="small muted" id="asst34-month-tagged-attachments">${getIcon('tag', 13)} 本月有标签附件 ${sgx195TaggedAttachments} 份</div>
+                <div class="small muted" id="asst35-month-tagged-attachment-share">${getIcon('tag', 13)} 本月有标签附件占比 ${sgx197TaggedAttachmentShare}%</div>
+                <div class="small muted" id="asst36-month-untagged-attachments">${getIcon('tag', 13)} 本月无标签附件 ${sgx199UntaggedAttachments} 份</div>
+                <div class="small muted" id="asst37-month-untagged-attachment-share">${getIcon('tag', 13)} 本月无标签附件占比 ${sgx201UntaggedAttachmentShare}%</div>
+                <div class="small muted" id="asst38-month-mood-attachments">${getIcon('sparkles', 13)} 本月有心情附件 ${sgx203MoodAttachments} 份</div>
+                <div class="small muted" id="asst39-month-mood-attachment-share">${getIcon('sparkles', 13)} 本月有心情附件占比 ${sgx205MoodAttachmentShare}%</div>
+                <div class="small muted" id="asst40-month-multi-tag-attachments">${getIcon('tag', 13)} 本月多标签附件 ${sgx207MultiTagAttachments} 份</div>
+                <div class="small muted" id="asst41-month-multi-tag-attachment-share">${getIcon('tag', 13)} 本月多标签附件占比 ${sgx209MultiTagAttachmentShare}%</div>
+                <div class="small muted" id="asst42-month-image-attachment-size">${getIcon('image', 13)} 本月图片附件体积 ${SG.fileSize(sgx211ImageAttachmentSize)}</div>
+                <div class="small muted" id="asst43-month-audio-attachment-size">${getIcon('mic', 13)} 本月语音附件体积 ${SG.fileSize(sgx213AudioAttachmentSize)}</div>
+                <div class="small muted" id="asst44-month-video-attachment-size">${getIcon('video', 13)} 本月视频附件体积 ${SG.fileSize(sgx215VideoAttachmentSize)}</div>
+                <div class="small muted" id="asst45-month-document-attachment-size">${getIcon('file', 13)} 本月文档附件体积 ${SG.fileSize(sgx217DocumentAttachmentSize)}</div>
+                <div class="small muted" id="asst46-month-link-attachment-size">${getIcon('link', 13)} 本月链接附件体积 ${SG.fileSize(sgx219LinkAttachmentSize)}</div>
+                <div class="small muted" id="asst47-month-image-attachment-avg-size">${getIcon('image', 13)} 本月图片附件平均体积 ${SG.fileSize(sgx221ImageAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst48-month-audio-attachment-avg-size">${getIcon('mic', 13)} 本月语音附件平均体积 ${SG.fileSize(sgx223AudioAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst49-month-video-attachment-avg-size">${getIcon('video', 13)} 本月视频附件平均体积 ${SG.fileSize(sgx225VideoAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst50-month-document-attachment-avg-size">${getIcon('file', 13)} 本月文档附件平均体积 ${SG.fileSize(sgx227DocumentAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst51-month-link-attachment-avg-size">${getIcon('link', 13)} 本月链接附件平均体积 ${SG.fileSize(sgx229LinkAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst52-month-image-record-avg-words">${getIcon('image', 13)} 本月图片记录平均 ${sgx231ImageRecordAvgWords} 字</div>
+                <div class="small muted" id="asst53-month-audio-record-avg-words">${getIcon('mic', 13)} 本月语音记录平均 ${sgx233AudioRecordAvgWords} 字</div>
+                <div class="small muted" id="asst54-month-video-record-avg-words">${getIcon('video', 13)} 本月视频记录平均 ${sgx235VideoRecordAvgWords} 字</div>
+                <div class="small muted" id="asst55-month-text-record-avg-words">${getIcon('edit', 13)} 本月文字记录平均 ${sgx237TextRecordAvgWords} 字</div>
+                <div class="small muted" id="asst56-month-attachment-record-avg-words">${getIcon('file', 13)} 本月附件记录平均 ${sgx239AttachmentRecordAvgWords} 字</div>
+                <div class="small muted" id="asst57-month-weekday-attachment-avg-size">${getIcon('calendar', 13)} 本月工作日附件平均体积 ${SG.fileSize(sgx241WeekdayAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst58-month-weekend-attachment-avg-size">${getIcon('calendar', 13)} 本月周末附件平均体积 ${SG.fileSize(sgx243WeekendAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst59-month-pinned-attachment-avg-size">${getIcon('pin', 13)} 本月置顶附件平均体积 ${SG.fileSize(sgx245PinnedAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst60-month-tagged-attachment-avg-size">${getIcon('tag', 13)} 本月有标签附件平均体积 ${SG.fileSize(sgx247TaggedAttachmentAvgSize)}</div>
+                <div class="small muted" id="asst61-month-mood-attachment-avg-size">${getIcon('sparkles', 13)} 本月有心情附件平均体积 ${SG.fileSize(sgx249MoodAttachmentAvgSize)}</div>
                 <div class="small muted" id="chat-empty-month-attachment-records">${getIcon('file', 13)} 本月附件记录 ${monthAttachmentRecords} 条</div>
                 <div class="small muted" id="chat-empty-month-avg-files">${getIcon('file', 13)} 本月平均附件 ${monthAvgAttachments} 份</div>
                 <div class="row wrap" style="gap:8px; justify-content:center">

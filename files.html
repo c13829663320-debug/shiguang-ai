@@ -166,6 +166,52 @@
           .join(' · ') || '暂无附件体积数据';
         const canExport = shown().length > 0;
 
+        // 扩展统计辅助：按近 30 天文件口径汇总，后续指标直接复用。
+        const sgxFiles = allFiles().filter(file => (Number(file.uploadedAt) || 0) >= Date.now() - 30 * 86400000);
+        const sgxFileCount = sgxFiles.length;
+        const sgxFileSize = sgxFiles.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+        const sgxFileWeekday = sgxFiles.filter(file => [1, 2, 3, 4, 5].includes(new Date(Number(file.uploadedAt)).getDay()));
+        const sgxFileWeekend = sgxFiles.filter(file => [0, 6].includes(new Date(Number(file.uploadedAt)).getDay()));
+        const sgxFileOrphan = sgxFiles.filter(file => !file.recordId);
+        const sgxFileType = (list, type) => list.filter(file => file.type === type);
+        const sgxFileSizeOf = list => list.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+        const sgxFileShare = (part, total) => total ? Math.round(part / total * 100) : 0;
+        const sgxFileAvg = (total, count) => count ? Math.round(total / count) : 0;
+        const sgx181WeekdaySize = sgxFileSizeOf(sgxFileWeekday);
+        const sgx183WeekdaySizeShare = sgxFileShare(sgxFileSizeOf(sgxFileWeekday), sgxFileSize);
+        const sgx185WeekdayAvgSize = sgxFileAvg(sgxFileSizeOf(sgxFileWeekday), sgxFileWeekday.length);
+        const sgx187WeekendSize = sgxFileSizeOf(sgxFileWeekend);
+        const sgx189WeekendSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileWeekend), sgxFileSize);
+        const sgx191WeekendAvgSize = sgxFileAvg(sgxFileSizeOf(sgxFileWeekend), sgxFileWeekend.length);
+        const sgx193OrphanSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileOrphan), sgxFileSize);
+        const sgx195ImageSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileType(sgxFiles, 'image')), sgxFileSize);
+        const sgx197AudioSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileType(sgxFiles, 'audio')), sgxFileSize);
+        const sgx199VideoSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileType(sgxFiles, 'video')), sgxFileSize);
+        const sgx201DocumentSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileType(sgxFiles, 'document')), sgxFileSize);
+        const sgx203LinkSizeShare = sgxFileShare(sgxFileSizeOf(sgxFileType(sgxFiles, 'link')), sgxFileSize);
+        const sgx205WeekdayImageCount = sgxFileType(sgxFileWeekday, 'image').length;
+        const sgx207WeekdayAudioCount = sgxFileType(sgxFileWeekday, 'audio').length;
+        const sgx209WeekdayVideoCount = sgxFileType(sgxFileWeekday, 'video').length;
+        const sgx211WeekdayDocumentCount = sgxFileType(sgxFileWeekday, 'document').length;
+        const sgx213WeekdayLinkCount = sgxFileType(sgxFileWeekday, 'link').length;
+        const sgx215WeekendImageCount = sgxFileType(sgxFileWeekend, 'image').length;
+        const sgx217WeekendAudioCount = sgxFileType(sgxFileWeekend, 'audio').length;
+        const sgx219WeekendVideoCount = sgxFileType(sgxFileWeekend, 'video').length;
+        const sgx221WeekendDocumentCount = sgxFileType(sgxFileWeekend, 'document').length;
+        const sgx223WeekendLinkCount = sgxFileType(sgxFileWeekend, 'link').length;
+        const sgx225SmallFilesSize = sgxFileSizeOf(sgxFiles.filter(file => (Number(file.size) || 0) < 1048576));
+        const sgx227SmallSizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => (Number(file.size) || 0) < 1048576)), sgxFileSize);
+        const sgx229LargeSizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => (Number(file.size) || 0) >= 1048576)), sgxFileSize);
+        const sgx231AvgFileSizePerRecord = sgxFileAvg(sgxFileSizeOf(sgxFiles.filter(file => file.recordId)), new Set(sgxFiles.filter(file => file.recordId).map(file => file.recordId)).size);
+        const sgx233LinkedSizeShare = sgxFileShare(sgxFileSizeOf(sgxFiles.filter(file => file.recordId)), sgxFileSize);
+        const sgx235TypeCountWeekday = new Set(sgxFileWeekday.map(file => file.type)).size;
+        const sgx237TypeCountWeekend = new Set(sgxFileWeekend.map(file => file.type)).size;
+        const sgx239WeekdayLinkSize = sgxFileSizeOf(sgxFileType(sgxFileWeekday, 'link'));
+        const sgx241WeekendLinkSize = sgxFileSizeOf(sgxFileType(sgxFileWeekend, 'link'));
+        const sgx243WeekdayImageSize = sgxFileSizeOf(sgxFileType(sgxFileWeekday, 'image'));
+        const sgx245WeekendImageSize = sgxFileSizeOf(sgxFileType(sgxFileWeekend, 'image'));
+        const sgx247WeekdayAudioSize = sgxFileSizeOf(sgxFileType(sgxFileWeekday, 'audio'));
+        const sgx249WeekendAudioSize = sgxFileSizeOf(sgxFileType(sgxFileWeekend, 'audio'));
         app.innerHTML = `
           ${renderSidebar('files')}
           <main class="app-main">
@@ -243,6 +289,41 @@
                   <div class="small muted" id="month-files-document">近 30 天文档 ${monthDocuments} 份</div>
                   <div class="small muted" id="month-files-video">近 30 天视频 ${monthVideos} 份</div>
                   <div class="small muted" id="month-files-video-share">近 30 天视频占比 ${monthVideoShare}%</div>
+                  <div class="small muted" id="month-files-weekday-size">近 30 天工作日文件体积 ${SG.fileSize(sgx181WeekdaySize)}</div>
+                  <div class="small muted" id="month-files-weekday-size-share">近 30 天工作日体积占比 ${sgx183WeekdaySizeShare}%</div>
+                  <div class="small muted" id="month-files-weekday-avg-size">近 30 天工作日平均体积 ${SG.fileSize(sgx185WeekdayAvgSize)}</div>
+                  <div class="small muted" id="month-files-weekend-size">近 30 天周末文件体积 ${SG.fileSize(sgx187WeekendSize)}</div>
+                  <div class="small muted" id="month-files-weekend-size-share">近 30 天周末体积占比 ${sgx189WeekendSizeShare}%</div>
+                  <div class="small muted" id="month-files-weekend-avg-size">近 30 天周末平均体积 ${SG.fileSize(sgx191WeekendAvgSize)}</div>
+                  <div class="small muted" id="month-files-orphan-size-share">近 30 天未关联体积占比 ${sgx193OrphanSizeShare}%</div>
+                  <div class="small muted" id="month-files-image-size-share">近 30 天图片体积占比 ${sgx195ImageSizeShare}%</div>
+                  <div class="small muted" id="month-files-audio-size-share">近 30 天语音体积占比 ${sgx197AudioSizeShare}%</div>
+                  <div class="small muted" id="month-files-video-size-share">近 30 天视频体积占比 ${sgx199VideoSizeShare}%</div>
+                  <div class="small muted" id="month-files-document-size-share">近 30 天文档体积占比 ${sgx201DocumentSizeShare}%</div>
+                  <div class="small muted" id="month-files-link-size-share">近 30 天链接体积占比 ${sgx203LinkSizeShare}%</div>
+                  <div class="small muted" id="month-files-weekday-image-count">近 30 天工作日图片 ${sgx205WeekdayImageCount} 份</div>
+                  <div class="small muted" id="month-files-weekday-audio-count">近 30 天工作日语音 ${sgx207WeekdayAudioCount} 份</div>
+                  <div class="small muted" id="month-files-weekday-video-count">近 30 天工作日视频 ${sgx209WeekdayVideoCount} 份</div>
+                  <div class="small muted" id="month-files-weekday-document-count">近 30 天工作日文档 ${sgx211WeekdayDocumentCount} 份</div>
+                  <div class="small muted" id="month-files-weekday-link-count">近 30 天工作日链接 ${sgx213WeekdayLinkCount} 份</div>
+                  <div class="small muted" id="month-files-weekend-image-count">近 30 天周末图片 ${sgx215WeekendImageCount} 份</div>
+                  <div class="small muted" id="month-files-weekend-audio-count">近 30 天周末语音 ${sgx217WeekendAudioCount} 份</div>
+                  <div class="small muted" id="month-files-weekend-video-count">近 30 天周末视频 ${sgx219WeekendVideoCount} 份</div>
+                  <div class="small muted" id="month-files-weekend-document-count">近 30 天周末文档 ${sgx221WeekendDocumentCount} 份</div>
+                  <div class="small muted" id="month-files-weekend-link-count">近 30 天周末链接 ${sgx223WeekendLinkCount} 份</div>
+                  <div class="small muted" id="month-files-small-files-size">近 30 天小文件体积 ${SG.fileSize(sgx225SmallFilesSize)}</div>
+                  <div class="small muted" id="month-files-small-size-share">近 30 天小文件体积占比 ${sgx227SmallSizeShare}%</div>
+                  <div class="small muted" id="month-files-large-size-share">近 30 天大文件体积占比 ${sgx229LargeSizeShare}%</div>
+                  <div class="small muted" id="month-files-avg-file-size-per-record">近 30 天每个关联记录平均体积 ${SG.fileSize(sgx231AvgFileSizePerRecord)}</div>
+                  <div class="small muted" id="month-files-linked-size-share">近 30 天关联文件体积占比 ${sgx233LinkedSizeShare}%</div>
+                  <div class="small muted" id="month-files-type-count-weekday">近 30 天工作日覆盖类型 ${sgx235TypeCountWeekday} 份</div>
+                  <div class="small muted" id="month-files-type-count-weekend">近 30 天周末覆盖类型 ${sgx237TypeCountWeekend} 份</div>
+                  <div class="small muted" id="month-files-weekday-link-size">近 30 天工作日链接体积 ${SG.fileSize(sgx239WeekdayLinkSize)}</div>
+                  <div class="small muted" id="month-files-weekend-link-size">近 30 天周末链接体积 ${SG.fileSize(sgx241WeekendLinkSize)}</div>
+                  <div class="small muted" id="month-files-weekday-image-size">近 30 天工作日图片体积 ${SG.fileSize(sgx243WeekdayImageSize)}</div>
+                  <div class="small muted" id="month-files-weekend-image-size">近 30 天周末图片体积 ${SG.fileSize(sgx245WeekendImageSize)}</div>
+                  <div class="small muted" id="month-files-weekday-audio-size">近 30 天工作日语音体积 ${SG.fileSize(sgx247WeekdayAudioSize)}</div>
+                  <div class="small muted" id="month-files-weekend-audio-size">近 30 天周末语音体积 ${SG.fileSize(sgx249WeekendAudioSize)}</div>
                   <div class="small muted" id="image-files-count">图片 ${imageFiles} 份</div>
                   <div class="small muted" id="fil-image-avg-size">图片平均体积 ${imageFiles ? SG.fileSize(imageAvgSize) : '—'}</div>
                   <div class="small muted" id="audio-files-count">语音 ${audioFiles} 份</div>

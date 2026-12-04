@@ -269,6 +269,60 @@
         // 当前周是否已有保存快照，保存后会重新 render 自动更新。
         const saved = !!review && MemoryStore.listReviews().some(item => item.weekStart === review.weekStart);
 
+        // 扩展统计辅助：按当前页面口径汇总记录，后续指标直接复用。
+        const sgxRecords = records;
+        const sgxAttachments = sgxRecords.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const sgxWords = sgxRecords.reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const sgxWeekday = sgxRecords.filter(r => [1, 2, 3, 4, 5].includes(new Date(Number(r.occurredAt)).getDay()));
+        const sgxWeekend = sgxRecords.filter(r => [0, 6].includes(new Date(Number(r.occurredAt)).getDay()));
+        const sgxPinned = sgxRecords.filter(r => r.pinned);
+        const sgxUnpinned = sgxRecords.filter(r => !r.pinned);
+        const sgxTagged = sgxRecords.filter(r => Array.isArray(r.tags) && r.tags.length > 0);
+        const sgxUntagged = sgxRecords.filter(r => !Array.isArray(r.tags) || r.tags.length === 0);
+        const sgxMood = sgxRecords.filter(r => String(r.mood || '').trim());
+        const sgxMultiTag = sgxRecords.filter(r => Array.isArray(r.tags) && r.tags.length >= 2);
+        const sgxCountAttachments = list => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.length : 0), 0);
+        const sgxSumWords = list => list.reduce((sum, r) => sum + String(r.content || '').trim().length, 0);
+        const sgxCountType = (list, type) => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(f => f && f.type === type).length : 0), 0);
+        const sgxSumTypeSize = (list, type) => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.filter(f => f && f.type === type).reduce((inner, f) => inner + (Number(f.size) || 0), 0) : 0), 0);
+        const sgxSumSize = list => list.reduce((sum, r) => sum + (Array.isArray(r.attachments) ? r.attachments.reduce((inner, f) => inner + (Number(f.size) || 0), 0) : 0), 0);
+        const sgxShare = (part, total) => total ? Math.round(part / total * 100) : 0;
+        const sgxAvg = (total, count) => count ? Math.round(total / count) : 0;
+        const sgx182WeekdayAttachments = sgxCountAttachments(sgxWeekday);
+        const sgx184WeekdayAttachmentShare = sgxShare(sgxCountAttachments(sgxWeekday), sgxAttachments);
+        const sgx186WeekendAttachments = sgxCountAttachments(sgxWeekend);
+        const sgx188WeekendAttachmentShare = sgxShare(sgxCountAttachments(sgxWeekend), sgxAttachments);
+        const sgx190WeekendAvgWords = sgxAvg(sgxSumWords(sgxWeekend), sgxWeekend.length);
+        const sgx192UnpinnedAttachments = sgxCountAttachments(sgxUnpinned);
+        const sgx194UnpinnedAttachmentShare = sgxShare(sgxCountAttachments(sgxUnpinned), sgxAttachments);
+        const sgx196TaggedAttachments = sgxCountAttachments(sgxTagged);
+        const sgx198TaggedAttachmentShare = sgxShare(sgxCountAttachments(sgxTagged), sgxAttachments);
+        const sgx200UntaggedAttachments = sgxCountAttachments(sgxUntagged);
+        const sgx202UntaggedAttachmentShare = sgxShare(sgxCountAttachments(sgxUntagged), sgxAttachments);
+        const sgx204MoodAttachments = sgxCountAttachments(sgxMood);
+        const sgx206MoodAttachmentShare = sgxShare(sgxCountAttachments(sgxMood), sgxAttachments);
+        const sgx208MultiTagAttachments = sgxCountAttachments(sgxMultiTag);
+        const sgx210MultiTagAttachmentShare = sgxShare(sgxCountAttachments(sgxMultiTag), sgxAttachments);
+        const sgx212ImageAttachmentSize = sgxSumTypeSize(sgxRecords, 'image');
+        const sgx214AudioAttachmentSize = sgxSumTypeSize(sgxRecords, 'audio');
+        const sgx216VideoAttachmentSize = sgxSumTypeSize(sgxRecords, 'video');
+        const sgx218DocumentAttachmentSize = sgxSumTypeSize(sgxRecords, 'document');
+        const sgx220LinkAttachmentSize = sgxSumTypeSize(sgxRecords, 'link');
+        const sgx222ImageAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'image'), sgxCountType(sgxRecords, 'image'));
+        const sgx224AudioAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'audio'), sgxCountType(sgxRecords, 'audio'));
+        const sgx226VideoAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'video'), sgxCountType(sgxRecords, 'video'));
+        const sgx228DocumentAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'document'), sgxCountType(sgxRecords, 'document'));
+        const sgx230LinkAttachmentAvgSize = sgxAvg(sgxSumTypeSize(sgxRecords, 'link'), sgxCountType(sgxRecords, 'link'));
+        const sgx232ImageRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'image')), sgxRecords.filter(r => r.type === 'image').length);
+        const sgx234AudioRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'audio')), sgxRecords.filter(r => r.type === 'audio').length);
+        const sgx236VideoRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'video')), sgxRecords.filter(r => r.type === 'video').length);
+        const sgx238TextRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => r.type === 'text')), sgxRecords.filter(r => r.type === 'text').length);
+        const sgx240AttachmentRecordAvgWords = sgxAvg(sgxSumWords(sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0)), sgxRecords.filter(r => Array.isArray(r.attachments) && r.attachments.length > 0).length);
+        const sgx242WeekdayAttachmentAvgSize = sgxAvg(sgxSumSize(sgxWeekday), sgxCountAttachments(sgxWeekday));
+        const sgx244WeekendAttachmentAvgSize = sgxAvg(sgxSumSize(sgxWeekend), sgxCountAttachments(sgxWeekend));
+        const sgx246PinnedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxPinned), sgxCountAttachments(sgxPinned));
+        const sgx248TaggedAttachmentAvgSize = sgxAvg(sgxSumSize(sgxTagged), sgxCountAttachments(sgxTagged));
+        const sgx250MoodAttachmentAvgSize = sgxAvg(sgxSumSize(sgxMood), sgxCountAttachments(sgxMood));
         app.innerHTML = `
           ${renderSidebar('review')}
           <main class="app-main">
@@ -318,6 +372,41 @@
                   <div class="muted small" id="rev25-week-audio-attachment-share" style="margin-top:8px">本周语音附件占比 ${weekAudioAttachmentShare}%</div>
                   <div class="muted small" id="rev26-week-document-attachment-share" style="margin-top:8px">本周文档附件占比 ${weekDocumentAttachmentShare}%</div>
                   <div class="muted small" id="rev27-week-video-attachment-share" style="margin-top:8px">本周视频附件占比 ${weekVideoAttachmentShare}%</div>
+                  <div class="muted small" id="rev28-week-weekday-attachments" style="margin-top:8px">本周工作日附件 ${sgx182WeekdayAttachments} 份</div>
+                  <div class="muted small" id="rev29-week-weekday-attachment-share" style="margin-top:8px">本周工作日附件占比 ${sgx184WeekdayAttachmentShare}%</div>
+                  <div class="muted small" id="rev30-week-weekend-attachments" style="margin-top:8px">本周周末附件 ${sgx186WeekendAttachments} 份</div>
+                  <div class="muted small" id="rev31-week-weekend-attachment-share" style="margin-top:8px">本周周末附件占比 ${sgx188WeekendAttachmentShare}%</div>
+                  <div class="muted small" id="rev32-week-weekend-avg-words" style="margin-top:8px">本周周末平均 ${sgx190WeekendAvgWords} 字</div>
+                  <div class="muted small" id="rev33-week-unpinned-attachments" style="margin-top:8px">本周非置顶附件 ${sgx192UnpinnedAttachments} 份</div>
+                  <div class="muted small" id="rev34-week-unpinned-attachment-share" style="margin-top:8px">本周非置顶附件占比 ${sgx194UnpinnedAttachmentShare}%</div>
+                  <div class="muted small" id="rev35-week-tagged-attachments" style="margin-top:8px">本周有标签附件 ${sgx196TaggedAttachments} 份</div>
+                  <div class="muted small" id="rev36-week-tagged-attachment-share" style="margin-top:8px">本周有标签附件占比 ${sgx198TaggedAttachmentShare}%</div>
+                  <div class="muted small" id="rev37-week-untagged-attachments" style="margin-top:8px">本周无标签附件 ${sgx200UntaggedAttachments} 份</div>
+                  <div class="muted small" id="rev38-week-untagged-attachment-share" style="margin-top:8px">本周无标签附件占比 ${sgx202UntaggedAttachmentShare}%</div>
+                  <div class="muted small" id="rev39-week-mood-attachments" style="margin-top:8px">本周有心情附件 ${sgx204MoodAttachments} 份</div>
+                  <div class="muted small" id="rev40-week-mood-attachment-share" style="margin-top:8px">本周有心情附件占比 ${sgx206MoodAttachmentShare}%</div>
+                  <div class="muted small" id="rev41-week-multi-tag-attachments" style="margin-top:8px">本周多标签附件 ${sgx208MultiTagAttachments} 份</div>
+                  <div class="muted small" id="rev42-week-multi-tag-attachment-share" style="margin-top:8px">本周多标签附件占比 ${sgx210MultiTagAttachmentShare}%</div>
+                  <div class="muted small" id="rev43-week-image-attachment-size" style="margin-top:8px">本周图片附件体积 ${SG.fileSize(sgx212ImageAttachmentSize)}</div>
+                  <div class="muted small" id="rev44-week-audio-attachment-size" style="margin-top:8px">本周语音附件体积 ${SG.fileSize(sgx214AudioAttachmentSize)}</div>
+                  <div class="muted small" id="rev45-week-video-attachment-size" style="margin-top:8px">本周视频附件体积 ${SG.fileSize(sgx216VideoAttachmentSize)}</div>
+                  <div class="muted small" id="rev46-week-document-attachment-size" style="margin-top:8px">本周文档附件体积 ${SG.fileSize(sgx218DocumentAttachmentSize)}</div>
+                  <div class="muted small" id="rev47-week-link-attachment-size" style="margin-top:8px">本周链接附件体积 ${SG.fileSize(sgx220LinkAttachmentSize)}</div>
+                  <div class="muted small" id="rev48-week-image-attachment-avg-size" style="margin-top:8px">本周图片附件平均体积 ${SG.fileSize(sgx222ImageAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev49-week-audio-attachment-avg-size" style="margin-top:8px">本周语音附件平均体积 ${SG.fileSize(sgx224AudioAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev50-week-video-attachment-avg-size" style="margin-top:8px">本周视频附件平均体积 ${SG.fileSize(sgx226VideoAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev51-week-document-attachment-avg-size" style="margin-top:8px">本周文档附件平均体积 ${SG.fileSize(sgx228DocumentAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev52-week-link-attachment-avg-size" style="margin-top:8px">本周链接附件平均体积 ${SG.fileSize(sgx230LinkAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev53-week-image-record-avg-words" style="margin-top:8px">本周图片记录平均 ${sgx232ImageRecordAvgWords} 字</div>
+                  <div class="muted small" id="rev54-week-audio-record-avg-words" style="margin-top:8px">本周语音记录平均 ${sgx234AudioRecordAvgWords} 字</div>
+                  <div class="muted small" id="rev55-week-video-record-avg-words" style="margin-top:8px">本周视频记录平均 ${sgx236VideoRecordAvgWords} 字</div>
+                  <div class="muted small" id="rev56-week-text-record-avg-words" style="margin-top:8px">本周文字记录平均 ${sgx238TextRecordAvgWords} 字</div>
+                  <div class="muted small" id="rev57-week-attachment-record-avg-words" style="margin-top:8px">本周附件记录平均 ${sgx240AttachmentRecordAvgWords} 字</div>
+                  <div class="muted small" id="rev58-week-weekday-attachment-avg-size" style="margin-top:8px">本周工作日附件平均体积 ${SG.fileSize(sgx242WeekdayAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev59-week-weekend-attachment-avg-size" style="margin-top:8px">本周周末附件平均体积 ${SG.fileSize(sgx244WeekendAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev60-week-pinned-attachment-avg-size" style="margin-top:8px">本周置顶附件平均体积 ${SG.fileSize(sgx246PinnedAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev61-week-tagged-attachment-avg-size" style="margin-top:8px">本周有标签附件平均体积 ${SG.fileSize(sgx248TaggedAttachmentAvgSize)}</div>
+                  <div class="muted small" id="rev62-week-mood-attachment-avg-size" style="margin-top:8px">本周有心情附件平均体积 ${SG.fileSize(sgx250MoodAttachmentAvgSize)}</div>
                   ${tagChips ? `<div class="row wrap" id="week-top-tags" style="margin-top:10px"><span class="small muted">本周主题：</span>${tagChips}</div>` : ''}
                   ${topMoods.length ? `<div class="row wrap" id="week-top-moods" style="margin-top:10px"><span class="small muted">本周心情：</span>${moodChips}</div>` : ''}
                   ${review.warning ? `<div class="notice error" style="margin-top:14px">${SG.esc(review.warning)}</div>` : ''}
